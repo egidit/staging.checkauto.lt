@@ -4386,7 +4386,27 @@ html[lang="en"] .service-offer-body h2 {
   outline-offset: 2px;
 }
 
-/* Tally: the largest hidden mileage on an odometer, then the counts from the published inspections. */
+/* Tally: what we stand for, then the counts from the published inspections that show it. */
+.home-page .home-tally {
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.home-tally-heading {
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+.home-tally-heading h2 span {
+  display: block;
+}
+
+.home-tally-heading p {
+  max-width: 58ch;
+  margin-top: 1rem;
+  font-size: var(--font-size-md);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
 .home-tally-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4418,19 +4438,6 @@ html[lang="en"] .service-offer-body h2 {
   text-wrap: balance;
 }
 
-.home-tally-grid > .home-tally-feature {
-  grid-column: 1 / -1;
-}
-
-.home-tally .home-tally-odo {
-  color: var(--color-text-inverse);
-  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.6rem);
-}
-
-.home-tally-odo .home-odo-unit {
-  color: var(--color-text-secondary);
-}
-
 .home-tally-stat dd {
   color: var(--color-text);
   font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
@@ -4438,6 +4445,73 @@ html[lang="en"] .service-offer-body h2 {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
   line-height: 1;
+}
+
+/* Homepage: both verdicts stand out, each beside real cars from the published cases. */
+.home-tally-grid--verdicts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-tally-stat--no dd,
+.home-tally-stat--yes dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.home-tally-stat--no dd {
+  color: var(--color-danger-text);
+}
+
+.home-tally-stat--yes dd {
+  color: var(--color-success-text);
+}
+
+.home-tally-cars {
+  display: flex;
+  margin-block: -0.5rem;
+}
+
+.home-tally-cars img {
+  width: 37px;
+  height: 37px;
+  object-fit: cover;
+  border: 2px solid var(--color-bg-alt);
+  border-radius: 50%;
+}
+
+.home-tally-cars img + img {
+  margin-left: -14px;
+}
+
+/* Two columns: the totals share the first row, so the two verdicts sit side by side under them. */
+@media (max-width: 999px) {
+  .home-tally-stat--rollbacks {
+    order: 1;
+  }
+
+  .home-tally-stat--no,
+  .home-tally-stat--yes {
+    order: 2;
+  }
+}
+
+@media (max-width: 420px) {
+  .home-tally-heading h2 {
+    font-size: min(1.9rem, 7.6vw);
+    letter-spacing: -0.04em;
+  }
+}
+
+@media (max-width: 359px) {
+  .home-tally-cars img:first-child {
+    display: none;
+  }
+
+  .home-tally-cars img:nth-child(2) {
+    margin-left: 0;
+  }
 }
 
 /* Links under a card line up with the text inside it, not with its edge, so they look aligned. */
@@ -4458,6 +4532,7 @@ html[lang="en"] .service-offer-body h2 {
   margin-bottom: clamp(2rem, 4vw, 3rem);
 }
 
+.home-tally-heading h2,
 .home-cases-heading h2,
 .home-offer-copy h2,
 .final-cta h2,
@@ -4483,6 +4558,12 @@ html[lang="en"] .service-offer-body h2 {
 .home-cases-list {
   display: grid;
   gap: 1rem;
+}
+
+/* Only phones swipe through the cases; see the max-width: 699px rules below. */
+.home-cases-list .home-case--phone,
+.home-cases-nav {
+  display: none;
 }
 
 .home-case-unavailable {
@@ -4552,12 +4633,95 @@ html[lang="en"] .service-offer-body h2 {
   gap: 0.25rem 1rem;
 }
 
-.home-price-head label {
+.home-price-head label,
+.home-price-label {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
 
+/* The town comes first: until one is picked the slider is asleep and no numbers show. */
+.home-price-town {
+  position: relative;
+  margin-top: 0.5rem;
+}
+
+.home-price-town select {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 3rem 0 1rem;
+  color: var(--color-text);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  font: 600 1rem/1.3 var(--font-family);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.home-price-town select:hover {
+  border-color: var(--color-border);
+}
+
+.home-price-town select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.home-price-town svg {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  color: var(--color-accent);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.home-price-fee {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 0.35s var(--ease-out), opacity 0.35s var(--ease-out), visibility 0.35s;
+}
+
+.home-price-fee > div {
+  overflow: hidden;
+}
+
+.home-price-fee .home-price-head {
+  padding-top: 0.9rem;
+}
+
+.home-price.has-town .home-price-fee {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.home-price-compare {
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--home-rule);
+}
+
+.home-price-compare .home-price-head {
+  min-height: 1.9rem;
+}
+
+.home-price:not(.has-town) .home-price-compare label {
+  opacity: 0.65;
+}
+
+.home-price-hint {
+  margin-top: 0.6rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
 .home-price-value {
+  color: var(--color-text);
   font-size: var(--font-size-lg);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -4613,6 +4777,25 @@ html[lang="en"] .service-offer-body h2 {
   border-radius: 50%;
 }
 
+.home-price input[type="range"]:disabled {
+  --fill: 0%;
+  opacity: 0.55;
+  cursor: default;
+}
+
+.home-price input[type="range"]:disabled::-webkit-slider-thumb {
+  border-color: var(--color-border);
+  box-shadow: none;
+}
+
+.home-price input[type="range"]:disabled::-moz-range-thumb {
+  border-color: var(--color-border);
+}
+
+.home-price input[type="range"]:disabled::-moz-range-progress {
+  background: var(--color-border-light);
+}
+
 .home-price input[type="range"]:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 4px;
@@ -4629,6 +4812,11 @@ html[lang="en"] .service-offer-body h2 {
   color: var(--color-text);
   font-size: var(--font-size-sm);
   line-height: 1.4;
+}
+
+.home-price-result[hidden],
+.home-price-hint[hidden] {
+  display: none;
 }
 
 .home-price-result output {
@@ -4897,6 +5085,14 @@ html[lang="en"] .service-offer-body h2 {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .home-price-fee,
+  .home-cases-arrow,
+  .home-cases-dots i {
+    transition: none;
+  }
+}
+
 /* Final call to action, shared by the homepage, services, gallery and about pages. */
 .section.final-cta {
   padding-block: clamp(4rem, 7vw, 5.5rem);
@@ -4954,41 +5150,57 @@ html[lang="en"] .service-offer-body h2 {
 }
 
 .home-route-map {
-  --step-h: clamp(140px, 17vw, 200px);
+  --step-h: clamp(170px, 20.5vw, 250px);
   position: relative;
+}
+
+/* The road js/home.js draws from the first island to the last, under the illustrations,
+   so the little car on it can pass beneath the middle one. */
+.home-road {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.home-road-base,
+.home-road-line {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.home-road-base {
+  stroke: #d9efff;
+}
+
+.home-road-line {
+  stroke: #fff;
+  stroke-width: 2;
+  opacity: 0.9;
 }
 
 .home-steps {
   position: relative;
   display: grid;
-  gap: 1.5rem;
+  gap: 2.4rem;
 }
 
 .home-steps li {
   position: relative;
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 1.1rem;
   align-items: center;
   min-width: 0;
-}
-
-.home-steps li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  top: 53px;
-  left: 32px;
-  width: 64px;
-  height: calc(100% + 1.5rem);
-  background: url("/assets/images/journey-mobile-route.svg") center / 100% 100% no-repeat;
-  pointer-events: none;
 }
 
 .home-steps img {
   position: relative;
   z-index: 1;
-  width: 128px;
-  height: 107px;
+  width: 150px;
+  height: 125px;
   object-fit: contain;
 }
 
@@ -5035,17 +5247,8 @@ html[lang="en"] .service-offer-body h2 {
     text-align: center;
   }
 
-  /* The road winds from each island to the next one, clear of the step labels below. */
-  .home-steps li:not(:last-child)::before {
-    top: calc(var(--step-h) * 0.66 - 60px);
-    left: 50%;
-    width: calc(100% + var(--steps-gap));
-    height: 120px;
-    background-image: url("/assets/images/journey-desktop-route.svg?v=2");
-  }
-
   .home-steps img {
-    width: min(100%, 260px);
+    width: min(100%, 325px);
     height: var(--step-h);
   }
 }
@@ -5133,7 +5336,8 @@ html[lang="en"] .service-offer-body h2 {
 
 @media (min-width: 1000px) {
   .home-page {
-    --home-bleed: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--container-padding));
+    /* The illustration runs past the container, but never further than on a laptop screen. */
+    --home-bleed: min(12.5rem, (100vw - min(100vw, var(--container-max))) / 2 + var(--container-padding));
   }
 
   .home-hero-layout {
@@ -5159,15 +5363,17 @@ html[lang="en"] .service-offer-body h2 {
     margin-inline: clamp(-3.5rem, -3vw, -1.5rem) 0;
   }
 
-  .home-tally-grid {
-    grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
+  .home-tally-grid--verdicts {
+    grid-template-columns: 1fr 1.3fr 1.3fr 1.2fr;
   }
 
-  .home-tally-grid > .home-tally-feature {
-    grid-column: auto;
+  .home-tally-cars img {
+    width: 46px;
+    height: 46px;
+    border-width: 3px;
   }
 
-  /* The odometer is taller than the plain numbers, so line the labels up along the bottom. */
+  /* The car photos are taller than the plain numbers, so line the labels up along the bottom. */
   .home-tally dt {
     margin-top: auto;
   }
@@ -5265,10 +5471,85 @@ html[lang="en"] .service-offer-body h2 {
     text-align: center;
   }
 
+  /* Phones: one case at a time, swiped sideways. The next one peeks in from the edge,
+     and the arrows and dots sit under the cards, clear of the photos. */
+  .home-cases-list {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: calc(-1 * var(--container-padding));
+    padding-inline: var(--container-padding);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--container-padding);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .home-cases-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-case {
+    flex: 0 0 calc(100% - 3.25rem);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .home-cases-list .home-case--phone {
+    display: flex;
+  }
+
+  .home-cases-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    margin-top: 0.9rem;
+  }
+
+  .home-cases-arrow {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-accent);
+    background: var(--color-bg-alt);
+    border-radius: 50%;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .home-cases-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .home-cases-arrow:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .home-cases-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .home-cases-dots i {
+    width: 7px;
+    height: 7px;
+    background: var(--color-border);
+    border-radius: 7px;
+    transition: width var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+  }
+
+  .home-cases-dots i.is-current {
+    width: 22px;
+    background: var(--color-accent);
+  }
+
   .home-cases-more {
     display: flex;
     width: fit-content;
-    margin-inline: auto;
+    margin: 1rem auto 0;
   }
 
   .home-offer-copy .btn {
@@ -5355,6 +5636,22 @@ html[lang="en"] .service-offer-body h2 {
     color: var(--color-accent);
     border: 1.5px solid var(--color-accent);
     border-radius: 50%;
+  }
+}
+
+/* The narrowest phones: a slimmer peek and bubble, so long words stay inside it. */
+@media (max-width: 374px) {
+  .home-case {
+    --case-hang: 0.75rem;
+    flex-basis: calc(100% - 1.75rem);
+  }
+
+  .home-case .case-said {
+    gap: 0.5rem;
+  }
+
+  .home-case .case-quote p {
+    font-size: 0.9375rem;
   }
 }
 

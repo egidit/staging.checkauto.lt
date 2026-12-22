@@ -16,7 +16,7 @@
   }
 
   function formatPercent(value) {
-    return new Intl.NumberFormat(locale(), { style: 'percent', minimumSignificantDigits: 3, maximumSignificantDigits: 3 }).format(value);
+    return new Intl.NumberFormat(locale(), { style: 'percent', maximumFractionDigits: 1 }).format(value);
   }
 
   function translate(key, fallback) {
@@ -27,7 +27,7 @@
     return window.checkautoI18n ? window.checkautoI18n.getLanguage() : 'lt';
   }
 
-  /* Odometer drums: one rolling strip of digits per figure, used by the hero card and the tally. */
+  /* Odometer drums: one rolling strip of digits per figure, used by the hero card. */
   function buildOdometer(element, text) {
     var digits = document.createElement('span');
     digits.className = 'home-odo-digits';
@@ -124,6 +124,43 @@
       window.checkautoLightbox.open(zoom, image, image.alt);
     });
   });
+
+  /* Cases on phones: arrows and dots for the row that swipes sideways. */
+  var casesList = document.querySelector('[data-cases-list]');
+  var casesNav = document.querySelector('[data-cases-nav]');
+  if (casesList && casesNav) {
+    var caseCards = Array.prototype.slice.call(casesList.children);
+    var previousCase = casesNav.querySelector('[data-cases-prev]');
+    var nextCase = casesNav.querySelector('[data-cases-next]');
+    var caseDots = caseCards.map(function () {
+      return casesNav.querySelector('[data-cases-dots]').appendChild(document.createElement('i'));
+    });
+    var currentCase = 0;
+
+    var caseStep = function () {
+      return caseCards[1].offsetLeft - caseCards[0].offsetLeft;
+    };
+
+    var renderCasesNav = function () {
+      if (!casesNav.offsetParent) return;
+      var last = caseCards.length - 1;
+      var atEnd = casesList.scrollLeft + casesList.clientWidth >= casesList.scrollWidth - 4;
+      currentCase = atEnd ? last : Math.min(last, Math.round(casesList.scrollLeft / caseStep()));
+      caseDots.forEach(function (dot, index) { dot.classList.toggle('is-current', index === currentCase); });
+      previousCase.disabled = currentCase === 0;
+      nextCase.disabled = currentCase === last;
+    };
+
+    var showCase = function (index) {
+      casesList.scrollTo({ left: index * caseStep(), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    };
+
+    previousCase.addEventListener('click', function () { showCase(currentCase - 1); });
+    nextCase.addEventListener('click', function () { showCase(currentCase + 1); });
+    casesList.addEventListener('scroll', renderCasesNav, { passive: true });
+    window.addEventListener('resize', renderCasesNav);
+    renderCasesNav();
+  }
 
   /* Evidence card: odometer drums for the real rollback cases in the gallery. */
   var evidence = document.querySelector('[data-evidence]');
@@ -312,22 +349,40 @@
     positionLeader();
   }
 
-  /* Price anchor: the inspection as a share of the car's price. */
+  /* Price: the town gives the approximate price of a visit, then the slider shows it
+     as a share of the car's price. Travel is charged both ways from the Kaunas city limit. */
   var price = document.querySelector('[data-price]');
   if (price) {
     var INSPECTION_PRICE = 100;
+    var TRAVEL_PRICE_PER_KM = 0.5;
+    var priceTown = price.querySelector('[data-price-town]');
     var priceInput = price.querySelector('[data-price-input]');
 
     var renderPrice = function () {
+      var town = priceTown.options[priceTown.selectedIndex];
+      var chosen = priceTown.value !== '';
       var value = Number(priceInput.value);
       var min = Number(priceInput.min);
       var max = Number(priceInput.max);
-      price.querySelector('[data-price-value]').textContent = formatMoney(value);
-      price.querySelector('[data-price-share]').textContent = formatPercent(INSPECTION_PRICE / value);
+      var distance = Number(town.dataset.km || 0);
+      var fee = INSPECTION_PRICE + distance * 2 * TRAVEL_PRICE_PER_KM;
+
+      price.classList.toggle('has-town', chosen);
+      priceInput.disabled = !chosen;
+      price.querySelector('[data-price-result]').hidden = !chosen;
+      price.querySelector('[data-price-hint]').hidden = chosen;
+      price.querySelector('[data-price-value]').textContent = chosen ? formatMoney(value) : '';
+      if (!chosen) return;
+
+      price.querySelector('[data-price-fee]').textContent = distance
+        ? translate('home.offer.fee_about', 'apie {price}').replace('{price}', formatMoney(fee))
+        : formatMoney(fee);
+      price.querySelector('[data-price-share]').textContent = formatPercent(fee / value);
       priceInput.setAttribute('aria-valuetext', formatMoney(value));
       priceInput.style.setProperty('--fill', ((value - min) / (max - min) * 100) + '%');
     };
 
+    priceTown.addEventListener('change', renderPrice);
     priceInput.addEventListener('input', renderPrice);
     window.addEventListener('checkauto:languagechange', renderPrice);
     renderPrice();
@@ -528,6 +583,103 @@
     window.addEventListener('checkauto:languagechange', repositionTip);
   }
 
+  /* Road: the live wave between island centres, drawn as one path the car follows at a steady speed.
+     With a mouse the car drives to the cursor; on touch screens it follows the scroll.
+     The illustrations sit above the road, so the car passes underneath the middle one. */
+  var map = document.querySelector('[data-road]');
+  if (map) {
+    var base = map.querySelector('.home-road-base');
+    var line = map.querySelector('.home-road-line');
+    var car = map.querySelector('[data-road-car]');
+    var pictures = Array.prototype.slice.call(map.querySelectorAll('.home-steps img'));
+    var mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+    var wide = true;
+    var size = 1;
+    var from = 0;
+    var to = 0;
+    var at = null;
+    var target = 0;
+    var back = false;
+    var turn = 0;
+    var last = 0;
+    var frame = 0;
+    var cursor = null;
+
+    var layout = function () {
+      var box = map.getBoundingClientRect(), half = 0, share = at === null ? 0 : (at - from) / (to - from);
+      wide = window.innerWidth >= 700;
+      var points = pictures.map(function (picture) {
+        var r = picture.getBoundingClientRect();
+        half = Math.min(r.width, r.height * 1.2) * (wide ? 0.44 : 0.4);
+        return [r.left - box.left + r.width / 2, r.top - box.top + r.height * (wide ? 0.66 : 0.6)];
+      });
+      var d = 'M' + points[0];
+      points.slice(1).forEach(function (end, i) {
+        var x = points[i][0], y = points[i][1], w = end[0] - x, h = end[1] - y;
+        var spot = function (px, py) { return (x + w * px) + ' ' + (y + py); };
+        if (wide) d += 'C' + spot(0.13, 0) + ' ' + spot(0.21, 32) + ' ' + spot(0.33, 32) + 'S' + spot(0.54, -32) + ' ' + spot(0.67, -32) + 'S' + spot(0.87, 0) + ' ' + end[0] + ' ' + end[1];
+        else d += 'C' + (x + 34) + ' ' + (y + h * 0.17) + ' ' + (x + 34) + ' ' + (y + h * 0.33) + ' ' + x + ' ' + (y + h * 0.5) + 'S' + (x - 34) + ' ' + (y + h * 0.83) + ' ' + end[0] + ' ' + end[1];
+      });
+      base.setAttribute('d', d);
+      line.setAttribute('d', d);
+      base.setAttribute('stroke-width', wide ? 42 : 24);
+      line.setAttribute('stroke-dasharray', wide ? '8 18' : '5 12');
+      size = wide ? 0.86 : 0.5;
+      from = half + 14;
+      to = base.getTotalLength() - half - 14;
+      if (to <= from) return;
+      at = from + (to - from) * share;
+      place();
+      aim();
+    };
+
+    var place = function () {
+      var spot = base.getPointAtLength(at), before = base.getPointAtLength(at - 4), after = base.getPointAtLength(at + 4);
+      var angle = Math.atan2(after.y - before.y, after.x - before.x) * 180 / Math.PI + turn;
+      car.setAttribute('transform', 'translate(' + spot.x.toFixed(2) + ' ' + spot.y.toFixed(2) + ') rotate(' + angle.toFixed(2) + ') scale(' + size + ')');
+    };
+
+    /* Where the car should be: the point on the road below the cursor, or the scroll position. */
+    var aim = function () {
+      if (reduceMotion.matches || at === null) return;
+      var box = map.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > window.innerHeight) return;
+      if (wide && mouse.matches) {
+        if (cursor === null) return;
+        var low = from, high = to, x = cursor - box.left;
+        for (var i = 0; i < 18; i++) {
+          var middle = (low + high) / 2;
+          if (base.getPointAtLength(middle).x < x) low = middle; else high = middle;
+        }
+        target = low;
+      } else {
+        var progress = (window.innerHeight * 0.82 - box.top - box.height * 0.2) / (window.innerHeight * 0.45 + box.height * 0.35);
+        target = from + (to - from) * Math.min(1, Math.max(0, progress));
+      }
+      if (!frame) { last = window.performance.now(); frame = window.requestAnimationFrame(drive); }
+    };
+
+    /* Ease towards the target with a top speed, turning round before a longer trip the other way. */
+    var drive = function (now) {
+      var time = Math.min(0.05, Math.max(0.001, (now - last) / 1000)), left = target - at;
+      last = now;
+      if (Math.abs(left) > (wide ? 36 : 18)) back = left < 0;
+      var facing = back ? 180 : 0, toTurn = facing - turn;
+      turn += toTurn * (1 - Math.exp(-time * 11));
+      var limit = (wide ? 620 : 260) * time * (1 - 0.85 * Math.min(1, Math.abs(toTurn) / 120));
+      at += Math.max(-limit, Math.min(limit, left * (1 - Math.exp(-time * 6))));
+      if (Math.abs(target - at) < 0.3 && Math.abs(facing - turn) < 0.5) { at = target; turn = facing; frame = 0; } else frame = window.requestAnimationFrame(drive);
+      place();
+    };
+
+    window.addEventListener('scroll', aim, { passive: true });
+    window.addEventListener('pointermove', function (event) { if (event.pointerType === 'mouse') { cursor = event.clientX; aim(); } }, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(layout).observe(map);
+    else window.addEventListener('resize', layout);
+    layout();
+    pictures.forEach(function (picture) { picture.addEventListener('load', layout); });
+  }
+
   /* Mobile booking bar: visible between the hero actions and the final call to action. */
   var sticky = document.querySelector('[data-sticky-cta]');
   var heroActions = document.querySelector('[data-hero-actions]');
@@ -587,6 +739,11 @@
       key: 'home.tally.not_recommended_label',
       lt: { one: 'kartą patarėme nepirkti', few: 'kartus patarėme nepirkti', other: 'kartų patarėme nepirkti' }
     },
+    recommendedLabel: {
+      figure: 'recommended',
+      key: 'home.tally.recommended_label',
+      lt: { one: 'kartą patarėme pirkti', few: 'kartus patarėme pirkti', other: 'kartų patarėme pirkti' }
+    },
     rollbacksLabel: {
       figure: 'rollbacks',
       key: 'home.tally.rollback_label',
@@ -605,24 +762,6 @@
   figureElements.forEach(function (element) {
     figures[element.dataset.galleryFigure] = Number(element.textContent.replace(/\D/g, ''));
   });
-
-  /* The tally odometer rolls up from zero the first time it scrolls into view. */
-  var tallyOdometers = figureElements.filter(function (element) {
-    return element.classList.contains('home-odo');
-  });
-  var tallyIntroPending = false;
-  if (tallyOdometers.length && 'IntersectionObserver' in window && !reduceMotion.matches) {
-    tallyIntroPending = true;
-    var tallyObserver = new IntersectionObserver(function (entries) {
-      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
-      tallyObserver.disconnect();
-      tallyIntroPending = false;
-      tallyOdometers.forEach(function (element) {
-        setOdometer(element, figures[element.dataset.galleryFigure], true);
-      });
-    }, { threshold: 0.6 });
-    tallyOdometers.forEach(function (element) { tallyObserver.observe(element); });
-  }
 
   /* Odometer readings are whole kilometres; tolerate "202 000" typed as text. */
   function readKilometres(value) {
@@ -650,21 +789,15 @@
     return {
       total: items.length,
       notRecommended: items.filter(function (item) { return item.recommended === false; }).length,
+      recommended: items.filter(function (item) { return item.recommended === true; }).length,
       rollbacks: rollbacks.length,
-      maxHidden: measured.length ? measured[0].hidden : figures.maxHidden,
       cases: measured.slice(0, 3)
     };
   }
 
   function renderGalleryFigures() {
     figureElements.forEach(function (element) {
-      var value = figures[element.dataset.galleryFigure];
-      if (!element.classList.contains('home-odo')) {
-        element.textContent = formatNumber(value);
-        return;
-      }
-      setOdometer(element, value, false);
-      if (tallyIntroPending) parkAtZero(element);
+      element.textContent = formatNumber(figures[element.dataset.galleryFigure]);
     });
     copyElements.forEach(function (element) {
       var copy = GALLERY_COPY[element.dataset.galleryCopy];
@@ -694,8 +827,8 @@
         figures = {
           total: result.total,
           notRecommended: result.notRecommended,
-          rollbacks: result.rollbacks,
-          maxHidden: result.maxHidden
+          recommended: result.recommended,
+          rollbacks: result.rollbacks
         };
         renderGalleryFigures();
         useGalleryCases(result.cases);

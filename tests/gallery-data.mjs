@@ -54,14 +54,13 @@ const measured = rollbacks
 const expected = {
   total: data.items.length,
   notRecommended: data.items.filter(item => item.recommended === false).length,
+  recommended: data.items.filter(item => item.recommended === true).length,
   rollbacks: rollbacks.length,
-  maxHidden: measured[0]?.hidden,
 };
 
 const fallback = Object.fromEntries([...html.matchAll(/data-gallery-figure="(\w+)">([^<]*)</g)]
   .map(([, key, value]) => [key, Number(value.replace(/\D/g, ''))]));
 for (const [key, value] of Object.entries(expected)) {
-  if (value === undefined) continue;
   assert.equal(fallback[key], value, `index.html shows ${fallback[key]} for "${key}" but gallery.json gives ${value}; update the number in index.html`);
 }
 
@@ -75,7 +74,7 @@ const aboutFallback = Object.fromEntries([...aboutHtml.matchAll(/data-about-figu
 assert.deepEqual(aboutFallback, {
   total: expected.total,
   notRecommended: expected.notRecommended,
-  recommended: data.items.filter(item => item.recommended === true).length,
+  recommended: expected.recommended,
 }, 'The verdict counts in apie/index.html differ from gallery.json; update the numbers in apie/index.html');
 
 console.log(`Passed: ${data.items.length} gallery entries valid; homepage fallback figures ${JSON.stringify(expected)}, hero cases and about page counts match gallery.json.`);

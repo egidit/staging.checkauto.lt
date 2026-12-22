@@ -24,15 +24,18 @@
       "case_aria": "{car}: {km} km hidden"
     },
     "tally": {
-      "title": "Figures from our published inspections",
+      "title_independent": "We don’t work for sellers.",
+      "title_truth": "So we can tell you the truth.",
+      "intro": "You pay the same whatever we conclude, so we have no reason to hide faults or to scare you for nothing. If the car is good, we’ll say so.",
+      "about_link": "More about us",
       "total_label_one": "published inspection",
       "total_label_other": "published inspections",
       "not_recommended_label_one": "time we advised not to buy",
       "not_recommended_label_other": "times we advised not to buy",
       "rollback_label_one": "rolled-back odometer found",
       "rollback_label_other": "rolled-back odometers found",
-      "max_hidden_label": "the most mileage hidden",
-      "link": "See the cases"
+      "recommended_label_one": "time we advised buying",
+      "recommended_label_other": "times we advised buying"
     },
     "cases": {
       "title_no_lead": "Sometimes we say",
@@ -54,13 +57,23 @@
       "not_recommended": "Not recommended",
       "recommended": "Recommended",
       "more_one": "{count} case in the gallery",
-      "more_other": "All {count} cases in the gallery"
+      "more_other": "All {count} cases in the gallery",
+      "audi_alt": "Audi A7 and the findings photographed during the inspection",
+      "audi_zoom": "Enlarge image: Audi A7, 2012",
+      "audi_seller": "Good condition, a few body panels repainted.",
+      "audi_found": "Filler under the paint, a makeshift taillight repair and wasp nests behind the trim.",
+      "honda_alt": "Honda CR-V and the findings photographed during the inspection",
+      "honda_zoom": "Enlarge image: Honda CR-V, 2015",
+      "honda_seller": "Excellent condition, only a couple of panels repainted.",
+      "honda_found": "More body flaws than the seller admitted, but very good technical condition.",
+      "previous": "Previous case",
+      "next": "Next case"
     },
     "offer": {
       "title": "Is an inspection worth paying for?",
       "intro": "An inspection costs only a small share of the car’s price. If you decide not to buy the car after it, you’ll most likely have saved more than you paid for the inspection.",
       "slider_label": "Price of the car you are considering",
-      "result": "of the car’s price is what a full inspection costs",
+      "result": "of the car’s price is what the inspection with travel costs",
       "compare": "Compare services",
       "report_chip": "Photo report",
       "item_body": "Body and paint thickness",
@@ -72,7 +85,12 @@
       "item_drive": "Test drive, when it is safe",
       "item_drive_text": "When conditions are safe, we take the car on the road to see how the engine, gearbox, brakes and steering behave while driving.",
       "item_report": "Report with photos and a verdict",
-      "item_report_text": "After the inspection we send photos, a description of what we found and a clear verdict on whether the car is worth buying."
+      "item_report_text": "After the inspection we send photos, a description of what we found and a clear verdict on whether the car is worth buying.",
+      "town_label": "Where is the car?",
+      "town_placeholder": "Choose a town",
+      "fee_label": "Inspection including travel",
+      "fee_about": "about {price}",
+      "hint": "Choose a town to see the approximate price and compare it with the car’s price."
     },
     "route": {
       "title": "How it works"
