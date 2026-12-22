@@ -3,6 +3,8 @@
 
    Loads admin-defined availability, lets the customer reserve one slot for
    review, and submits the vehicle/contact details to Supabase Edge Functions.
+   The page asks for them in four steps and keeps a summary with the price
+   (js/pricing.js) next to the form.
 
    No dependencies. Vanilla JS.
    ========================================================================== */
@@ -18,71 +20,112 @@
 
   var MESSAGES = {
     lt: {
+      today: 'Šiandien',
+      tomorrow: 'Rytoj',
+      busyToday: 'Šiandien esame užimti',
+      busyTomorrow: 'Rytoj esame užimti',
+      busyDay: 'Šią dieną esame užimti',
+      arrangeDirectly: 'Suderinkime laiką tiesiogiai.',
+      timesUnavailable: 'Nepavyko įkelti laikų',
+      hasTimes: 'yra laisvų laikų',
+      noService: 'Čia matysite savo pasirinkimus ir kainą.',
+      noTime: 'Laikas dar nepasirinktas',
+      serviceLabel: 'Patikros tipas',
+      timeLabel: 'Laikas',
+      carLabel: 'Automobilis',
+      placeLabel: 'Vieta',
+      priceLabel: 'Kaina',
+      priceFrom: 'nuo {price}',
+      priceAbout: 'apie {price}',
+      travelUnknown: 'Kaune ir iki 20 km nuo miesto kelionė nemokama.',
+      travelFree: 'Kelionė Kaune nemokama.',
+      travelIncluded: 'Su kelione į {town}. Tikslią kainą suderinsime prieš vizitą.',
+      travelAgreed: 'Tikslią kainą su kelione suderinsime prieš vizitą.',
       sending: 'Rezervuojama...',
       loadingSlots: 'Kraunami galimi laikai...',
-      chooseService: 'Pirmiausia pasirinkite patikros tipą.',
       chooseSlot: 'Pasirinkite vieną iš galimų laikų.',
       chooseLegal: 'Sutikite su taisyklėmis ir privatumo politika.',
-      slotsAvailable: 'Pasirinkite laiką.',
-      formNeedsAttention: 'Patikrinkite pažymėtus laukus. Perkelta į pirmą nebaigtą lauką.',
       nameRequired: 'Įveskite vardą ir pavardę.',
       phoneRequired: 'Įveskite telefono numerį.',
       phoneInvalid: 'Įveskite tinkamą telefono numerį.',
       emailRequired: 'Įveskite el. pašto adresą.',
       emailInvalid: 'Įveskite tinkamą el. pašto adresą.',
-      vehicleRequired: 'Įveskite automobilio duomenis.',
-      locationRequired: 'Įveskite automobilio vietą arba adresą.',
-      listingUrlInvalid: 'Įveskite visą nuorodą, prasidedančią „https://“.',
-      fieldInvalid: 'Patikrinkite šio lauko reikšmę.',
-      noSlots: 'Šiuo metu šiai paslaugai laisvų laikų nerasta. Pasirinkite kitą paslaugą arba susisiekite telefonu ar el. paštu.',
+      vehicleRequired: 'Įrašykite, kokį automobilį tikrinsime.',
+      locationRequired: 'Įrašykite, kur stovi automobilis.',
+      listingUrlInvalid: 'Patikrinkite nuorodą, pvz., https://autoplius.lt/…',
+      townRequired: 'Pasirinkite miestą.',
+      otherTownRequired: 'Įrašykite miestą arba gyvenvietę.',
       availabilityError: 'Laisvų laikų nepavyko įkelti dėl techninės klaidos. Bandykite dar kartą.',
       connectionError: 'Nepavyko susisiekti su rezervacijos sistema. Patikrinkite interneto ryšį ir bandykite dar kartą.',
       slotUnavailable: 'Pasirinktas laikas nebėra prieinamas. Pasirinkite kitą laiką.',
       duplicateRequest: 'Šiam laikui rezervacijos užklausa jau pateikta. Patikrinkite el. paštą dėl jos numerio.',
       requestRejected: 'Rezervacijos duomenų nepavyko priimti. Patikrinkite laukus ir bandykite dar kartą.',
-      successTitle: 'Rezervacijos užklausa gauta',
-      success: 'Užklausa išsaugota, laikas laikinai rezervuotas. Laiškas perduotas siuntimo eilei; rezervaciją dar turi patvirtinti darbuotojas.',
       successReference: 'Užklausos numeris',
-      successTime: 'Pasirinktas laikas',
       emailWarning: 'Užklausa išsaugota, tačiau patvirtinimo el. laiško pristatyti nepavyko. Jei jo negaunate, susisiekite ir nurodykite užklausos numerį.',
       rateLimited: 'Išsiųsta per daug užklausų. Bandykite dar kartą vėliau.',
       bookingError: 'Rezervacijos užklausos nepavyko išsiųsti dėl techninės klaidos. Bandykite dar kartą arba rašykite info@checkauto.lt.'
     },
     en: {
+      today: 'Today',
+      tomorrow: 'Tomorrow',
+      busyToday: 'We’re busy today',
+      busyTomorrow: 'We’re busy tomorrow',
+      busyDay: 'We’re busy that day',
+      arrangeDirectly: 'Let’s arrange a time directly.',
+      timesUnavailable: 'The times could not be loaded',
+      hasTimes: 'times available',
+      noService: 'Your choices and the price will appear here.',
+      noTime: 'No time chosen yet',
+      serviceLabel: 'Inspection type',
+      timeLabel: 'Time',
+      carLabel: 'Car',
+      placeLabel: 'Place',
+      priceLabel: 'Price',
+      priceFrom: 'from {price}',
+      priceAbout: 'about {price}',
+      travelUnknown: 'Travel is free in Kaunas and up to 20 km from the city.',
+      travelFree: 'Travel is free in Kaunas.',
+      travelIncluded: 'Includes travel to {town}. We’ll agree the exact price before the visit.',
+      travelAgreed: 'We’ll agree the exact price with travel before the visit.',
       sending: 'Reserving...',
       loadingSlots: 'Loading available times...',
-      chooseService: 'Select an inspection type first.',
       chooseSlot: 'Choose one available time.',
       chooseLegal: 'Accept the Terms and Conditions and acknowledge the Privacy Policy.',
-      slotsAvailable: 'Choose a time.',
-      formNeedsAttention: 'Review the highlighted fields. Focus moved to the first incomplete field.',
       nameRequired: 'Enter your full name.',
       phoneRequired: 'Enter your phone number.',
       phoneInvalid: 'Enter a valid phone number.',
       emailRequired: 'Enter your email address.',
       emailInvalid: 'Enter a valid email address.',
-      vehicleRequired: 'Enter the car details.',
-      locationRequired: 'Enter the car location or address.',
-      listingUrlInvalid: 'Enter the full URL beginning with “https://”.',
-      fieldInvalid: 'Review the value in this field.',
-      noSlots: 'No available times were found for this service. Choose another service or contact us by phone or email.',
+      vehicleRequired: 'Enter which car we should inspect.',
+      locationRequired: 'Enter where the car is.',
+      listingUrlInvalid: 'Check the link, e.g. https://autoplius.lt/…',
+      townRequired: 'Choose a town.',
+      otherTownRequired: 'Enter the town or village.',
       availabilityError: 'Available times could not be loaded because of a technical error. Please try again.',
       connectionError: 'Could not connect to the booking system. Check your internet connection and try again.',
       slotUnavailable: 'The selected time is no longer available. Please choose another time.',
       duplicateRequest: 'A booking request for this time has already been submitted. Check your email for its reference.',
       requestRejected: 'The booking details could not be accepted. Review the form and try again.',
-      successTitle: 'Booking request received',
-      success: 'Your request is saved and the time is temporarily reserved. Email is queued; a staff member still needs to confirm the booking.',
       successReference: 'Request reference',
-      successTime: 'Selected time',
       emailWarning: 'Your request was saved, but the confirmation email could not be delivered. If it does not arrive, contact us and quote the request reference.',
       rateLimited: 'Too many requests were sent. Please try again later.',
       bookingError: 'The booking request could not be sent because of a technical error. Please try again or email info@checkauto.lt.'
     }
   };
 
+  /* "Su kelione į Vilnių": Lithuanian needs the accusative of the listed towns. */
+  var TOWNS_TO_LT = {
+    'Vilnius': 'Vilnių',
+    'Klaipėda': 'Klaipėdą',
+    'Šiauliai': 'Šiaulius',
+    'Panevėžys': 'Panevėžį',
+    'Alytus': 'Alytų',
+    'Marijampolė': 'Marijampolę'
+  };
+
+  var pricing = window.checkautoPricing;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var availabilityController = null;
-  var currentAvailabilitySlots = [];
 
   function getActiveLang() {
     return document.documentElement.lang === 'en' ? 'en' : 'lt';
@@ -93,29 +136,21 @@
     return MESSAGES[lang][key] || MESSAGES.lt[key];
   }
 
-  function formatDate(value) {
-    var lang = getActiveLang();
-    var parts = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'lt-LT', {
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-      timeZone: 'Europe/Vilnius'
-    }).formatToParts(new Date(value));
-    var values = {};
+  function locale() {
+    return getActiveLang() === 'en' ? 'en-GB' : 'lt-LT';
+  }
 
-    parts.forEach(function (part) {
-      if (part.type !== 'literal') values[part.type] = part.value;
-    });
+  function capitalize(text) {
+    return text ? text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1) : '';
+  }
 
-    function capitalize(text) {
-      return text ? text.charAt(0).toLocaleUpperCase(lang === 'en' ? 'en-GB' : 'lt-LT') + text.slice(1) : '';
-    }
-
-    if (lang === 'en') {
-      return capitalize(values.weekday) + ', ' + values.day + ' ' + capitalize(values.month);
-    }
-
-    return capitalize(values.weekday) + ', ' + capitalize(values.month) + ' ' + values.day + 'd.';
+  function formatMoney(value) {
+    return new Intl.NumberFormat(locale(), {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    }).format(value);
   }
 
   function formatTime(value) {
@@ -126,80 +161,52 @@
     }).format(new Date(value));
   }
 
+  /* Calendar days are "YYYY-MM-DD" strings in Lithuanian time, wherever the visitor is. */
+  function dayOf(value) {
+    var parts = {};
+    new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Vilnius' })
+      .formatToParts(new Date(value))
+      .forEach(function (part) { parts[part.type] = part.value; });
+    return parts.year + '-' + parts.month + '-' + parts.day;
+  }
+
+  function dayToDate(day) {
+    return new Date(day + 'T12:00:00Z');
+  }
+
+  function addDays(day, count) {
+    var date = dayToDate(day);
+    date.setUTCDate(date.getUTCDate() + count);
+    return date.toISOString().slice(0, 10);
+  }
+
+  function addMonths(month, count) {
+    var date = dayToDate(month + '-01');
+    date.setUTCMonth(date.getUTCMonth() + count);
+    return date.toISOString().slice(0, 7);
+  }
+
+  function dayText(day, options) {
+    return new Intl.DateTimeFormat(locale(), Object.assign({ timeZone: 'UTC' }, options)).format(dayToDate(day));
+  }
+
+  /* "Gruodžio 23 d." and "23 December" */
+  function formatDay(day) {
+    return capitalize(dayText(day, { month: 'long', day: 'numeric' }));
+  }
+
+  /* "Gruodžio 23 d., trečiadienis" and "Wednesday, 23 December" */
+  function formatFullDay(day) {
+    var weekday = dayText(day, { weekday: 'long' });
+    return getActiveLang() === 'en' ? weekday + ', ' + formatDay(day) : formatDay(day) + ', ' + weekday;
+  }
+
+  function formatVisit(value) {
+    return formatFullDay(dayOf(value)) + ', ' + formatTime(value);
+  }
+
   function clearElement(element) {
     while (element.firstChild) element.removeChild(element.firstChild);
-  }
-
-  function setFormStatus(statusEl, type, text, messageKey) {
-    if (!statusEl) return;
-    clearElement(statusEl);
-    statusEl.textContent = text || '';
-    statusEl.dataset.messageKey = messageKey || '';
-    statusEl.dataset.statusType = type || '';
-    delete statusEl.dataset.statusKind;
-    statusEl.classList.toggle('is-success', type === 'success');
-    statusEl.classList.toggle('is-error', type === 'error');
-  }
-
-  function setSlotStatus(statusEl, messageKey) {
-    if (!statusEl) return;
-    statusEl.dataset.messageKey = messageKey || '';
-    statusEl.textContent = message(messageKey);
-  }
-
-  function setAvailabilityRetry(slotsEl, isVisible) {
-    var retryButton = slotsEl ? slotsEl.querySelector('[data-booking-slot-retry]') : null;
-    if (retryButton) retryButton.hidden = !isVisible;
-  }
-
-  function appendDefinitionRow(list, labelText, valueText) {
-    if (!list || !valueText) return;
-    var row = document.createElement('div');
-    var term = document.createElement('dt');
-    var description = document.createElement('dd');
-    term.textContent = labelText;
-    description.textContent = valueText;
-    row.appendChild(term);
-    row.appendChild(description);
-    list.appendChild(row);
-  }
-
-  function renderBookingSuccess(statusEl, data) {
-    if (!statusEl) return;
-    clearElement(statusEl);
-    statusEl.dataset.messageKey = '';
-    statusEl.dataset.statusType = 'success';
-    statusEl.dataset.statusKind = 'bookingSuccess';
-    statusEl.classList.add('is-success');
-    statusEl.classList.remove('is-error');
-
-    var title = document.createElement('strong');
-    title.className = 'contact-form-status-title';
-    title.textContent = message('successTitle');
-    statusEl.appendChild(title);
-
-    var summary = document.createElement('p');
-    summary.textContent = message('success');
-    statusEl.appendChild(summary);
-
-    var details = document.createElement('dl');
-    details.className = 'contact-form-status-details';
-    appendDefinitionRow(details, message('successReference'), data && data.reference ? String(data.reference) : '');
-    appendDefinitionRow(
-      details,
-      message('successTime'),
-      data && data.requestedStartAt
-        ? formatDate(data.requestedStartAt) + ', ' + formatTime(data.requestedStartAt)
-        : ''
-    );
-    if (details.childElementCount) statusEl.appendChild(details);
-
-    if (data && data.emailDelivery && data.emailDelivery.warning) {
-      var warning = document.createElement('p');
-      warning.className = 'contact-form-status-warning';
-      warning.textContent = message('emailWarning');
-      statusEl.appendChild(warning);
-    }
   }
 
   function toggleDescription(control, descriptionId, shouldInclude) {
@@ -217,311 +224,6 @@
     } else {
       control.removeAttribute('aria-describedby');
     }
-  }
-
-  function setSubmitLabel(label, isSubmitting, idleLabel) {
-    if (label) label.textContent = isSubmitting ? message('sending') : idleLabel;
-  }
-
-  function initFloatingFields(form) {
-    var fields = Array.prototype.slice.call(form.querySelectorAll('.floating-field'));
-    if (!fields.length) return;
-
-    function syncField(field) {
-      var control = field.querySelector('input, textarea');
-      if (!control) return;
-
-      field.classList.toggle('has-value', control.value.length > 0);
-
-      if (control.validity.valid) {
-        field.classList.remove('is-invalid');
-        control.removeAttribute('aria-invalid');
-      } else if (form.classList.contains('was-validated')) {
-        field.classList.add('is-invalid');
-        control.setAttribute('aria-invalid', 'true');
-      }
-    }
-
-    fields.forEach(function (field) {
-      var control = field.querySelector('input, textarea');
-      if (!control) return;
-
-      ['input', 'change', 'blur'].forEach(function (eventName) {
-        control.addEventListener(eventName, function () {
-          syncField(field);
-        });
-      });
-
-      control.addEventListener('invalid', function () {
-        field.classList.add('is-invalid');
-        control.setAttribute('aria-invalid', 'true');
-      });
-    });
-
-    function syncAllFields() {
-      fields.forEach(syncField);
-    }
-
-    form.addEventListener('reset', function () {
-      setTimeout(syncAllFields, 0);
-    });
-    window.addEventListener('pageshow', syncAllFields);
-
-    syncAllFields();
-    [100, 500, 1500].forEach(function (delay) {
-      setTimeout(syncAllFields, delay);
-    });
-  }
-
-  function initServiceSelect(form, serviceSelect) {
-    var root = form.querySelector('[data-booking-service-select]');
-    if (!root || !serviceSelect) return null;
-
-    var errorEl = root.querySelector('.form-error');
-    var trigger = root.querySelector('[data-booking-service-trigger]');
-
-    var menu = root.querySelector('[data-booking-service-menu]');
-    var valueLabel = root.querySelector('[data-booking-service-label]');
-    var options = Array.prototype.slice.call(root.querySelectorAll('[data-service-option]'));
-    var activeIndex = -1;
-    var typeahead = '';
-    var typeaheadTimer = null;
-
-    if (!trigger || !menu || !valueLabel || !options.length) return null;
-
-    function getOptionTitle(option) {
-      var title = option.querySelector('.booking-service-option-title');
-      return title ? title.textContent.trim() : option.textContent.trim();
-    }
-
-    function getSelectedIndex() {
-      return options.findIndex(function (option) {
-        return option.dataset.value === serviceSelect.value;
-      });
-    }
-
-    function setInvalid(isInvalid) {
-      root.classList.toggle('is-invalid', isInvalid);
-      if (isInvalid) {
-        trigger.setAttribute('aria-invalid', 'true');
-      } else {
-        trigger.removeAttribute('aria-invalid');
-      }
-
-      if (errorEl) {
-        errorEl.hidden = !isInvalid;
-        if (isInvalid) errorEl.textContent = message('chooseService');
-        toggleDescription(trigger, errorEl.id, isInvalid);
-      }
-    }
-
-    function syncOptionState() {
-      var selectedIndex = getSelectedIndex();
-      var open = root.classList.contains('is-open');
-
-      options.forEach(function (option, index) {
-        var isCurrent = open ? index === activeIndex : index === selectedIndex;
-        option.classList.toggle('is-committed', index === selectedIndex);
-        option.classList.toggle('is-active', open && index === activeIndex);
-        option.setAttribute('aria-selected', String(isCurrent));
-      });
-
-      if (open && options[activeIndex]) {
-        trigger.setAttribute('aria-activedescendant', options[activeIndex].id);
-        options[activeIndex].scrollIntoView({ block: 'nearest' });
-      } else {
-        trigger.removeAttribute('aria-activedescendant');
-      }
-    }
-
-    function setActive(index) {
-      if (!options.length) return;
-      activeIndex = Math.max(0, Math.min(index, options.length - 1));
-      syncOptionState();
-    }
-
-    function setOpen(isOpen, preferredIndex) {
-      if (serviceSelect.disabled) isOpen = false;
-
-      if (isOpen) {
-        var selectedIndex = getSelectedIndex();
-        activeIndex = typeof preferredIndex === 'number'
-          ? preferredIndex
-          : (selectedIndex >= 0 ? selectedIndex : 0);
-      }
-
-      menu.hidden = !isOpen;
-      root.classList.toggle('is-open', isOpen);
-      trigger.setAttribute('aria-expanded', String(isOpen));
-      syncOptionState();
-    }
-
-    function commitActiveOption() {
-      var option = options[activeIndex];
-      if (!option) return;
-
-      var nextValue = option.dataset.value || '';
-      var valueChanged = serviceSelect.value !== nextValue;
-      serviceSelect.value = nextValue;
-      if (valueChanged) {
-        serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      } else {
-        updateFromSelect();
-      }
-      setOpen(false);
-    }
-
-    function updateDisabledState() {
-      trigger.disabled = serviceSelect.disabled;
-      trigger.setAttribute('aria-disabled', String(serviceSelect.disabled));
-      trigger.tabIndex = serviceSelect.disabled ? -1 : 0;
-      root.classList.toggle('is-disabled', serviceSelect.disabled);
-      if (serviceSelect.disabled) setOpen(false);
-    }
-
-    function setCollapsedValue(text, hasSelection) {
-      if (valueLabel.tagName === 'INPUT') {
-        valueLabel.value = hasSelection ? text : '';
-        valueLabel.placeholder = hasSelection ? '' : text;
-      } else {
-        valueLabel.textContent = text;
-      }
-    }
-
-    function updateFromSelect() {
-      var selectedValue = serviceSelect.value;
-      var selectedOption = null;
-
-      options.forEach(function (option) {
-        var isSelected = option.dataset.value === selectedValue;
-        if (isSelected) selectedOption = option;
-      });
-
-      if (selectedOption) {
-        setCollapsedValue(getOptionTitle(selectedOption), true);
-      } else {
-        setCollapsedValue(
-          serviceSelect.options[0] ? serviceSelect.options[0].textContent : message('chooseService'),
-          false
-        );
-      }
-
-      root.classList.toggle('has-value', Boolean(selectedOption));
-      root.dataset.selectedService = selectedOption ? selectedValue : '';
-      if (selectedOption) setInvalid(false);
-      updateDisabledState();
-      syncOptionState();
-    }
-
-    trigger.addEventListener('click', function () {
-      if (serviceSelect.disabled) return;
-      trigger.focus();
-      setOpen(!root.classList.contains('is-open'));
-    });
-
-    trigger.addEventListener('keydown', function (event) {
-      var isOpen = root.classList.contains('is-open');
-
-      if (event.key === 'Tab' && isOpen) {
-        commitActiveOption();
-        return;
-      }
-
-      if (event.key === 'Escape' && isOpen) {
-        event.preventDefault();
-        setOpen(false);
-        return;
-      }
-
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        if (isOpen) {
-          commitActiveOption();
-        } else {
-          setOpen(true);
-        }
-        return;
-      }
-
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        if (!isOpen) {
-          setOpen(true, event.key === 'ArrowUp' ? options.length - 1 : undefined);
-        } else {
-          setActive(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));
-        }
-        return;
-      }
-
-      if (event.key === 'Home' || event.key === 'End') {
-        event.preventDefault();
-        if (!isOpen) setOpen(true);
-        setActive(event.key === 'Home' ? 0 : options.length - 1);
-        return;
-      }
-
-      if (event.key.length === 1 && !event.altKey && !event.ctrlKey && !event.metaKey) {
-        typeahead += event.key.toLocaleLowerCase(getActiveLang() === 'en' ? 'en-GB' : 'lt-LT');
-        clearTimeout(typeaheadTimer);
-        typeaheadTimer = setTimeout(function () { typeahead = ''; }, 500);
-
-        var matchIndex = options.findIndex(function (option) {
-          return getOptionTitle(option).toLocaleLowerCase(getActiveLang() === 'en' ? 'en-GB' : 'lt-LT').indexOf(typeahead) === 0;
-        });
-
-        if (matchIndex >= 0) {
-          event.preventDefault();
-          if (!isOpen) setOpen(true, matchIndex);
-          setActive(matchIndex);
-        }
-      }
-    });
-
-    menu.addEventListener('mousedown', function (event) {
-      var target = event.target;
-      if (target && target.nodeType !== 1) target = target.parentElement;
-      if (event.button === 0 && target && target.closest('[data-service-option]')) {
-        event.preventDefault();
-      }
-    });
-
-    options.forEach(function (option, index) {
-      option.addEventListener('click', function () {
-        setActive(index);
-        commitActiveOption();
-        trigger.focus();
-      });
-    });
-
-    document.addEventListener('click', function (event) {
-      if (!root.contains(event.target)) setOpen(false);
-    });
-
-    root.addEventListener('focusout', function () {
-      setTimeout(function () {
-        if (!root.contains(document.activeElement)) setOpen(false);
-      }, 0);
-    });
-
-    serviceSelect.addEventListener('change', updateFromSelect);
-    form.addEventListener('reset', function () {
-      setTimeout(updateFromSelect, 0);
-    });
-    window.addEventListener('checkauto:languagechange', updateFromSelect);
-
-    if (typeof MutationObserver === 'function') {
-      var disabledObserver = new MutationObserver(updateDisabledState);
-      disabledObserver.observe(serviceSelect, { attributes: true, attributeFilter: ['disabled'] });
-    }
-
-    updateFromSelect();
-
-    return {
-      root: root,
-      trigger: trigger,
-      update: updateFromSelect,
-      setInvalid: setInvalid
-    };
   }
 
   function getHeaders() {
@@ -551,222 +253,141 @@
     });
   }
 
-  function renderSlots(slotsEl, slotOptionsEl, slotStatusEl, slots, selectedSlotInput, preferredSlotId, focusFirst) {
-    var hadSlotFocus = slotsEl.contains(document.activeElement);
-    slots = uniqueAvailabilityTimes(slots);
-    clearElement(slotOptionsEl);
-    selectedSlotInput.value = '';
-    setAvailabilityRetry(slotsEl, false);
-
-    if (!slots.length) {
-      setSlotStatus(slotStatusEl, 'noSlots');
-      var fallback=document.createElement('p');fallback.className='booking-contact-fallback';
-      var phone=document.createElement('a');phone.href='tel:+37060945238';phone.textContent='+370 609 45238';
-      var email=document.createElement('a');email.href='mailto:info@checkauto.lt';email.textContent='info@checkauto.lt';
-      fallback.append(phone,document.createTextNode(' · '),email);slotOptionsEl.append(fallback);
-      slotsEl.setAttribute('tabindex', '0');
-      if (hadSlotFocus || focusFirst) slotsEl.focus();
-      return 0;
+  /* The price of the visit as it is shown: { text, note }, or null before a service is chosen. */
+  function describePrice(serviceCode, town) {
+    if (!serviceCode) return null;
+    var visit = pricing.visit(serviceCode, town);
+    var key = { from: 'priceFrom', about: 'priceAbout' }[visit.kind];
+    var note = message('travelFree');
+    if (!town) note = message('travelUnknown');
+    else if (visit.kind === 'from') note = message('travelAgreed');
+    else if (visit.kind === 'about') {
+      note = message('travelIncluded').replace('{town}', getActiveLang() === 'en' ? town : TOWNS_TO_LT[town] || town);
     }
-
-    setSlotStatus(slotStatusEl, 'slotsAvailable');
-    slotsEl.setAttribute('tabindex', '-1');
-
-    var grouped = {};
-    var createdOptions = [];
-    var preferredOption = null;
-
-    function selectSlot(option, shouldFocus) {
-      createdOptions.forEach(function (item) {
-        var isSelected = item === option;
-        item.setAttribute('aria-checked', String(isSelected));
-        item.classList.toggle('is-selected', isSelected);
-        item.setAttribute('tabindex', isSelected ? '0' : '-1');
-      });
-
-      selectedSlotInput.value = option.dataset.slotId || '';
-      slotsEl.classList.remove('is-invalid');
-      slotsEl.removeAttribute('aria-invalid');
-      var slotError = document.getElementById('contact-slot-error');
-      if (slotError) {
-        slotError.hidden = true;
-        toggleDescription(slotsEl, slotError.id, false);
-      }
-      selectedSlotInput.dispatchEvent(new Event('input', { bubbles: true }));
-      if (shouldFocus) option.focus();
-    }
-
-    slots.forEach(function (slot) {
-      var key = formatDate(slot.start_at);
-      if (!grouped[key]) grouped[key] = [];
-      grouped[key].push(slot);
-    });
-
-    Object.keys(grouped).forEach(function (dateLabel, groupIndex) {
-      var group = document.createElement('div');
-      group.className = 'booking-slot-group';
-
-      var heading = document.createElement('h4');
-      heading.id = 'contact-slot-date-' + groupIndex;
-      heading.textContent = dateLabel;
-      group.appendChild(heading);
-
-      var grid = document.createElement('div');
-      grid.className = 'booking-slot-grid';
-
-      grouped[dateLabel].forEach(function (slot, slotIndex) {
-        var optionId = 'contact-slot-' + groupIndex + '-' + slotIndex;
-        var timeId = optionId + '-time';
-        var option = document.createElement('div');
-        option.id = optionId;
-        option.className = 'booking-slot';
-        option.dataset.slotId = String(slot.slot_id || '');
-        option.setAttribute('role', 'radio');
-        option.setAttribute('aria-checked', 'false');
-        option.setAttribute('aria-labelledby', heading.id + ' ' + timeId);
-        option.setAttribute('tabindex', '-1');
-
-        var time = document.createElement('span');
-        time.id = timeId;
-        time.className = 'booking-slot-time';
-        time.textContent = formatTime(slot.start_at);
-        if(slots.filter(function(other){return formatDate(other.start_at)===formatDate(slot.start_at)&&formatTime(other.start_at)===formatTime(slot.start_at);}).length>1) {
-          var offset=new Intl.DateTimeFormat('en',{timeZone:'Europe/Vilnius',timeZoneName:'shortOffset'}).formatToParts(new Date(slot.start_at)).find(function(p){return p.type==='timeZoneName';});
-          time.textContent+=' ('+(offset && offset.value || '')+')';
-        }
-        option.appendChild(time);
-
-        option.addEventListener('click', function () {
-          selectSlot(option, true);
-        });
-
-        option.addEventListener('keydown', function (event) {
-          var currentIndex = createdOptions.indexOf(option);
-          var nextIndex = currentIndex;
-
-          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-            nextIndex = (currentIndex + 1) % createdOptions.length;
-          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-            nextIndex = (currentIndex - 1 + createdOptions.length) % createdOptions.length;
-          } else if (event.key === 'Home') {
-            nextIndex = 0;
-          } else if (event.key === 'End') {
-            nextIndex = createdOptions.length - 1;
-          } else if (event.key === ' ' || event.key === 'Enter') {
-            event.preventDefault();
-            selectSlot(option, true);
-            return;
-          } else {
-            return;
-          }
-
-          event.preventDefault();
-          selectSlot(createdOptions[nextIndex], true);
-        });
-
-        createdOptions.push(option);
-        if (preferredSlotId && preferredSlotId === String(slot.slot_id)) {
-          option.setAttribute('aria-checked', 'true');
-          option.classList.add('is-selected');
-          option.setAttribute('tabindex', '0');
-          selectedSlotInput.value = String(slot.slot_id);
-          preferredOption = option;
-        }
-
-        grid.appendChild(option);
-      });
-
-      group.appendChild(grid);
-      slotOptionsEl.appendChild(group);
-    });
-
-    var activeOption = preferredOption || createdOptions[0];
-    if (activeOption && !preferredOption) activeOption.setAttribute('tabindex', '0');
-    if (activeOption && (focusFirst || hadSlotFocus)) activeOption.focus();
-
-    return slots.length;
+    return { text: (key ? message(key) : '{price}'), amount: formatMoney(visit.amount), isFrom: visit.kind === 'from', note: note };
   }
 
-  async function loadAvailability(serviceSelect, slotsEl, slotOptionsEl, slotStatusEl, selectedSlotInput, statusEl, focusFirst) {
-    var serviceCode = serviceSelect.value;
-    clearElement(slotOptionsEl);
-    selectedSlotInput.value = '';
-    currentAvailabilitySlots = [];
-    setAvailabilityRetry(slotsEl, false);
-    slotsEl.removeAttribute('aria-invalid');
-    slotsEl.classList.remove('is-invalid');
+  /* "nuo 100 €" sets its "nuo" smaller than the amount; "apie 195 €" reads as one figure. */
+  function renderPrice(element, price) {
+    clearElement(element);
+    if (!price) return;
+    if (!price.isFrom) {
+      element.textContent = price.text.replace('{price}', price.amount);
+      return;
+    }
+    var prefix = document.createElement('span');
+    prefix.className = 'booking-price-prefix';
+    prefix.textContent = price.text.replace('{price}', '').trim();
+    element.append(prefix, ' ' + price.amount);
+  }
 
-    if (!serviceCode) {
-      if (availabilityController) availabilityController.abort();
-      slotsEl.setAttribute('aria-busy', 'false');
-      slotsEl.setAttribute('tabindex', '0');
-      setSlotStatus(slotStatusEl, 'chooseService');
-      return 0;
+  /* The dark summary card, beside the form and on the final page. Rows without a value are left out. */
+  function renderSummary(element, booking) {
+    var previous = {};
+    element.querySelectorAll('[data-row]').forEach(function (row) {
+      previous[row.dataset.row] = row.lastElementChild.textContent;
+    });
+    clearElement(element);
+
+    var rows = document.createElement('dl');
+    [
+      ['serviceLabel', booking.service],
+      ['timeLabel', booking.startAt ? formatVisit(booking.startAt) : ''],
+      ['carLabel', booking.vehicle],
+      ['placeLabel', booking.place]
+    ].forEach(function (item) {
+      if (!item[1]) return;
+      var row = document.createElement('div');
+      var label = document.createElement('dt');
+      var value = document.createElement('dd');
+      row.dataset.row = item[0];
+      if (previous[item[0]] !== item[1]) row.className = 'is-new';
+      label.textContent = message(item[0]);
+      value.textContent = item[1];
+      row.append(label, value);
+      rows.append(row);
+    });
+
+    if (!rows.childElementCount) {
+      var empty = document.createElement('p');
+      empty.className = 'booking-summary-empty';
+      empty.textContent = message('noService');
+      element.append(empty);
+    } else {
+      element.append(rows);
     }
 
-    if (availabilityController) availabilityController.abort();
-    var controller = new AbortController();
-    availabilityController = controller;
-
-    slotsEl.setAttribute('aria-busy', 'true');
-    slotsEl.setAttribute('tabindex', '0');
-    setSlotStatus(slotStatusEl, 'loadingSlots');
-
-    try {
-      var response = await fetch(BOOKING_ENDPOINT + '?service=' + encodeURIComponent(serviceCode), {
-        method: 'GET',
-        headers: getHeaders(),
-        signal: controller.signal
-      });
-
-      if (!response.ok) throw new Error('availabilityError');
-
-      var data = await response.json();
-      if (!data || !Array.isArray(data.slots)) throw new Error('availabilityError');
-      currentAvailabilitySlots = data.slots;
-      return renderSlots(slotsEl, slotOptionsEl, slotStatusEl, data.slots, selectedSlotInput, '', focusFirst);
-    } catch (error) {
-      if (error && error.name === 'AbortError') return 0;
-      var key = error instanceof Error && error.message === 'availabilityError'
-        ? 'availabilityError'
-        : 'connectionError';
-      clearElement(slotOptionsEl);
-      slotsEl.setAttribute('tabindex', '0');
-      setSlotStatus(slotStatusEl, key);
-      setAvailabilityRetry(slotsEl, true);
-      return 0;
-    } finally {
-      if (availabilityController === controller) {
-        slotsEl.setAttribute('aria-busy', 'false');
-      }
+    var price = describePrice(booking.serviceCode, booking.town);
+    if (!price && !booking.reference) return;
+    var foot = document.createElement('div');
+    foot.className = 'booking-summary-foot';
+    if (price) {
+      var total = document.createElement('div');
+      var totalLabel = document.createElement('span');
+      var totalValue = document.createElement('strong');
+      var totalNote = document.createElement('small');
+      totalLabel.textContent = message('priceLabel');
+      renderPrice(totalValue, price);
+      totalNote.textContent = price.note;
+      total.append(totalLabel, totalValue, totalNote);
+      foot.append(total);
     }
+    if (booking.reference) {
+      var reference = document.createElement('div');
+      var referenceLabel = document.createElement('span');
+      var referenceValue = document.createElement('b');
+      referenceLabel.textContent = message('successReference');
+      referenceValue.textContent = booking.reference;
+      reference.append(referenceLabel, referenceValue);
+      foot.append(reference);
+    }
+    element.append(foot);
   }
 
   function initBookingForm() {
     var form = document.querySelector('[data-contact-form]');
     if (!form) return;
 
-    var serviceSelect = form.querySelector('[data-booking-service]');
-    var slotsEl = form.querySelector('[data-booking-slots]');
-    var slotOptionsEl = form.querySelector('[data-booking-slot-options]');
-    var slotStatusEl = form.querySelector('[data-booking-slot-status]');
-    var slotErrorEl = document.getElementById('contact-slot-error');
-    var selectedSlotInput = form.querySelector('[data-booking-slot-id]');
-    var submitButton = form.querySelector('[data-contact-form-submit]');
-    var submitLabel = form.querySelector('[data-contact-submit-label]');
-    var statusEl = form.querySelector('[data-contact-form-status]');
-    var retryButton = form.querySelector('[data-booking-slot-retry]');
-    var consentGroup = form.querySelector('[data-legal-consents]');
-    var termsConsent = form.querySelector('[data-terms-consent]');
-    var requiredConsents = [termsConsent].filter(Boolean);
-    var marketingConsent = form.querySelector('[data-marketing-consent]');
-    var textControls = Array.prototype.slice.call(form.querySelectorAll('.floating-field input, .floating-field textarea'));
-    var isSubmitting = false;
-    var hasAttemptedSubmit = false;
-    var lastSuccessData = null;
-    var observedServiceValue = '';
+    var find = function (selector) { return document.querySelector(selector); };
+    var serviceSelect = find('[data-booking-service]');
+    var serviceButtons = Array.prototype.slice.call(form.querySelectorAll('[data-service-option]'));
+    var selectedSlotInput = find('[data-booking-slot-id]');
+    var calendar = find('[data-booking-slots]');
+    var daysEl = find('[data-days]');
+    var slotOptionsEl = find('[data-booking-slot-options]');
+    var noticeEl = find('[data-booking-notice]');
+    var previousMonth = find('[data-month-previous]');
+    var nextMonth = find('[data-month-next]');
+    var nearestButton = find('[data-nearest]');
+    var retryButton = find('[data-booking-slot-retry]');
+    var linkInput = document.getElementById('contact-listing-url');
+    var vehicleInput = document.getElementById('contact-vehicle');
+    var townSelect = find('[data-booking-town]');
+    var otherTownInput = find('[data-booking-other-town]');
+    var addressInput = find('[data-booking-address]');
+    var locationInput = find('[data-booking-location]');
+    var noteInput = document.getElementById('contact-message');
+    var termsConsent = find('[data-terms-consent]');
+    var submitButton = find('[data-contact-form-submit]');
+    var submitLabel = find('[data-contact-submit-label]');
+    var statusEl = find('[data-contact-form-status]');
+    var bar = find('[data-booking-bar]');
+    var formView = find('[data-booking-form-view]');
+    var doneView = find('[data-booking-done]');
+    var stepsEl = find('[data-steps]');
+    var steps = Array.prototype.slice.call(form.querySelectorAll('[data-step]'));
+    var stepControls = {
+      3: [linkInput, vehicleInput, townSelect, otherTownInput, addressInput],
+      4: ['contact-name', 'contact-phone', 'contact-email'].map(function (id) { return document.getElementById(id); }).concat(termsConsent)
+    };
 
-    if (!serviceSelect || !slotsEl || !slotOptionsEl || !slotStatusEl || !selectedSlotInput) return;
+    var openStep = 1;
+    var isSubmitting = false;
+    var observedServiceValue = '';
+    var submitted = null;
+    var settleTimer = 0;
+    /* What the calendar shows. status: idle, loading, ready, availabilityError or connectionError. */
+    var view = { status: 'idle', slots: [], day: '', month: '', notice: '' };
 
     try {
       var requestedService = new URL(window.location.href).searchParams.get('service');
@@ -777,6 +398,36 @@
       // Keep the default selection when the current URL cannot be parsed.
     }
     observedServiceValue = serviceSelect.value;
+
+    /* ---------- What has been chosen so far ---------- */
+
+    function serviceTitle(serviceCode) {
+      var button = serviceButtons.find(function (item) { return item.dataset.value === serviceCode; });
+      return button ? button.querySelector('.booking-service-title').textContent : '';
+    }
+
+    function selectedSlot() {
+      return view.slots.find(function (slot) { return String(slot.slot_id || '') === selectedSlotInput.value; });
+    }
+
+    function town() {
+      return townSelect.value === 'other' ? otherTownInput.value.trim() : townSelect.value;
+    }
+
+    function place() {
+      return [town(), addressInput.value.trim()].filter(Boolean).join(', ');
+    }
+
+    function currentBooking() {
+      var slot = selectedSlotInput.value ? selectedSlot() : null;
+      return {
+        serviceCode: serviceSelect.value,
+        startAt: slot ? slot.start_at : '',
+        vehicle: vehicleInput.value.trim(),
+        town: townSelect.value,
+        place: place()
+      };
+    }
 
     function isControlValid(control) {
       if (!control || !control.willValidate) return true;
@@ -794,325 +445,564 @@
       return control.validity.valid;
     }
 
-    function canSubmitForm() {
-      if (!selectedSlotInput.value) return false;
+    function isStepDone(step) {
+      if (step === 1) return Boolean(serviceSelect.value);
+      if (step === 2) return Boolean(selectedSlotInput.value);
+      return stepControls[step].every(isControlValid);
+    }
 
-      return Array.prototype.every.call(form.elements, function (control) {
-        return isControlValid(control);
+    function nextStep() {
+      return [1, 2, 3].find(function (step) { return !isStepDone(step); }) || 4;
+    }
+
+    /* ---------- Steps ---------- */
+
+    function renderSteps() {
+      var booking = currentBooking();
+      var answers = {
+        1: [serviceTitle(booking.serviceCode)],
+        2: [booking.startAt ? formatVisit(booking.startAt) : ''],
+        3: [booking.vehicle, booking.place],
+        4: ['']
+      };
+
+      steps.forEach(function (element) {
+        var step = Number(element.dataset.step);
+        var isOpen = step === openStep;
+        var isDone = !isOpen && step < 4 && isStepDone(step);
+        element.classList.toggle('is-open', isOpen);
+        element.classList.toggle('is-done', isDone);
+        element.classList.toggle('is-waiting', !isOpen && !isDone);
+        if (!isOpen) element.classList.remove('is-settled');
+        element.querySelector('[data-step-fold]').inert = !isOpen;
+        element.querySelector('h2').hidden = isDone;
+        element.querySelector('[data-step-answer]').hidden = !isDone;
+        element.querySelector('[data-step-edit]').hidden = !isDone;
+        element.querySelector('[data-step-value]').textContent = answers[step][0];
+        element.querySelector('[data-step-detail]').textContent = answers[step][1] || '';
       });
+
+      serviceButtons.forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.value === serviceSelect.value));
+        renderPrice(button.querySelector('[data-service-price]'), {
+          text: message('priceFrom'),
+          amount: formatMoney(pricing.base(button.dataset.value)),
+          isFrom: true
+        });
+      });
+      renderChoices();
     }
 
-    function syncSubmitButton() {
-      if (!submitButton) return;
-      var isReady = !isSubmitting && canSubmitForm();
-      submitButton.setAttribute('aria-disabled', String(!isReady));
-      submitButton.setAttribute('aria-busy', String(isSubmitting));
-      submitButton.disabled = !isReady;
-      submitButton.classList.toggle('is-disabled', !isReady && !isSubmitting);
-      submitButton.classList.toggle('is-submitting', isSubmitting);
+    /* The summary beside the form, and the bar that stands in for it on phones. */
+    function renderChoices() {
+      var booking = currentBooking();
+      var price = describePrice(booking.serviceCode, booking.town);
+      booking.service = serviceTitle(booking.serviceCode);
+      renderSummary(find('[data-booking-summary]'), booking);
+      find('[data-bar-service]').textContent = booking.service;
+      find('[data-bar-time]').textContent = booking.startAt
+        ? formatDay(dayOf(booking.startAt)) + ', ' + formatTime(booking.startAt)
+        : message('noTime');
+      renderPrice(find('[data-bar-price]'), price);
+      renderBar();
     }
 
-    function setBookingSubmitting(nextState, idleLabel) {
-      isSubmitting = nextState;
-      setSubmitLabel(submitLabel, isSubmitting, idleLabel);
-      syncSubmitButton();
+    /* Like the homepage booking bar, it makes way for the cookie banner and the open menu. */
+    function renderBar() {
+      var banner = document.querySelector('.cookie-banner');
+      var isVisible = Boolean(serviceSelect.value) && !formView.hidden &&
+        !(banner && !banner.hidden) && !document.body.classList.contains('nav-open');
+      bar.classList.toggle('is-visible', isVisible);
     }
 
-    initFloatingFields(form);
-    var serviceWidget = initServiceSelect(form, serviceSelect);
+    /* Open a step, and bring it to the top of the screen unless all of it already shows. The other steps fold
+       at the same time, so the final position is measured first with the animation switched off. */
+    function goToStep(step) {
+      var before = steps.map(function (element) { return element.className; });
+      var target = steps[step - 1];
+      openStep = step;
+      renderSteps();
+      var after = steps.map(function (element) { return element.className; });
+      var setClasses = function (names) {
+        steps.forEach(function (element, index) { element.className = names[index]; });
+        void stepsEl.offsetHeight;
+      };
+      var gap = document.querySelector('.site-header').offsetHeight + 18;
+      var scrollBy = function (distance) {
+        window.scrollTo({ top: Math.max(0, window.scrollY + distance), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      };
 
-    function setInlineError(errorEl, key, isVisible) {
-      if (!errorEl) return;
-      if (key) errorEl.dataset.errorKey = key;
-      if (isVisible) errorEl.textContent = message(key || errorEl.dataset.errorKey);
-      errorEl.hidden = !isVisible;
+      stepsEl.classList.add('is-measuring');
+      void stepsEl.offsetHeight;
+      var top = target.getBoundingClientRect().top;
+      var bottom = target.getBoundingClientRect().bottom;
+      setClasses(before);
+      stepsEl.classList.remove('is-measuring');
+      void stepsEl.offsetHeight;
+      setClasses(after);
+
+      target.querySelector('h2').focus({ preventScroll: true });
+      if (top < gap - 18 || bottom > window.innerHeight - bar.offsetHeight) scrollBy(top - gap);
+
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(function () {
+        if (openStep !== step || formView.hidden) return;
+        /* Shadows may leave the fold only once it has stopped moving. */
+        target.classList.add('is-settled');
+        var settledTop = target.getBoundingClientRect().top;
+        if (settledTop < gap - 4 && target.contains(document.activeElement)) scrollBy(settledTop - gap);
+      }, 460);
+    }
+
+    /* ---------- Calendar ---------- */
+
+    function slotsOn(day) {
+      return view.slots.filter(function (slot) { return dayOf(slot.start_at) === day; });
+    }
+
+    /* The first day with free times after the given one, or the first of all. */
+    function nearestDay(after) {
+      var days = view.slots.map(function (slot) { return dayOf(slot.start_at); });
+      return days.find(function (day) { return day > after; }) || days[0] || '';
+    }
+
+    function dayName(day, today) {
+      if (day === today) return message('today');
+      if (day === addDays(today, 1)) return message('tomorrow');
+      return capitalize(dayText(day, { weekday: 'long' }));
+    }
+
+    /* When the clocks go back, two times can look the same; those also show their offset. */
+    function timeLabel(slot, slots) {
+      var label = formatTime(slot.start_at);
+      var isRepeated = slots.filter(function (other) { return formatTime(other.start_at) === label; }).length > 1;
+      if (!isRepeated) return label;
+      var offset = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Vilnius', timeZoneName: 'shortOffset' })
+        .formatToParts(new Date(slot.start_at))
+        .find(function (part) { return part.type === 'timeZoneName'; });
+      return label + ' (' + (offset && offset.value || '') + ')';
+    }
+
+    function renderDays(today) {
+      var isReady = view.status === 'ready';
+      var free = {};
+      view.slots.forEach(function (slot) { free[dayOf(slot.start_at)] = true; });
+      var first = view.month + '-01';
+      var firstColumn = (dayToDate(first).getUTCDay() + 6) % 7 + 1;
+      var hadFocus = daysEl.contains(document.activeElement);
+
+      clearElement(daysEl);
+      for (var day = first; day.slice(0, 7) === view.month; day = addDays(day, 1)) {
+        var button = document.createElement('button');
+        var isSelected = isReady && day === view.day;
+        button.type = 'button';
+        button.dataset.day = day;
+        button.textContent = Number(day.slice(8));
+        button.className = 'booking-day' + (free[day] ? ' has-times' : '') + (day === today ? ' is-today' : '');
+        button.disabled = !isReady || (day < today && !free[day]);
+        button.tabIndex = isSelected ? 0 : -1;
+        button.setAttribute('aria-pressed', String(isSelected));
+        button.setAttribute('aria-label', (day === today ? message('today') + ', ' : '') + formatFullDay(day) + (free[day] ? ', ' + message('hasTimes') : ''));
+        if (day === first) button.style.gridColumnStart = firstColumn;
+        daysEl.append(button);
+        if (isSelected && hadFocus) button.focus({ preventScroll: true });
+      }
+    }
+
+    function renderTimes(today) {
+      var title = find('[data-times-title]');
+      var text = find('[data-times-text]');
+      var direct = find('[data-direct]');
+      var slots = view.status === 'ready' ? slotsOn(view.day) : [];
+      var nearest = view.status === 'ready' && !slots.length ? nearestDay(view.day) : '';
+      var hasFailed = view.status === 'availabilityError' || view.status === 'connectionError';
+
+      clearElement(slotOptionsEl);
+      slotOptionsEl.classList.toggle('is-loading', view.status === 'loading');
+      noticeEl.hidden = !view.notice;
+      noticeEl.textContent = view.notice ? message(view.notice) : '';
+
+      if (view.status === 'loading') {
+        title.textContent = '';
+        text.textContent = message('loadingSlots');
+        for (var index = 0; index < 4; index++) slotOptionsEl.append(document.createElement('span'));
+      } else if (hasFailed) {
+        title.textContent = message('timesUnavailable');
+        text.textContent = message(view.status);
+      } else if (slots.length) {
+        title.textContent = dayName(view.day, today);
+        text.textContent = view.day <= addDays(today, 1) ? formatFullDay(view.day) : formatDay(view.day);
+        slots.forEach(function (slot) {
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'booking-time';
+          button.dataset.slotId = String(slot.slot_id || '');
+          button.setAttribute('aria-pressed', String(button.dataset.slotId === selectedSlotInput.value));
+          button.textContent = timeLabel(slot, slots);
+          slotOptionsEl.append(button);
+        });
+      } else if (view.status === 'ready') {
+        title.textContent = message(view.day === today ? 'busyToday' : view.day === addDays(today, 1) ? 'busyTomorrow' : 'busyDay');
+        text.textContent = nearest ? formatFullDay(view.day) : message('arrangeDirectly');
+      } else {
+        title.textContent = '';
+        text.textContent = '';
+      }
+
+      find('[data-busy]').hidden = !nearest;
+      if (nearest) {
+        nearestButton.dataset.day = nearest;
+        find('[data-nearest-time]').textContent =
+          (nearest === today ? message('today') : nearest === addDays(today, 1) ? message('tomorrow') : formatDay(nearest)) +
+          ', ' + formatTime(slotsOn(nearest)[0].start_at);
+      }
+
+      direct.hidden = !(hasFailed || (view.status === 'ready' && !slots.length && !nearest));
+      retryButton.hidden = !hasFailed;
+      find('[data-direct-phone]').hidden = hasFailed;
+    }
+
+    function renderCalendar() {
+      var today = dayOf(Date.now());
+      var days = view.slots.map(function (slot) { return dayOf(slot.start_at); });
+      if (!view.day || (view.day < today && !slotsOn(view.day).length)) view.day = days[0] || today;
+      if (!view.month) view.month = view.day.slice(0, 7);
+
+      var firstMonth = [today].concat(days).sort()[0].slice(0, 7);
+      var lastMonth = [addMonths(today.slice(0, 7), 2)].concat(days.map(function (day) { return day.slice(0, 7); })).sort().pop();
+      var title = find('[data-month-title]');
+      var year = document.createElement('span');
+      year.textContent = view.month.slice(0, 4);
+      clearElement(title);
+      title.append(capitalize(dayText(view.month + '-01', { month: 'long' })) + ' ', year);
+      previousMonth.disabled = view.status !== 'ready' || view.month <= firstMonth;
+      nextMonth.disabled = view.status !== 'ready' || view.month >= lastMonth;
+
+      var weekdays = find('[data-weekdays]');
+      clearElement(weekdays);
+      for (var index = 0; index < 7; index++) {
+        var weekday = document.createElement('span');
+        /* 5 January 2026 is a Monday. */
+        weekday.textContent = capitalize(dayText(addDays('2026-01-05', index), { weekday: 'short' }));
+        weekdays.append(weekday);
+      }
+
+      calendar.setAttribute('aria-busy', String(view.status === 'loading'));
+      renderDays(today);
+      renderTimes(today);
+    }
+
+    /* Choosing another day also clears the time, so the summary never shows a time from a day that is not on screen. */
+    function showDay(day, shouldFocus) {
+      if (day !== view.day && selectedSlotInput.value) {
+        selectedSlotInput.value = '';
+        renderChoices();
+      }
+      view.day = day;
+      view.month = day.slice(0, 7);
+      view.notice = '';
+      renderCalendar();
+      if (shouldFocus) daysEl.querySelector('[data-day="' + day + '"]').focus({ preventScroll: true });
+    }
+
+    function showMonth(change) {
+      var today = dayOf(Date.now());
+      var month = addMonths(view.month, change);
+      var freeDay = view.slots.map(function (slot) { return dayOf(slot.start_at); })
+        .find(function (day) { return day.slice(0, 7) === month; });
+      showDay(freeDay || (month === today.slice(0, 7) ? today : month + '-01'));
+      var button = change > 0 ? nextMonth : previousMonth;
+      (button.disabled ? (change > 0 ? previousMonth : nextMonth) : button).focus({ preventScroll: true });
+    }
+
+    async function loadAvailability() {
+      var serviceCode = serviceSelect.value;
+      selectedSlotInput.value = '';
+      view.slots = [];
+      if (availabilityController) availabilityController.abort();
+
+      if (!serviceCode) {
+        view.status = 'idle';
+        renderCalendar();
+        renderSteps();
+        return;
+      }
+
+      var controller = new AbortController();
+      availabilityController = controller;
+      view.status = 'loading';
+      renderCalendar();
+      renderSteps();
+
+      try {
+        var response = await fetch(BOOKING_ENDPOINT + '?service=' + encodeURIComponent(serviceCode), {
+          method: 'GET',
+          headers: getHeaders(),
+          signal: controller.signal
+        });
+
+        if (!response.ok) throw new Error('availabilityError');
+
+        var data = await response.json();
+        if (!data || !Array.isArray(data.slots)) throw new Error('availabilityError');
+        view.slots = uniqueAvailabilityTimes(data.slots);
+        view.status = 'ready';
+        /* Stay on the day the visitor was looking at while it still has times. */
+        if (!slotsOn(view.day).length) {
+          view.day = '';
+          view.month = '';
+        }
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+        view.status = error instanceof Error && error.message === 'availabilityError'
+          ? 'availabilityError'
+          : 'connectionError';
+      }
+      if (availabilityController !== controller) return;
+      renderCalendar();
+    }
+
+    /* ---------- Fields ---------- */
+
+    /* People paste links without the scheme; the booking system expects the whole address. */
+    function completeLink() {
+      var link = linkInput.value.trim();
+      if (link && !/^[a-z][a-z0-9+.-]*:/i.test(link) && /^[^\s/.]+(\.[^\s/.]+)+(\/|$|\?|#)/.test(link)) link = 'https://' + link;
+      if (link !== linkInput.value) linkInput.value = link;
+    }
+
+    function syncPlace() {
+      var isOther = townSelect.value === 'other';
+      otherTownInput.disabled = !isOther;
+      find('[data-other-town-field]').hidden = !isOther;
+      find('[data-address-field]').classList.toggle('booking-field--wide', isOther);
+      locationInput.value = place();
     }
 
     function controlErrorKey(control) {
-      if (control.id === 'contact-name') return 'nameRequired';
-      if (control.id === 'contact-phone') {
-        return !String(control.value || '').trim() ? 'phoneRequired' : 'phoneInvalid';
-      }
-      if (control.id === 'contact-email') {
-        return !String(control.value || '').trim() ? 'emailRequired' : 'emailInvalid';
-      }
-      if (control.id === 'contact-vehicle') return 'vehicleRequired';
-      if (control.id === 'contact-location') return 'locationRequired';
-      if (control.id === 'contact-listing-url') return 'listingUrlInvalid';
-      return 'fieldInvalid';
+      var isEmpty = !String(control.value || '').trim();
+      if (control === linkInput) return 'listingUrlInvalid';
+      if (control === vehicleInput) return 'vehicleRequired';
+      if (control === townSelect) return 'townRequired';
+      if (control === otherTownInput) return 'otherTownRequired';
+      if (control === addressInput) return 'locationRequired';
+      if (control === termsConsent) return 'chooseLegal';
+      if (control.id === 'contact-phone') return isEmpty ? 'phoneRequired' : 'phoneInvalid';
+      if (control.id === 'contact-email') return isEmpty ? 'emailRequired' : 'emailInvalid';
+      return 'nameRequired';
     }
 
     function setControlError(control, shouldShow) {
       var isInvalid = shouldShow && !isControlValid(control);
-      var field = control.closest('.floating-field');
-      var errorEl = control.id ? document.getElementById(control.id + '-error') : null;
-
-      if (field) field.classList.toggle('is-invalid', isInvalid);
-      if (isInvalid) {
-        control.setAttribute('aria-invalid', 'true');
-      } else {
-        control.removeAttribute('aria-invalid');
-      }
-      setInlineError(errorEl, controlErrorKey(control), isInvalid);
-      if (errorEl) toggleDescription(control, errorEl.id, isInvalid);
+      var errorEl = document.getElementById(control.id + '-error');
+      if (isInvalid) control.setAttribute('aria-invalid', 'true');
+      else control.removeAttribute('aria-invalid');
+      errorEl.hidden = !isInvalid;
+      errorEl.textContent = isInvalid ? message(controlErrorKey(control)) : '';
+      toggleDescription(control, errorEl.id, isInvalid);
       return !isInvalid;
     }
 
-    function setSlotError(isInvalid) {
-      slotsEl.classList.toggle('is-invalid', isInvalid);
-      if (isInvalid) {
-        slotsEl.setAttribute('aria-invalid', 'true');
-      } else {
-        slotsEl.removeAttribute('aria-invalid');
-      }
-      setInlineError(slotErrorEl, 'chooseSlot', isInvalid);
-      if (slotErrorEl) toggleDescription(slotsEl, slotErrorEl.id, isInvalid);
+    /* Show what is missing in a step and move to the first such field. */
+    function validateStep(step) {
+      if (step === 3) completeLink();
+      var invalid = stepControls[step].filter(function (control) { return !setControlError(control, true); });
+      if (!invalid.length) return true;
+      invalid[0].focus({ preventScroll: true });
+      invalid[0].scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      return false;
     }
 
-    function setLegalError(isInvalid) {
-      if (!consentGroup || !requiredConsents.length) return;
-      var errorEl = document.getElementById('contact-legal-error');
-      consentGroup.classList.toggle('is-invalid', isInvalid);
-      requiredConsents.forEach(function (consent) {
-        if (isInvalid && !consent.checked) consent.setAttribute('aria-invalid', 'true');
-        else consent.removeAttribute('aria-invalid');
-      });
-      setInlineError(errorEl, 'chooseLegal', isInvalid);
+    function setFormStatus(key) {
+      statusEl.dataset.messageKey = key || '';
+      statusEl.textContent = key ? message(key) : '';
+      statusEl.hidden = !key;
     }
 
-    function focusInvalidTarget(target) {
-      if (!target || typeof target.focus !== 'function') return;
-      try {
-        target.focus({ preventScroll: true });
-      } catch (_) {
-        target.focus();
-      }
-
-      target.scrollIntoView({
-        block: 'center',
-        behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'auto'
-          : 'smooth'
-      });
-    }
-
-    function validateForm(shouldFocus, shouldAnnounce) {
-      var invalidTargets = [];
-      var serviceInvalid = !serviceSelect.value;
-      if (serviceWidget) serviceWidget.setInvalid(serviceInvalid);
-      if (serviceInvalid && serviceWidget) invalidTargets.push(serviceWidget.trigger);
-
-      var slotInvalid = Boolean(serviceSelect.value) && !selectedSlotInput.value;
-      setSlotError(slotInvalid);
-      if (slotInvalid) {
-        invalidTargets.push(slotOptionsEl.querySelector('[role="radio"][tabindex="0"]') || slotsEl);
-      }
-
-      textControls.forEach(function (control) {
-        if (!setControlError(control, true)) invalidTargets.push(control);
-      });
-
-      var legalInvalid = requiredConsents.some(function (consent) { return !consent.checked; });
-      setLegalError(legalInvalid);
-      if (legalInvalid) {
-        invalidTargets.push(requiredConsents.find(function (consent) { return !consent.checked; }));
-      }
-
-      var isValid = invalidTargets.length === 0 && canSubmitForm();
-      if (!isValid && shouldAnnounce) {
-        setFormStatus(statusEl, 'error', message('formNeedsAttention'), 'formNeedsAttention');
-      }
-
-      if (!isValid && shouldFocus) focusInvalidTarget(invalidTargets[0]);
-      return isValid;
-    }
-
-    function clearValidationErrors() {
-      form.classList.remove('was-validated');
-      if (serviceWidget) serviceWidget.setInvalid(false);
-      setSlotError(false);
-      textControls.forEach(function (control) {
-        setControlError(control, false);
-      });
-      setLegalError(false);
-    }
-
-    function refreshVisibleMessages() {
-      form.querySelectorAll('.form-error:not([hidden])').forEach(function (errorEl) {
-        if (errorEl.dataset.errorKey) errorEl.textContent = message(errorEl.dataset.errorKey);
-      });
-
-      if (slotStatusEl.dataset.messageKey) {
-        setSlotStatus(slotStatusEl, slotStatusEl.dataset.messageKey);
-      }
-
-      if (statusEl && statusEl.dataset.messageKey) {
-        setFormStatus(
-          statusEl,
-          statusEl.dataset.statusType || '',
-          message(statusEl.dataset.messageKey),
-          statusEl.dataset.messageKey
-        );
-      } else if (statusEl && statusEl.dataset.statusKind === 'bookingSuccess' && lastSuccessData) {
-        renderBookingSuccess(statusEl, lastSuccessData);
+    function setBookingSubmitting(nextState) {
+      isSubmitting = nextState;
+      submitButton.disabled = isSubmitting;
+      submitButton.setAttribute('aria-busy', String(isSubmitting));
+      if (isSubmitting) {
+        submitLabel.dataset.idleLabel = submitLabel.textContent;
+        submitLabel.textContent = message('sending');
+      } else if (submitLabel.dataset.idleLabel) {
+        submitLabel.textContent = submitLabel.dataset.idleLabel;
       }
     }
 
-    serviceSelect.addEventListener('change', function () {
-      observedServiceValue = serviceSelect.value;
-      setFormStatus(statusEl, '', '');
-      if (serviceWidget) serviceWidget.setInvalid(false);
-      setSlotError(false);
-      loadAvailability(serviceSelect, slotsEl, slotOptionsEl, slotStatusEl, selectedSlotInput, statusEl, false);
-      syncSubmitButton();
-    });
+    /* ---------- The final page ---------- */
 
-    form.addEventListener('input', function (event) {
-      var preserveValidationSummary = hasAttemptedSubmit &&
-        statusEl && statusEl.dataset.messageKey === 'formNeedsAttention';
-      if (statusEl && statusEl.textContent && !preserveValidationSummary) {
-        setFormStatus(statusEl, '', '');
-      }
-
-      if (hasAttemptedSubmit) {
-        if (textControls.indexOf(event.target) !== -1) setControlError(event.target, true);
-        if (event.target === selectedSlotInput) setSlotError(!selectedSlotInput.value);
-        if (requiredConsents.indexOf(event.target) !== -1) {
-          setLegalError(requiredConsents.some(function (consent) { return !consent.checked; }));
-        }
-
-        if (validateForm(false, false)) setFormStatus(statusEl, '', '');
-      }
-
-      syncSubmitButton();
-    });
-
-    textControls.forEach(function (control) {
-      control.addEventListener('blur', function () {
-        setControlError(control, true);
-      });
-    });
-
-    if (consentGroup) {
-      consentGroup.addEventListener('focusout', function () {
-        setTimeout(function () {
-          if (!consentGroup.contains(document.activeElement)) {
-            setLegalError(requiredConsents.some(function (consent) { return !consent.checked; }));
-          }
-        }, 0);
-      });
+    function renderDone() {
+      var warning = find('[data-booking-done-warning]');
+      var hasWarning = Boolean(submitted.emailDelivery && submitted.emailDelivery.warning);
+      submitted.booking.service = serviceTitle(submitted.booking.serviceCode);
+      renderSummary(find('[data-booking-done-summary]'), submitted.booking);
+      warning.hidden = !hasWarning;
+      warning.textContent = hasWarning ? message('emailWarning') : '';
     }
 
-    if (retryButton) {
-      retryButton.addEventListener('click', function () {
-        setFormStatus(statusEl, '', '');
-        loadAvailability(serviceSelect, slotsEl, slotOptionsEl, slotStatusEl, selectedSlotInput, statusEl, true);
-      });
+    /* booking is empty when a request sent before a reload is recovered: then only the server's reply is known. */
+    function showDone(data, booking) {
+      submitted = {
+        emailDelivery: data.emailDelivery,
+        booking: Object.assign({}, booking, {
+          startAt: data.requestedStartAt || (booking && booking.startAt) || '',
+          reference: String(data.reference)
+        })
+      };
+      renderDone();
+      formView.hidden = true;
+      doneView.hidden = false;
+      renderBar();
+      document.getElementById('booking-done-title').focus({ preventScroll: true });
+      /* For a few frames, because a scroll that is still gliding can move the page once more. */
+      var frames = 0;
+      var holdAtTop = function () {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        frames += 1;
+        if (frames < 10) window.requestAnimationFrame(holdAtTop);
+      };
+      holdAtTop();
     }
 
-    form.addEventListener('change', syncSubmitButton);
-    form.addEventListener('reset', function () {
-      setTimeout(function () {
-        hasAttemptedSubmit = false;
-        observedServiceValue = serviceSelect.value;
-        if (availabilityController) availabilityController.abort();
-        currentAvailabilitySlots = [];
-        clearElement(slotOptionsEl);
-        slotsEl.setAttribute('aria-busy', 'false');
-        slotsEl.setAttribute('tabindex', '0');
-        setSlotStatus(slotStatusEl, 'chooseService');
-        setAvailabilityRetry(slotsEl, false);
-        clearValidationErrors();
-        if (serviceWidget) serviceWidget.update();
-        syncSubmitButton();
-      }, 0);
-    });
+    /* ---------- Events ---------- */
 
-    window.addEventListener('pageshow', function () {
-      if (serviceWidget) serviceWidget.update();
-      if (serviceSelect.value !== observedServiceValue) {
-        observedServiceValue = serviceSelect.value;
-        loadAvailability(serviceSelect, slotsEl, slotOptionsEl, slotStatusEl, selectedSlotInput, statusEl, false);
-      }
-      syncSubmitButton();
-    });
-
-    window.addEventListener('checkauto:languagechange', function () {
-      var preferredSlotId = selectedSlotInput.value;
-      if (currentAvailabilitySlots.length) {
-        renderSlots(
-          slotsEl,
-          slotOptionsEl,
-          slotStatusEl,
-          currentAvailabilitySlots,
-          selectedSlotInput,
-          preferredSlotId,
-          false
-        );
-      }
-      refreshVisibleMessages();
-      syncSubmitButton();
-    });
-
-    [100, 500, 1500].forEach(function (delay) {
-      setTimeout(function () {
-        if (serviceWidget) serviceWidget.update();
-        if (serviceSelect.value !== observedServiceValue) {
+    serviceButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (serviceSelect.value !== button.dataset.value) {
+          serviceSelect.value = button.dataset.value;
           observedServiceValue = serviceSelect.value;
-          loadAvailability(serviceSelect, slotsEl, slotOptionsEl, slotStatusEl, selectedSlotInput, statusEl, false);
+          view.notice = '';
+          view.day = '';
+          view.month = '';
+          loadAvailability();
         }
-        syncSubmitButton();
-      }, delay);
+        goToStep(nextStep());
+      });
+    });
+
+    steps.forEach(function (element) {
+      element.querySelector('[data-step-edit]').addEventListener('click', function () {
+        goToStep(Number(element.dataset.step));
+      });
+    });
+
+    previousMonth.addEventListener('click', function () { showMonth(-1); });
+    nextMonth.addEventListener('click', function () { showMonth(1); });
+    nearestButton.addEventListener('click', function () { showDay(nearestButton.dataset.day, true); });
+    retryButton.addEventListener('click', function () { loadAvailability(); });
+
+    daysEl.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-day]');
+      if (button) showDay(button.dataset.day, true);
+    });
+
+    daysEl.addEventListener('keydown', function (event) {
+      var change = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+      if (!change || !event.target.dataset.day) return;
+      event.preventDefault();
+      var day = addDays(event.target.dataset.day, change);
+      var month = day.slice(0, 7);
+      if (day < dayOf(Date.now()) && !slotsOn(day).length) return;
+      if ((month < view.month && previousMonth.disabled) || (month > view.month && nextMonth.disabled)) return;
+      showDay(day, true);
+    });
+
+    slotOptionsEl.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-slot-id]');
+      if (!button) return;
+      selectedSlotInput.value = button.dataset.slotId;
+      view.notice = '';
+      noticeEl.hidden = true;
+      slotOptionsEl.querySelectorAll('[data-slot-id]').forEach(function (item) {
+        item.setAttribute('aria-pressed', String(item === button));
+      });
+      renderChoices();
+      window.setTimeout(function () {
+        if (openStep === 2 && selectedSlotInput.value) goToStep(nextStep());
+      }, reduceMotion.matches ? 0 : 220);
+    });
+
+    linkInput.addEventListener('blur', completeLink);
+    townSelect.addEventListener('change', function () {
+      syncPlace();
+      if (townSelect.value === 'other') otherTownInput.focus();
+    });
+
+    find('[data-note-toggle]').addEventListener('click', function () {
+      showNote();
+      noteInput.focus();
+    });
+
+    function showNote() {
+      find('[data-note-toggle]').hidden = true;
+      find('[data-note-field]').hidden = false;
+    }
+
+    ['input', 'change'].forEach(function (type) {
+      form.addEventListener(type, function (event) {
+        syncPlace();
+        if (event.target.hasAttribute('aria-invalid')) setControlError(event.target, true);
+        if (statusEl.dataset.messageKey) setFormStatus('');
+        renderChoices();
+      });
     });
 
     form.addEventListener('submit', async function (event) {
       event.preventDefault();
       if (isSubmitting) return;
+      syncPlace();
 
-      hasAttemptedSubmit = true;
-      form.classList.add('was-validated');
-
-      if (!validateForm(true, true)) {
-        syncSubmitButton();
+      /* Enter in a field sends the form from any step; before the last one it only continues. */
+      if (openStep !== 4) {
+        if (openStep === 3 && validateStep(3)) goToStep(nextStep());
+        return;
+      }
+      if (!validateStep(4)) return;
+      if (nextStep() !== 4) {
+        if (nextStep() === 2) view.notice = 'chooseSlot';
+        renderCalendar();
+        goToStep(nextStep());
         return;
       }
 
-      var idleLabel = submitLabel ? submitLabel.textContent : '';
-      var formData = new FormData(form);
-      var termsAccepted = formData.get('termsConsent') === 'on';
-      var marketingAccepted = formData.get('marketingConsent') === 'on';
-      var payload = {
-        slotId: selectedSlotInput.value,
-        serviceCode: String(formData.get('serviceCode') || '').trim(),
-        name: String(formData.get('name') || '').trim(),
-        email: String(formData.get('email') || '').trim(),
-        phone: String(formData.get('phone') || '').trim(),
-        vehicle: String(formData.get('vehicle') || '').trim(),
-        vehicleLocation: String(formData.get('vehicleLocation') || '').trim(),
-        listingUrl: String(formData.get('listingUrl') || '').trim(),
-        message: String(formData.get('message') || '').trim(),
-        website: String(formData.get('website') || '').trim(),
-        pageUrl: window.location.href,
-        language: getActiveLang(),
-        termsAccepted: termsAccepted,
-        termsTextVersion: TERMS_TEXT_VERSION,
-        privacyAccepted: termsAccepted,
-        privacyTextVersion: PRIVACY_TEXT_VERSION,
-        marketingConsent: marketingAccepted,
-        marketingConsentTextVersion: MARKETING_CONSENT_TEXT_VERSION
-      };
-
-      var fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload)))),function(byte){return byte.toString(16).padStart(2,'0');}).join('');
-      var operation=null;
-      try {operation=JSON.parse(sessionStorage.getItem('checkauto-booking-operation') || 'null');} catch(_) {}
-      if(!operation || operation.fingerprint!==fingerprint) operation={id:crypto.randomUUID(),fingerprint:fingerprint};
-      payload.operationId=operation.id;
-      try {sessionStorage.setItem('checkauto-booking-operation',JSON.stringify(operation));} catch(_) {}
-
-      setFormStatus(statusEl, '', '', '');
-      setBookingSubmitting(true, idleLabel);
+      var booking = currentBooking();
+      setFormStatus('');
+      setBookingSubmitting(true);
 
       try {
+        var formData = new FormData(form);
+        var termsAccepted = formData.get('termsConsent') === 'on';
+        var marketingAccepted = formData.get('marketingConsent') === 'on';
+        var payload = {
+          slotId: selectedSlotInput.value,
+          serviceCode: String(formData.get('serviceCode') || '').trim(),
+          name: String(formData.get('name') || '').trim(),
+          email: String(formData.get('email') || '').trim(),
+          phone: String(formData.get('phone') || '').trim(),
+          vehicle: String(formData.get('vehicle') || '').trim(),
+          vehicleLocation: String(formData.get('vehicleLocation') || '').trim(),
+          listingUrl: String(formData.get('listingUrl') || '').trim(),
+          message: String(formData.get('message') || '').trim(),
+          website: String(formData.get('website') || '').trim(),
+          pageUrl: window.location.href,
+          language: getActiveLang(),
+          termsAccepted: termsAccepted,
+          termsTextVersion: TERMS_TEXT_VERSION,
+          privacyAccepted: termsAccepted,
+          privacyTextVersion: PRIVACY_TEXT_VERSION,
+          marketingConsent: marketingAccepted,
+          marketingConsentTextVersion: MARKETING_CONSENT_TEXT_VERSION
+        };
+
+        var fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload)))),function(byte){return byte.toString(16).padStart(2,'0');}).join('');
+        var operation=null;
+        try {operation=JSON.parse(sessionStorage.getItem('checkauto-booking-operation') || 'null');} catch(_) {}
+        if(!operation || operation.fingerprint!==fingerprint) operation={id:crypto.randomUUID(),fingerprint:fingerprint};
+        payload.operationId=operation.id;
+        try {sessionStorage.setItem('checkauto-booking-operation',JSON.stringify(operation));} catch(_) {}
+
         var response = await fetch(BOOKING_ENDPOINT, {
           method: 'POST',
           headers: getHeaders(),
@@ -1149,12 +1039,8 @@
 
         if (!responseBody || responseBody.ok !== true || !responseBody.reference) throw new Error('connectionError');
         try {sessionStorage.removeItem('checkauto-booking-operation');} catch(_) {}
-        lastSuccessData = responseBody || {};
+        showDone(responseBody, booking);
         form.reset();
-        renderBookingSuccess(statusEl, lastSuccessData);
-        setTimeout(function () {
-          if (statusEl) statusEl.focus();
-        }, 0);
       } catch (error) {
         var knownErrors = [
           'rateLimited',
@@ -1166,36 +1052,80 @@
         var key = error instanceof Error && knownErrors.indexOf(error.message) !== -1
           ? error.message
           : 'connectionError';
-        setFormStatus(statusEl, 'error', message(key), key);
 
         if (['slotUnavailable','requestRejected'].includes(key)) {try{sessionStorage.removeItem('checkauto-booking-operation');}catch(_){}}
         if (key === 'slotUnavailable') {
-          await loadAvailability(
-            serviceSelect,
-            slotsEl,
-            slotOptionsEl,
-            slotStatusEl,
-            selectedSlotInput,
-            statusEl,
-            true
-          );
+          view.notice = 'slotUnavailable';
+          loadAvailability();
+          goToStep(2);
+        } else {
+          setFormStatus(key);
+          statusEl.focus({ preventScroll: true });
+          statusEl.scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
         }
       } finally {
-        setBookingSubmitting(false, idleLabel);
+        setBookingSubmitting(false);
       }
     });
 
-    syncSubmitButton();
+    /* Browsers can put earlier answers back into the fields after the page has loaded. */
+    function adoptRestoredValues() {
+      if (doneView.hidden === false) return;
+      syncPlace();
+      if (noteInput.value) showNote();
+      if (serviceSelect.value !== observedServiceValue) {
+        observedServiceValue = serviceSelect.value;
+        loadAvailability();
+      }
+      renderSteps();
+    }
+
+    window.addEventListener('pageshow', adoptRestoredValues);
+    [100, 500, 1500].forEach(function (delay) { setTimeout(adoptRestoredValues, delay); });
+
+    function refreshTexts() {
+      renderSteps();
+      renderCalendar();
+      form.querySelectorAll('[aria-invalid="true"]').forEach(function (control) { setControlError(control, true); });
+      if (statusEl.dataset.messageKey) setFormStatus(statusEl.dataset.messageKey);
+      if (submitted) renderDone();
+    }
+
+    window.addEventListener('checkauto:languagechange', refreshTexts);
+    window.addEventListener('checkauto:pricechange', refreshTexts);
+
+    var watchedBanner = null;
+    var bannerObserver = new MutationObserver(renderBar);
+    var watchBanner = function () {
+      var banner = document.querySelector('.cookie-banner');
+      if (banner && banner !== watchedBanner) {
+        watchedBanner = banner;
+        bannerObserver.observe(banner, { attributes: true, attributeFilter: ['hidden'] });
+      }
+      renderBar();
+    };
+    new MutationObserver(watchBanner).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
+    watchBanner();
+
+    /* A service in the link skips the first question. The page opens in that state, without animating. */
+    stepsEl.classList.add('is-measuring');
+    if (serviceSelect.value) openStep = 2;
+    syncPlace();
+    loadAvailability();
+    steps[openStep - 1].classList.add('is-settled');
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () { stepsEl.classList.remove('is-measuring'); });
+    });
+
     (async function(){
       try {
         var operation=JSON.parse(sessionStorage.getItem('checkauto-booking-operation') || 'null');
         if(!operation?.id) return;
         var response=await fetch(BOOKING_ENDPOINT+'?operationId='+encodeURIComponent(operation.id),{headers:getHeaders(),cache:'no-store'});
         var result=await response.json();
-        if(response.ok && result.booking?.reference){lastSuccessData=result.booking;renderBookingSuccess(statusEl,lastSuccessData);sessionStorage.removeItem('checkauto-booking-operation');}
+        if(response.ok && result.booking?.reference){showDone(result.booking);sessionStorage.removeItem('checkauto-booking-operation');}
       } catch(_) { /* Keep the capability so a later retry can recover the saved request. */ }
     })();
-    loadAvailability(serviceSelect, slotsEl, slotOptionsEl, slotStatusEl, selectedSlotInput, statusEl, false);
   }
 
   if (document.readyState === 'loading') {

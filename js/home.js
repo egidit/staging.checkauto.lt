@@ -349,23 +349,19 @@
     positionLeader();
   }
 
-  /* Price: the town gives the approximate price of a visit, then the slider shows it
-     as a share of the car's price. Travel is charged both ways from the Kaunas city limit. */
+  /* Price: the town gives the approximate price of a visit (js/pricing.js), then the slider
+     shows it as a share of the car's price. */
   var price = document.querySelector('[data-price]');
   if (price) {
-    var INSPECTION_PRICE = 100;
-    var TRAVEL_PRICE_PER_KM = 0.5;
     var priceTown = price.querySelector('[data-price-town]');
     var priceInput = price.querySelector('[data-price-input]');
 
     var renderPrice = function () {
-      var town = priceTown.options[priceTown.selectedIndex];
       var chosen = priceTown.value !== '';
       var value = Number(priceInput.value);
       var min = Number(priceInput.min);
       var max = Number(priceInput.max);
-      var distance = Number(town.dataset.km || 0);
-      var fee = INSPECTION_PRICE + distance * 2 * TRAVEL_PRICE_PER_KM;
+      var visit = window.checkautoPricing.visit('full_inspection', priceTown.value);
 
       price.classList.toggle('has-town', chosen);
       priceInput.disabled = !chosen;
@@ -374,10 +370,10 @@
       price.querySelector('[data-price-value]').textContent = chosen ? formatMoney(value) : '';
       if (!chosen) return;
 
-      price.querySelector('[data-price-fee]').textContent = distance
-        ? translate('home.offer.fee_about', 'apie {price}').replace('{price}', formatMoney(fee))
-        : formatMoney(fee);
-      price.querySelector('[data-price-share]').textContent = formatPercent(fee / value);
+      price.querySelector('[data-price-fee]').textContent = visit.kind === 'about'
+        ? translate('home.offer.fee_about', 'apie {price}').replace('{price}', formatMoney(visit.amount))
+        : formatMoney(visit.amount);
+      price.querySelector('[data-price-share]').textContent = formatPercent(visit.amount / value);
       priceInput.setAttribute('aria-valuetext', formatMoney(value));
       priceInput.style.setProperty('--fill', ((value - min) / (max - min) * 100) + '%');
     };
@@ -385,6 +381,7 @@
     priceTown.addEventListener('change', renderPrice);
     priceInput.addEventListener('input', renderPrice);
     window.addEventListener('checkauto:languagechange', renderPrice);
+    window.addEventListener('checkauto:pricechange', renderPrice);
     renderPrice();
   }
 

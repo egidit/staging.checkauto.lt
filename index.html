@@ -34,7 +34,7 @@
   <link rel="preload" href="/assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="preload" href="/assets/images/home-hero.webp" as="image" type="image/webp" imagesrcset="/assets/images/home-hero-960.webp 960w, /assets/images/home-hero.webp 1486w" imagesizes="(min-width: 1000px) 47vw, (min-width: 700px) 692px, 100vw" fetchpriority="high">
-  <link rel="stylesheet" href="/css/styles.css?v=20261222-1">
+  <link rel="stylesheet" href="/css/styles.css?v=20261222-2">
   <script src="/js/cookie-consent.js?v=20261014-4"></script>
 
   <!-- Early language detection to prevent flash of wrong language -->
@@ -242,16 +242,15 @@
           <div class="home-price" data-price>
             <label class="home-price-label" for="home-price-town" data-i18n="home.offer.town_label">Kur stovi automobilis?</label>
             <div class="home-price-town">
-              <!-- data-km: road distance in km from the Kaunas city limit, one way. -->
               <select id="home-price-town" data-price-town autocomplete="off">
                 <option value="" data-i18n="home.offer.town_placeholder">Pasirinkite miestą</option>
-                <option value="Kaunas" data-km="0">Kaunas</option>
-                <option value="Vilnius" data-km="95">Vilnius</option>
-                <option value="Klaipėda" data-km="205">Klaipėda</option>
-                <option value="Šiauliai" data-km="150">Šiauliai</option>
-                <option value="Panevėžys" data-km="100">Panevėžys</option>
-                <option value="Alytus" data-km="65">Alytus</option>
-                <option value="Marijampolė" data-km="55">Marijampolė</option>
+                <option value="Kaunas">Kaunas</option>
+                <option value="Vilnius">Vilnius</option>
+                <option value="Klaipėda">Klaipėda</option>
+                <option value="Šiauliai">Šiauliai</option>
+                <option value="Panevėžys">Panevėžys</option>
+                <option value="Alytus">Alytus</option>
+                <option value="Marijampolė">Marijampolė</option>
               </select>
               <svg class="home-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </div>
@@ -489,9 +488,10 @@
 
   <!-- Scripts loaded at end of body for performance -->
   <script src="/js/components.js?v=20261021-1"></script>
-  <script src="/js/i18n.js?v=20261222-1"></script>
+  <script src="/js/i18n.js?v=20261222-2"></script>
   <script src="/js/main.js?v=20261014-2"></script>
   <script src="/js/lightbox.js?v=20261024-1"></script>
-  <script src="/js/home.js?v=20261222-1"></script>
+  <script src="/js/pricing.js?v=20261222-2"></script>
+  <script src="/js/home.js?v=20261222-2"></script>
 </body>
 </html>
