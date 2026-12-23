@@ -234,7 +234,8 @@ window.checkautoPage = (function () {
       odo: o ? { shown: o.shown, actual: o.actual, gap } : null,
       headline: l.headline || (gap ? t('cases.rolled_back', 'Rida atsukta {km} km', { km: num(gap) }) : short(l.found)),
       image,
-      photos: cuts[image] || [],
+      photos: (cuts[image] || []).slice(0, 4),
+      small: (cuts[image] || [])[4] || '',
       key: x.key || 1,
       featured: x.featured === true,
       report: l.report || null,
@@ -265,7 +266,8 @@ window.checkautoPage = (function () {
   /* ---------- Photos ----------
      Every case is published as one collage: the car on the left, three details on the right. The seams are found in the picture
      itself, so a new case needs nothing but its collage. /data/gallery-photos.json lists the collages that have ready-cut,
-     lighter copies; a collage that is not listed there is split here. */
+     lighter copies: the car, its three details and a small picture of the car for the list. A collage that is not listed there is
+     split here. */
   const seams = {};
   function findSeams(url) {
     return (
@@ -324,6 +326,8 @@ window.checkautoPage = (function () {
     if (c.photos[i]) return `<img src="${esc(c.photos[i])}" alt="" decoding="async" draggable="false" ${attrs}>`;
     return `<span class="photo-cut" data-cut="${esc(c.image)}" data-part="${i}"><img src="${esc(c.image)}" alt="" decoding="async" draggable="false" ${attrs}></span>`;
   }
+  /* Attributes for photo(c, 0) where the car is shown small: the browser then takes the lighter picture. */
+  const lighter = (c, sizes) => (c.small ? ` srcset="${esc(c.small)} 640w, ${esc(c.photos[0])} 1085w" sizes="${sizes}"` : '');
   /* A photo that does not load leaves a note instead of an empty box. */
   document.addEventListener(
     'error',
@@ -569,6 +573,7 @@ window.checkautoPage = (function () {
     deck,
     cases,
     photo,
+    lighter,
     cutPhotos,
     price,
     onPrice,

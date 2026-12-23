@@ -19,6 +19,7 @@
     seen,
     cases,
     photo,
+    lighter,
     cutPhotos,
     price,
     onPrice,
@@ -625,7 +626,7 @@
     const c = list.find(x => x.report) || best('engine', false) || list[0],
       rs = c.report || [[c.key, c.tag, c.found]],
       [name, ...rest] = c.title.split(', ');
-    box.innerHTML = `<header><b>check<span>auto</span>.lt</b><span>${esc(t('services.report.sample', 'Ataskaitos pavyzdys'))}</span></header><div class="report-top" style="--i:0"><div><h3>${esc(name)}</h3><p>${esc(rest.join(', '))}</p>${verdict(c.yes, c.verdict)}</div><div class="photo-frame">${photo(c, 0)}</div></div>${rs.map(([i, h, x], k) => `<div class="report-row" style="--i:${k + 1}"><div class="photo-frame">${photo(c, i)}</div><div><b>${esc(h)}</b><p>${esc(nb(x))}</p></div></div>`).join('')}`;
+    box.innerHTML = `<header><b>check<span>auto</span>.lt</b><span>${esc(t('services.report.sample', 'Ataskaitos pavyzdys'))}</span></header><div class="report-top" style="--i:0"><div><h3>${esc(name)}</h3><p>${esc(rest.join(', '))}</p>${verdict(c.yes, c.verdict)}</div><div class="photo-frame">${photo(c, 0, lighter(c, '220px'))}</div></div>${rs.map(([i, h, x], k) => `<div class="report-row" style="--i:${k + 1}"><div class="photo-frame">${photo(c, i)}</div><div><b>${esc(h)}</b><p>${esc(nb(x))}</p></div></div>`).join('')}`;
   }
 
   /* ---------- Everything that is said ---------- */

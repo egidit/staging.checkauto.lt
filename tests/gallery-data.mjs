@@ -67,7 +67,7 @@ for (const [index, item] of data.items.entries()) {
   }
 }
 for (const [collage, parts] of Object.entries(photos)) {
-  if (!Array.isArray(parts) || parts.length !== 4) errors.push(`gallery-photos.json: ${collage} needs four pictures, the car and three details`);
+  if (!Array.isArray(parts) || parts.length !== 5) errors.push(`gallery-photos.json: ${collage} needs five pictures: the car, three details and a small one of the car`);
   else for (const part of parts) if (!(await exists(part))) errors.push(`gallery-photos.json: ${part} does not exist`);
 }
 assert.deepEqual(errors, [], 'gallery.json has errors:\n  ' + errors.join('\n  '));

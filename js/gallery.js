@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const { $, $$, calm, t: say, speak, clamp, mix, nb, esc, spring, seen, cases, photo, cutPhotos, icon, verdict, sheet } = checkautoPage;
+  const { $, $$, calm, t: say, speak, clamp, mix, nb, esc, spring, seen, cases, photo, lighter, cutPhotos, icon, verdict, sheet } = checkautoPage;
   const wall = $('#wall'),
     bar = $('#bar');
   let all = [],
@@ -12,12 +12,15 @@
     short = yes => (yes ? say('cases.buy', 'Pirkti') : say('cases.no_buy', 'Nepirkti'));
 
   /* ---------- List: every card is one cell, so the eye can run along the rows ---------- */
+  /* the detail behind the car shows under a mouse; a phone has no use for it */
+  const lazy = 'loading="lazy"',
+    hover = matchMedia('(hover: hover)').matches;
   function build() {
     T.clear();
     wall.innerHTML = all
       .map(
         c =>
-          `<button type="button" class="gallery-tile" data-id="${c.id}" style="opacity:0"><span class="tile-media"><span class="photo-frame">${photo(c, 0, 'loading="lazy"')}${photo(c, c.key, 'loading="lazy"')}</span>${c.odo ? `<span class="tile-odo">${c.odo.shown ? `<span class="tile-odo-shown"><small>${esc(say('gallery.dashboard', 'Skydelis'))}</small><span data-was></span></span>` : ''}<span><small>${esc(say('cases.actual', 'Tikroji rida'))}</small><span data-is></span></span></span>` : ''}</span><span class="tile-text"><small>${esc(c.name)}</small><b>${esc(nb(c.headline))}</b>${verdict(c.yes, short(c.yes))}</span></button>`
+          `<button type="button" class="gallery-tile" data-id="${c.id}" style="opacity:0"><span class="tile-media"><span class="photo-frame">${photo(c, 0, lazy + lighter(c, '(max-width: 699px) 50vw, 370px'))}${hover ? photo(c, c.key, lazy) : ''}</span>${c.odo ? `<span class="tile-odo">${c.odo.shown ? `<span class="tile-odo-shown"><small>${esc(say('gallery.dashboard', 'Skydelis'))}</small><span data-was></span></span>` : ''}<span><small>${esc(say('cases.actual', 'Tikroji rida'))}</small><span data-is></span></span></span>` : ''}</span><span class="tile-text"><small>${esc(c.name)}</small><b>${esc(nb(c.headline))}</b>${verdict(c.yes, short(c.yes))}</span></button>`
       )
       .join('');
     for (const c of all) {
