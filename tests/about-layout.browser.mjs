@@ -1,78 +1,105 @@
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { assertTranslated, finish, open, phone, press, setLanguage, swipe, until } from './site.mjs';
 
-const { chromium } = await import(process.env.CHECKAUTO_PLAYWRIGHT_MODULE || 'playwright');
-const root = fileURLToPath(new URL('../', import.meta.url));
-const server = http.createServer(async (req, res) => {
-  try {
-    let pathname = new URL(req.url, 'http://localhost').pathname;
-    if (pathname.endsWith('/')) pathname += 'index.html';
-    const filename = path.resolve(root, '.' + pathname);
-    if (!filename.startsWith(root)) throw new Error('Outside root');
-    const data = await fs.readFile(filename);
-    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
-    res.writeHead(200, { 'Content-Type': types[path.extname(filename)] || 'application/octet-stream' }).end(data);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-const browser = await chromium.launch({ headless: true });
-const base = `http://127.0.0.1:${server.address().port}`;
+await assertTranslated('apie/index.html', 'about', ['cases.js', 'case-sheet.js', 'about.js']);
+const text = value => value.replace(/\s+/g, ' ').trim();
+const to = (page, selector) => page.locator(selector).evaluate(element => scrollTo({ top: element.getBoundingClientRect().top + scrollY - 64, behavior: 'instant' }));
+const links = async page => (await page.locator('.scale-links a>span:first-child').allInnerTexts()).map(text);
+const current = page => page.evaluate(() => [...document.querySelectorAll('.judge-card')].findIndex(card => card.classList.contains('is-current')));
 
-const html = await fs.readFile(path.join(root, 'apie/index.html'), 'utf8');
-const english = {};
-for (const chunk of ['common', 'about']) Object.assign(english, JSON.parse(await fs.readFile(path.join(root, 'lang/en', chunk + '.json'), 'utf8')));
-const resolve = key => key.split('.').reduce((value, part) => value && value[part], english);
-const keys = [...new Set([...html.matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)].map(match => match[1]))];
-assert.deepEqual(keys.filter(key => typeof resolve(key) !== 'string'), [], 'Every about page key has an English translation');
-for (const name of ['total_label', 'not_recommended_label', 'recommended_label']) {
-  for (const form of ['one', 'other']) assert.equal(typeof resolve(`about.proof.${name}_${form}`), 'string', `English ${name}_${form}`);
+/* ---------- Other cases: the numbers and their Lithuanian forms follow the data, prices follow js/pricing.js ---------- */
+async function numbers() {
+  const { page, errors, context } = await open('/apie/', {
+    data: gallery => ({ ...gallery, items: [...Array.from({ length: 21 }, (_, i) => ({ ...gallery.items[0], id: 100 + i })), ...Array.from({ length: 2 }, (_, i) => ({ ...gallery.items[3], id: 200 + i }))] }),
+  });
+  await until(page, () => /21/.test(document.querySelector('.scale-links').textContent));
+  assert.deepEqual(await links(page), ['21 kartą patarėme nepirkti', '2 kartus patarėme pirkti']);
+  assert.equal(await page.locator('.about-listing').isVisible(), false, 'Without a rolled-back mileage there is nothing to compare');
+  await setLanguage(page, 'en');
+  await until(page, () => /advised/.test(document.querySelector('.scale-links').textContent));
+  assert.deepEqual(await links(page), ['We advised not to buy 21 times', 'We advised to buy 2 times']);
+  assert.deepEqual((await page.locator('.scale-price').allTextContents()), ['€100', '€100']);
+  await page.evaluate(() => window.checkautoPricing.update({ full_inspection: 120 }));
+  assert.deepEqual((await page.locator('.scale-price').allTextContents()), ['€120', '€120']);
+  assert.deepEqual(errors, []);
+  await context.close();
 }
 
-const gallery = JSON.parse(await fs.readFile(path.join(root, 'data/gallery.json'), 'utf8'));
+/* ---------- Listing and inspection: the real mileage is not known until the inspection is uncovered ---------- */
+async function listing() {
+  const { page, errors, context } = await open('/apie/');
+  await until(page, () => document.querySelector('.listing-photo'));
+  const known = () => page.locator('.listing').evaluate(element => element.classList.contains('is-known'));
+  assert.equal(await known(), false);
+  await to(page, '.about-listing');
+  await until(page, () => document.querySelector('.listing').classList.contains('is-known'), undefined, 9000);
+  assert.match(text(await page.locator('.listing-finding').innerText()), /Rida atsukta 126 000 km/);
+  await page.locator('.listing-photo input').focus();
+  await page.keyboard.press('End');
+  await until(page, () => !document.querySelector('.listing').classList.contains('is-known'));
+  await setLanguage(page, 'en');
+  await until(page, () => /Mileage rolled back by 126,000 km/.test(document.querySelector('.listing').textContent.replace(/\u00a0/g, ' ')));
 
-const context = await browser.newContext();
-const page = await context.newPage();
-const errors = [];
-page.on('pageerror', error => errors.push(error.message));
+  /* the row under the mouse is shown, and opens its case */
+  await to(page, '.about-judge');
+  await page.waitForTimeout(300);
+  await page.locator('.judge-line').nth(2).hover();
+  assert.equal(await current(page), 2);
+  await press(page, page.locator('.judge-line').nth(2));
+  await until(page, () => document.querySelector('.case-modal.is-open'));
+  await page.keyboard.press('Escape');
+  await until(page, () => !document.querySelector('.case-modal.is-open'));
+  assert.deepEqual(errors, []);
+  await context.close();
+}
 
-/* A different gallery: the figures and their Lithuanian plural forms follow the data. */
-const items = [
-  ...Array.from({ length: 21 }, (_, index) => ({ ...gallery.items[0], id: 100 + index, recommended: false })),
-  ...Array.from({ length: 2 }, (_, index) => ({ ...gallery.items[0], id: 200 + index, recommended: true })),
-];
-await page.route('**/data/gallery.json*', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...gallery, items }) }));
-const loaded = page.waitForResponse('**/data/gallery.json*');
-await page.goto(base + '/apie/');
-await loaded;
-await page.locator('[data-consent-reject]').click();
-const proof = () => page.evaluate(() => [...document.querySelectorAll('.about-proof .home-tally-stat')]
-  .map(stat => `${stat.querySelector('dd').textContent} | ${stat.querySelector('dt').textContent}`));
-await page.waitForFunction(() => document.querySelector('[data-about-figure="notRecommended"]').textContent === '21');
-assert.deepEqual(await proof(), ['23 | paskelbtos patikros', '21 | kartą patarėme nepirkti', '2 | kartus patarėme pirkti']);
-await page.evaluate(() => window.checkautoI18n.setLanguage('en'));
-await page.waitForFunction(() => document.documentElement.lang === 'en' && /times/.test(document.querySelector('[data-about-copy="recommended"]').textContent));
-assert.deepEqual(await proof(), ['23 | published inspections', '21 | times we advised not to buy', '2 | times we advised to buy']);
+/* ---------- Phone: the cards move on by themselves, also after a swipe ---------- */
+async function cards() {
+  const { page, errors, context } = await open('/apie/', phone);
+  await until(page, () => document.querySelector('.judge-card.is-current'));
+  await to(page, '.about-judge');
+  await page.waitForTimeout(500);
+  const start = await current(page);
+  const box = await page.locator('.judge-card.is-current').boundingBox();
+  await swipe(page, [300, box.y + 120], [215, box.y + 124]);
+  await page.waitForTimeout(500);
+  const count = await page.locator('.judge-card').count();
+  assert.equal(await current(page), (start + 1) % count, 'A swipe shows the next one');
+  await until(page, next => document.querySelectorAll('.judge-card')[next].classList.contains('is-current'), (start + 2) % count, 9000);
+  await page.waitForTimeout(900);
+  const peek = await page.evaluate(() => { const all = [...document.querySelectorAll('.judge-card')], i = all.findIndex(card => card.classList.contains('is-current')); return all[(i + 1) % all.length].getBoundingClientRect().left; });
+  assert.ok(peek > 390 * 0.8 && peek < 390, 'The next card peeks in');
+  assert.deepEqual(errors, []);
+  await context.close();
+}
 
-for (const lang of ['lt', 'en']) {
-  await page.evaluate(lang => window.checkautoI18n.setLanguage(lang), lang);
-  for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
+/* ---------- With motion switched off everything stands in its final place ---------- */
+async function calm() {
+  const { page, errors, context } = await open('/apie/', { reducedMotion: 'reduce' });
+  await until(page, () => document.querySelector('.listing.is-known'));
+  assert.equal(await page.locator('.scale-tag').first().evaluate(tag => getComputedStyle(tag).opacity), '1');
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
+async function sizes() {
+  const { page, errors, context } = await open('/apie/');
+  await until(page, () => document.querySelector('.judge-card.is-current'));
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1440, 900], [2560, 1440]]) {
     await page.setViewportSize({ width, height });
-    const layout = await page.evaluate(() => ({
-      overflow: document.documentElement.scrollWidth > innerWidth,
-      values: [...document.querySelectorAll('.about-value')].map(card => Math.round(card.getBoundingClientRect().top)),
-    }));
-    assert.equal(layout.overflow, false, `No horizontal scroll at ${width}px (${lang})`);
-    const sameRow = new Set(layout.values).size === 1;
-    assert.equal(sameRow, width >= 900, `Value panels ${width >= 900 ? 'share a row' : 'stack'} at ${width}px`);
+    for (const lang of ['lt', 'en']) {
+      await setLanguage(page, lang);
+      await page.waitForTimeout(250);
+      const layout = await page.evaluate(() => {
+        const tags = [...document.querySelectorAll('.scale-tag>span')].map(tag => tag.getBoundingClientRect()), words = document.querySelector('.scale-words').getBoundingClientRect();
+        return { sideways: document.documentElement.scrollWidth - innerWidth, tagsApart: tags[0].right < tags[1].left, tagsInside: tags[0].left >= 0 && tags[1].right <= innerWidth, tagsClear: innerWidth >= 960 || tags[0].top > words.bottom };
+      });
+      assert.deepEqual(layout, { sideways: 0, tagsApart: true, tagsInside: true, tagsClear: true }, `${width}x${height} ${lang}`);
+    }
   }
+  assert.deepEqual(errors, []);
+  await context.close();
 }
 
-assert.deepEqual(errors, []);
-await browser.close();
-server.close();
-console.log('Passed: about page translations, gallery-driven verdict counts with plural forms, 320–1440px LT/EN without overflow.');
+await Promise.all([numbers(), listing(), cards(), calm(), sizes()]);
+await finish('Passed: about page numbers, prices and plural forms from live data, listing comparison, swiped cards, calm mode, 320–2560px LT/EN.');

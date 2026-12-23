@@ -1,0 +1,1254 @@
+/* ---------- The car: first the two services, then the inspection step by step ---------- */
+.car-stage {
+  position: relative;
+}
+.car-view {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100svh - var(--header-height));
+  min-height: 32rem;
+  overflow: hidden;
+  background: #fff;
+}
+.car-reading {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  padding: 0.3rem 0.7rem 0.34rem;
+  border-radius: 99px;
+  background: #d32a1e;
+  color: #fff;
+  font-size: clamp(0.82rem, 0.7rem + 0.5vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 6px 16px -6px rgb(17 17 19/0.45);
+}
+.car-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.car-view .car-still {
+  position: absolute;
+  left: -200%;
+  height: auto;
+  max-width: none;
+  transition: opacity 0.3s 0.4s;
+}
+.car-view.is-ready .car-still {
+  opacity: 0;
+}
+.car-view.is-ready canvas {
+  opacity: 1;
+}
+.car-pane {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.car-pane > * {
+  pointer-events: auto;
+}
+.car-pane.is-away {
+  visibility: hidden;
+}
+.car-pane.container {
+  left: 50%;
+  right: auto;
+  width: 100%;
+  transform: translateX(-50%);
+}
+.car-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-bottom: 2vh;
+}
+.car-intro > * {
+  width: min(100%, 27.5rem);
+}
+.car-intro h1 {
+  width: auto;
+  max-width: 9.6em;
+}
+/* Same cards as step one of the booking page */
+.service-options {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: clamp(1.3rem, 3.6vh, 2.2rem);
+}
+.service-option {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 0 0.85rem;
+  align-items: center;
+  padding: 1rem 1.2rem 1.05rem 1.05rem;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 0 0 1px var(--color-border-light),
+    0 1px 2px rgb(0 0 0/0.03);
+  text-align: left;
+  transition: box-shadow 0.2s;
+}
+.service-option::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #b0b0b6;
+  border-radius: 50%;
+  transition:
+    border-width 0.2s,
+    border-color 0.2s;
+}
+.service-option[aria-checked='true']::before {
+  border: 6px solid var(--color-accent);
+}
+.service-option[aria-checked='true'] {
+  box-shadow:
+    inset 0 0 0 2px var(--color-accent),
+    0 14px 30px -18px rgb(0 60 130/0.35);
+}
+.service-option b {
+  display: block;
+  color: var(--ink);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+.service-option small {
+  display: block;
+  margin-top: 0.12rem;
+  color: var(--soft);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+.service-option .service-option-price {
+  color: var(--ink);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.car-intro .btn {
+  width: auto;
+  min-height: 54px;
+  margin-top: 1.1rem;
+  padding-inline: 2rem;
+}
+.car-intro,
+.car-steps {
+  transition:
+    opacity 0.28s ease,
+    transform 0.5s var(--out),
+    visibility 0s;
+}
+.car-pane.is-away {
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    transform 0.4s,
+    visibility 0s 0.2s;
+}
+.car-intro.is-away {
+  transform: translate(-50%, -18px);
+}
+.car-steps.is-away {
+  transform: translate(-50%, 18px);
+}
+.car-steps {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.car-steps .car-steps-body {
+  width: fit-content;
+  max-width: 25rem;
+  height: var(--need, auto);
+}
+.car-steps h2 {
+  margin-bottom: clamp(0.9rem, 2.2vh, 1.3rem);
+}
+/* Which service the list is about: the same choice as on the first screen, within reach here too */
+.service-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: clamp(1.1rem, 3vh, 1.9rem);
+  padding: 4px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 99px;
+  background: var(--color-bg-alt);
+}
+.service-switch::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 99px;
+  background: var(--color-accent);
+  box-shadow: 0 2px 8px rgb(0 80 170/0.28);
+  transition: transform 0.38s var(--out);
+}
+.service-switch[data-on='1']::before {
+  transform: translateX(100%);
+}
+.service-switch button {
+  position: relative;
+  min-height: 42px;
+  padding: 0 1.15rem;
+  border-radius: 99px;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.service-switch [aria-checked='true'] {
+  color: #fff;
+}
+.pocket-steps {
+  display: none;
+}
+/* The booking page's numbered steps */
+.step-list {
+  list-style: none;
+}
+.step-list li {
+  position: relative;
+  padding-left: 48px;
+}
+.step-list li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 34px;
+  bottom: -2px;
+  width: 2px;
+  background: #d9efff;
+}
+.step-list li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 34px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--color-accent);
+  transform: scaleY(var(--g, 0));
+  transform-origin: 50% 0;
+}
+.step-list .step-number {
+  position: absolute;
+  left: 0;
+  top: 7px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #d9efff;
+  color: #0059b8;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.step-list .is-now .step-number,
+.step-list .is-past .step-number {
+  background: var(--color-accent);
+  color: #fff;
+}
+.step-list button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  color: var(--soft);
+  font-size: clamp(1.08rem, 1rem + 0.4vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-align: left;
+  transition: color 0.3s;
+}
+.step-list .is-now button {
+  color: var(--ink);
+}
+.step-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.42s var(--out),
+    opacity 0.25s,
+    visibility 0s 0.42s;
+}
+.step-fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.step-list .is-now .step-fold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.42s var(--out),
+    opacity 0.35s 0.1s,
+    visibility 0s;
+}
+.step-fold ul {
+  padding-bottom: 1rem;
+  list-style: none;
+}
+.step-fold ul li {
+  padding: 0.24rem 0;
+  text-wrap: balance;
+  color: var(--ink);
+  font-size: var(--font-size-base);
+  line-height: 1.45;
+}
+.step-fold ul li::before,
+.step-fold ul li::after {
+  display: none !important;
+}
+.step-list[hidden] {
+  display: none;
+}
+.steps-note {
+  margin-top: 1.1rem;
+  padding-left: 48px;
+  max-width: 21rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+.steps-note.is-idle {
+  visibility: hidden;
+}
+/* A real finding, tied to its place on the car */
+.finding-row {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  width: 100%;
+  color: var(--ink);
+  text-align: left;
+}
+.finding-row small {
+  display: block;
+  color: var(--soft);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}
+.finding-row b {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.finding-line {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.finding-line line {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.finding-line line:first-child {
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-opacity: 0.85;
+}
+.finding-line.car-marker:not(.is-shown) {
+  transition: none;
+}
+.finding-pin {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  pointer-events: none;
+}
+.finding-pin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--color-accent);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 20 50/0.35);
+}
+.finding-pin::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+.car-marker {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.16s,
+    visibility 0s 0.16s;
+}
+.car-marker.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.3s,
+    visibility 0s;
+}
+.finding-pin.is-shown::after {
+  animation: ping 1.1s 0.25s var(--out) 2;
+}
+@keyframes ping {
+  0% {
+    opacity: 0.8;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+.finding-card {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  width: 14.25rem;
+}
+.finding-card > span {
+  display: block;
+  padding: 0.45rem 0.45rem 0.95rem;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 20px 44px -18px rgb(17 17 19/0.38),
+    0 0 0 1px rgb(0 0 0/0.05);
+  text-align: left;
+  transform: translateY(12px) scale(0.96);
+  transition:
+    transform 0.5s var(--out),
+    box-shadow 0.25s;
+}
+.finding-card.is-shown > span {
+  transform: none;
+}
+.finding-card .photo-frame {
+  display: block;
+  aspect-ratio: 1.62;
+  border-radius: 15px;
+}
+.finding-card small {
+  display: block;
+  margin: 0.7rem 0.55rem 0;
+  color: var(--soft);
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+}
+.finding-card b {
+  display: block;
+  margin: 0.12rem 0.55rem 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  transition: color 0.2s;
+}
+.step-fold .finding-row {
+  display: none;
+}
+.is-low .finding-card {
+  width: 16.5rem;
+}
+.is-low .finding-card > span {
+  display: grid;
+  grid-template-columns: 5.4rem minmax(0, 1fr);
+  align-items: center;
+  padding: 0.4rem;
+}
+.is-low .finding-card .photo-frame {
+  grid-row: 1/3;
+  aspect-ratio: 1.2;
+  border-radius: 14px;
+}
+.is-low .finding-card small {
+  margin: auto 0.7rem 0 0.8rem;
+}
+.is-low .finding-card b {
+  margin: 0 0.7rem auto 0.8rem;
+  font-size: 0.88rem;
+}
+.car-view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #fff var(--tx, 30%), rgb(255 255 255/0) calc(var(--tx, 30%) + 7rem));
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.car-view.has-steps::before {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .service-option:not([aria-checked='true']):hover {
+    box-shadow:
+      inset 0 0 0 1px #b9d8f8,
+      0 10px 24px -16px rgb(0 60 130/0.3);
+  }
+  .step-list button:hover {
+    color: var(--ink);
+  }
+  .finding-card:hover b,
+  .finding-row:hover b {
+    color: #0066cc;
+  }
+  .finding-card:hover > span {
+    box-shadow:
+      0 24px 50px -18px rgb(17 17 19/0.46),
+      0 0 0 1px rgb(0 0 0/0.06);
+  }
+  .service-switch button:not([aria-checked='true']):hover {
+    color: var(--ink);
+  }
+}
+@media (max-width: 899px) and (max-aspect-ratio: 27/20) {
+  .car-view::before {
+    background: linear-gradient(
+      0deg,
+      #fff calc(var(--need, 24rem) - 0.75rem),
+      rgb(255 255 255/0.75) calc(var(--need, 24rem) + 0.5rem),
+      transparent calc(var(--need, 24rem) + 2.75rem)
+    );
+  }
+  .car-view {
+    min-height: 30rem;
+  }
+  .car-intro {
+    justify-content: space-between;
+    padding-block: clamp(1rem, 3svh, 1.75rem) calc(clamp(1.1rem, 3.4svh, 2rem) + env(safe-area-inset-bottom));
+  }
+  .car-intro > * {
+    width: 100%;
+  }
+  .car-intro h1 {
+    max-width: none;
+  }
+  .car-intro-actions {
+    width: 100%;
+    max-width: 34rem;
+  }
+  .service-options {
+    margin-top: 0;
+  }
+  .service-option {
+    padding: 0.75rem 1rem 0.8rem 0.9rem;
+    border-radius: 18px;
+    background: rgb(255 255 255/0.94);
+  }
+  .car-intro .btn {
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+  .car-steps {
+    justify-content: flex-start;
+    padding-top: 0;
+    touch-action: pan-y;
+  }
+  .car-steps:not(.is-away) {
+    pointer-events: auto;
+  }
+  .car-steps .car-steps-body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--room, 50%);
+    width: auto;
+    max-width: none;
+    height: auto;
+  }
+  .car-steps h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .step-lists,
+  .steps-note {
+    display: none;
+  }
+  .service-switch {
+    display: grid;
+    margin: 0 var(--container-padding) 0.55rem;
+  }
+  .service-switch button {
+    padding: 0 0.5rem;
+  }
+  /* the booking page's steps lying down, and the text of one step at a time beside the next */
+  .pocket-steps {
+    --each: 6s;
+    display: block;
+  }
+  .pocket-numbers {
+    display: flex;
+    margin: 0 calc(var(--container-padding) - 7px);
+  }
+  .pocket-numbers button {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    height: 44px;
+    padding-left: 7px;
+  }
+  .pocket-numbers button:last-child {
+    flex: none;
+    padding-right: 7px;
+  }
+  .pocket-numbers b {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #d9efff;
+    color: #0059b8;
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition:
+      background 0.3s,
+      color 0.3s;
+  }
+  .pocket-numbers :is(.is-current, .is-past) b {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  .pocket-numbers button:not(:last-child)::after,
+  .pocket-numbers button:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 43px;
+    right: -1px;
+    top: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: #d9efff;
+  }
+  .pocket-numbers button:not(:last-child)::before {
+    z-index: 1;
+    background: var(--color-accent);
+  }
+  .pocket-numbers button.is-past::before {
+    transform: none !important;
+  }
+  .pocket-numbers button:last-child::before {
+    content: '';
+    position: absolute;
+    width: 1px;
+    height: 1px;
+  }
+  .pocket-steps .deck-track {
+    margin: 0.35rem 0 0 var(--container-padding);
+  }
+  .service-switch,
+  .pocket-numbers {
+    z-index: 2;
+  }
+  .pocket-numbers {
+    position: relative;
+  }
+  /* the car above can be swiped as well */
+  .pocket-steps .deck-track::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: calc(-1 * var(--container-padding));
+    right: 0;
+    bottom: 100%;
+    height: calc(var(--room, 50vh) + 7rem);
+  }
+  .pocket-step {
+    width: calc(100% - var(--container-padding) - 1.4rem);
+    opacity: 0.28;
+    transition: opacity 0.3s;
+  }
+  .pocket-step.is-current {
+    opacity: 1;
+  }
+  .pocket-step h3 {
+    color: var(--ink);
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .pocket-step ul {
+    margin-top: 0.25rem;
+    list-style: none;
+  }
+  .pocket-step li {
+    padding: 0.1rem 0;
+    color: var(--ink);
+    font-size: 0.97rem;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  .pocket-step li::before,
+  .pocket-step li::after {
+    display: none !important;
+  }
+  .pocket-note {
+    margin-top: 0.35rem;
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+  }
+  .pocket-step .finding-row {
+    margin-top: 0.6rem;
+  }
+  .finding-card,
+  .finding-line {
+    display: none;
+  }
+  .finding-row .photo-frame {
+    flex: none;
+    width: 64px;
+    height: 48px;
+    border-radius: 12px;
+  }
+}
+@media (max-width: 899px) and (max-aspect-ratio: 27/20) and (max-height: 700px) {
+  .service-option small {
+    display: none;
+  }
+  .service-option {
+    padding-block: 0.6rem;
+  }
+  .service-option .service-option-price {
+    font-size: 1.25rem;
+  }
+  .car-intro h1 {
+    font-size: 1.75rem;
+  }
+}
+@media (max-width: 899px) and (max-aspect-ratio: 27/20) and (max-height: 610px) {
+  .pocket-step .finding-row {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 27/20) {
+  .car-view {
+    min-height: 0;
+  }
+  .car-intro {
+    padding-bottom: 0.4rem;
+  }
+  .car-intro h1 {
+    max-width: none;
+    font-size: 1.35rem;
+  }
+  .car-intro > * {
+    width: min(100%, 24rem);
+  }
+  .service-options {
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+  .service-option {
+    padding: 0.5rem 0.9rem;
+    border-radius: 14px;
+  }
+  .service-option small {
+    display: none;
+  }
+  .service-option .service-option-price {
+    font-size: 1.15rem;
+  }
+  .car-intro .btn {
+    min-height: 44px;
+    margin-top: 0.6rem;
+  }
+  .car-steps h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .service-switch {
+    margin-bottom: 0.45rem;
+  }
+  .service-switch button {
+    min-height: 36px;
+    font-size: 0.88rem;
+  }
+  .steps-note {
+    display: none;
+  }
+  .step-list button {
+    min-height: 36px;
+    font-size: 1rem;
+  }
+  .step-list .step-number {
+    top: 4px;
+  }
+  .step-fold ul {
+    padding-bottom: 0.3rem;
+  }
+  .step-fold ul li {
+    padding: 0.05rem 0;
+    font-size: 0.88rem;
+  }
+}
+/* Without 3D graphics, or when motion is unwelcome: the same content, standing still */
+.is-flat {
+  height: auto !important;
+}
+.is-flat .car-view {
+  position: relative;
+  top: 0;
+  height: auto;
+  min-height: 0;
+}
+.is-flat :is(canvas, .finding-card, .finding-pin, .finding-line, .car-reading),
+.is-flat .car-view::before {
+  display: none;
+}
+.is-flat .car-pane {
+  position: relative;
+  left: auto;
+  width: 100%;
+  transform: none;
+  visibility: visible !important;
+  opacity: 1 !important;
+  padding-block: 2.5rem;
+}
+.is-flat .car-still {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: min(100% - 2.5rem, 52rem);
+  height: auto;
+  margin: 1rem auto;
+  opacity: 1;
+}
+.is-flat .car-steps .car-steps-body {
+  position: static;
+  width: min(100%, 34rem);
+  height: auto;
+}
+.is-flat .step-fold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+.is-flat .pocket-steps {
+  display: none;
+}
+.is-flat .step-lists,
+.is-flat .steps-note {
+  display: block;
+}
+.is-flat .step-list button {
+  pointer-events: none;
+  color: var(--ink);
+}
+@media (max-width: 899px) {
+  .is-flat .service-options {
+    margin-top: 1.4rem;
+  }
+  .is-flat .service-switch {
+    margin-inline: 0;
+    margin-bottom: 1.2rem;
+  }
+}
+@media (min-width: 900px) {
+  .is-flat .car-view {
+    display: grid;
+    grid-template-columns: minmax(0, 27.5rem) minmax(0, 1fr);
+    column-gap: 2.5rem;
+    align-items: center;
+    max-width: var(--container-max, 1120px);
+    margin-inline: auto;
+    padding-inline: var(--container-padding);
+  }
+  .is-flat .car-pane {
+    max-width: none;
+    padding-inline: 0;
+  }
+  .is-flat .car-still {
+    width: 100%;
+  }
+  .is-flat .car-steps {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+  .is-flat .car-steps .car-steps-body {
+    width: 100%;
+    max-width: none;
+  }
+  .is-flat .step-list:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+  .is-flat .step-list li::before,
+  .is-flat .step-list li::after {
+    display: none;
+  }
+}
+
+/* ---------- The report ---------- */
+.report .container {
+  display: grid;
+  gap: clamp(2rem, 6vw, 4rem);
+}
+.report .report-note {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 1.4rem;
+  max-width: 32rem;
+  color: var(--ink);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+.report .report-note svg {
+  margin-top: 0.12em;
+  color: var(--color-accent);
+}
+.report-sheet {
+  max-width: 36rem;
+  margin-inline: auto;
+  width: 100%;
+  padding: clamp(1.2rem, 3.4vw, 2.2rem);
+  border-radius: 28px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px rgb(0 0 0/0.04),
+    0 40px 80px -46px rgb(17 17 19/0.4);
+}
+.report-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--soft);
+  font-size: var(--font-size-sm);
+}
+.report-sheet header b {
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.report-sheet header b span {
+  color: var(--color-accent);
+}
+.report-sheet .report-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36%;
+  gap: 1.2rem;
+  align-items: center;
+  padding-block: 1.2rem;
+}
+.report-sheet h3 {
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.report-sheet .report-top p {
+  margin: 0.25rem 0 0.9rem;
+  font-size: var(--font-size-sm);
+}
+.report-sheet .report-top .photo-frame {
+  aspect-ratio: 1.25;
+  border-radius: 16px;
+}
+.report-row {
+  display: grid;
+  grid-template-columns: clamp(5rem, 20%, 6.8rem) minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: center;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--rule);
+}
+.report-row:last-child {
+  padding-bottom: 0;
+}
+.report-row .photo-frame {
+  aspect-ratio: 1.35;
+  border-radius: 12px;
+}
+.report-row b {
+  display: block;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+.report-row p {
+  margin-top: 0.1rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+.report-sheet .report-row,
+.report-sheet .report-top {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.report-sheet.is-shown :is(.report-row, .report-top) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s calc(var(--i) * 0.09s),
+    transform 0.6s var(--out) calc(var(--i) * 0.09s);
+}
+@media (max-width: 480px) {
+  .report-sheet .report-top {
+    grid-template-columns: minmax(0, 1fr) 31%;
+    gap: 0.8rem;
+  }
+  .report-sheet .advice {
+    padding: 0.42rem 0.7rem 0.42rem 0.55rem;
+    font-size: var(--font-size-xs);
+  }
+}
+@media (min-width: 960px) {
+  .report .container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+  }
+}
+
+/* ---------- The price in your town ---------- */
+.town .town-grid {
+  display: grid;
+  gap: 1.75rem;
+}
+.town-fare {
+  padding: 1.35rem 1.4rem 1.4rem;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+}
+.town-fare label {
+  display: block;
+  color: var(--soft);
+  font-size: var(--font-size-sm);
+}
+.town-select {
+  position: relative;
+  margin-top: 0.5rem;
+}
+.town-select select {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 3rem 0 1rem;
+  color: var(--ink);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  font: 600 1rem/1.3 var(--font-family);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.town-select svg {
+  position: absolute;
+  top: 17px;
+  right: 1rem;
+  color: var(--color-accent);
+  pointer-events: none;
+}
+.town-service {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1rem;
+  align-items: center;
+  padding-block: 1.05rem 1.1rem;
+  border-top: 1px solid var(--rule);
+}
+.town-service:first-of-type {
+  margin-top: 1.25rem;
+}
+.town-service h3 {
+  grid-column: 1/-1;
+  color: var(--ink);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+.town-service p {
+  grid-column: 1;
+  color: var(--ink);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.town-service p small {
+  color: var(--soft);
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.town-service .btn {
+  grid-column: 2;
+  min-height: 44px;
+  padding-inline: 1.25rem;
+  font-size: var(--font-size-sm);
+}
+.town-note {
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+.town-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 680/500;
+}
+.town-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.town-pin {
+  position: absolute;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  display: grid;
+  place-items: center;
+}
+.town-pin::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #8e8e96;
+  transition:
+    transform 0.3s var(--out),
+    border-color 0.2s,
+    background 0.2s;
+}
+.town-pin span {
+  position: absolute;
+  pointer-events: none;
+  padding: 0.1rem 0.3rem;
+  color: #4a4a50;
+  font-size: clamp(0.84rem, 0.76rem + 0.35vw, 1.02rem);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #f4f4f6,
+    0 0 3px #f4f4f6,
+    0 0 6px #f4f4f6;
+  transition: color 0.2s;
+}
+.town-pin.is-right span {
+  left: 33px;
+}
+.town-pin.is-bottom span {
+  top: 31px;
+}
+.town-pin.is-top span {
+  bottom: 31px;
+}
+.town-pin.is-left span {
+  right: 31px;
+}
+.town-pin.is-home::before {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.town-pin[aria-pressed='true']::before {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  transform: scale(1.35);
+}
+.town-pin[aria-pressed='true'] span {
+  color: #0062c4;
+}
+.town-source {
+  margin-top: 0.5rem;
+  color: #8a8a90;
+  font-size: 0.75rem;
+  text-align: right;
+}
+@media (min-width: 960px) {
+  .town .town-grid {
+    grid-template-columns: 23.5rem minmax(0, 1fr);
+    gap: 0 2.5rem;
+    align-items: center;
+    margin-top: clamp(1rem, 3vw, 2.2rem);
+  }
+  .town-map {
+    width: 108%;
+    margin: -2.5rem -8% 0 0;
+  }
+  .town-side {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@media (max-width: 959px) {
+  .town .town-grid {
+    margin-top: 1.5rem;
+  }
+  .town-fare {
+    padding-inline: 1.15rem;
+  }
+}
+@media (hover: hover) {
+  .town-pin:hover::before {
+    border-color: var(--color-accent);
+    transform: scale(1.25);
+  }
+  .town-pin:hover span {
+    color: #0062c4;
+  }
+}

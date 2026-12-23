@@ -1,0 +1,163 @@
+import assert from 'node:assert/strict';
+import { assertTranslated, base, finish, open, phone, press, setLanguage, until } from './site.mjs';
+
+await assertTranslated('galerija/index.html', 'gallery', ['cases.js', 'case-sheet.js', 'gallery.js']);
+const text = value => value.replace(/\s+/g, ' ').trim();
+const shown = page => page.locator('.gallery-tile').evaluateAll(tiles => tiles.filter(tile => !tile.inert).length);
+const status = async page => text(await page.locator('.gallery-tally [role=status]').innerText());
+
+/* ---------- Filters, counts and languages ---------- */
+async function filters() {
+  const { page, errors, context } = await open('/galerija/');
+  await until(page, () => document.querySelectorAll('.gallery-tile').length > 0);
+  const total = await shown(page);
+  assert.equal(text(await page.locator('h1').innerText()), `Iš ${total} patikrintų automobilių ${await page.locator('.gallery-tile .advice--no').count()} patarėme nepirkti`);
+  assert.equal(await status(page), `Rodoma ${total} iš ${total}`);
+
+  const against = await page.locator('.gallery-tile .advice--no').count();
+  await page.locator('[data-v=no]').click();
+  assert.equal(await shown(page), against, 'Only the cars we advised against');
+  await page.selectOption('#f-make', 'Volkswagen');
+  const both = await shown(page);
+  assert.ok(both > 0 && both < against, 'Two filters work together');
+  await page.selectOption('#f-cat', 'mileage');
+  assert.ok((await shown(page)) <= both, 'And so does the third');
+
+  await setLanguage(page, 'en');
+  await until(page, () => /Showing/.test(document.querySelector('.gallery-tally').textContent));
+  assert.match(text(await page.locator('h1').innerText()), new RegExp(`^Of ${total} inspected cars, we advised against buying ${against}$`));
+  assert.equal(text(await page.locator('.gallery-select.has-value span').last().innerText()), 'Mileage', 'The chosen problem stays chosen in the other language');
+  await page.locator('[data-k=reset]').click();
+  assert.equal(await shown(page), total);
+  assert.ok(!/[ąčęėįšųūž]/i.test(await page.locator('.gallery-wall').innerText()), 'No Lithuanian is left on the English cards');
+  await setLanguage(page, 'lt');
+  assert.equal(await status(page), `Rodoma ${total} iš ${total}`);
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
+/* ---------- The case window: its own address, the back button, the keyboard ---------- */
+async function caseWindow() {
+  const { page, errors, context } = await open('/galerija/');
+  await until(page, () => document.querySelectorAll('.gallery-tile').length > 0);
+  const tile = page.locator('[data-id="9"]');
+  await tile.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  const place = await page.evaluate(() => scrollY);
+  await press(page, tile);
+  await until(page, () => document.querySelector('.case-modal.is-open'));
+  assert.equal(new URL(page.url()).hash, '#atvejis-9');
+  assert.match(await page.locator('.case-sheet').innerText(), /Volkswagen Passat 2\.0 TDI, 2015[\s\S]*Tvarkingas, prižiūrėtas[\s\S]*Rida atsukta 126/);
+  await page.waitForTimeout(600);
+  const layout = await page.evaluate(() => {
+    const photos = document.querySelector('.case-sheet-photos').getBoundingClientRect(), said = document.querySelector('.case-said').getBoundingClientRect();
+    return { gap: said.top - photos.bottom, focus: document.activeElement.id };
+  });
+  assert.ok(layout.gap > 8, 'The seller\'s words stand below the photos');
+  assert.equal(layout.focus, 'ct', 'The window takes the focus');
+  await page.keyboard.press('ArrowRight');
+  await until(page, () => location.hash === '#atvejis-10');
+  await page.goBack();
+  await until(page, () => !document.querySelector('.case-modal.is-open'));
+  assert.equal(new URL(page.url()).hash, '');
+  assert.ok(Math.abs((await page.evaluate(() => scrollY)) - place) < 3, 'Going back keeps the place in the list');
+  await context.close();
+
+  const direct = await open('/galerija/#atvejis-13');
+  await until(direct.page, () => document.querySelector('.case-modal.is-open'));
+  assert.match(await direct.page.locator('.case-sheet h2').innerText(), /Hyundai Tucson/);
+  await direct.page.keyboard.press('Escape');
+  await until(direct.page, () => !document.querySelector('.case-modal.is-open'));
+  await direct.page.goto(base + '/galerija/#nepirkti');
+  await direct.page.reload();
+  await until(direct.page, () => document.querySelector('[data-v=no].is-active'));
+  assert.deepEqual([...errors, ...direct.errors], []);
+  await direct.context.close();
+}
+
+/* ---------- Phone ---------- */
+async function onPhone() {
+  const { page, errors, context } = await open('/galerija/', phone);
+  await until(page, () => document.querySelectorAll('.gallery-tile').length > 0);
+  await page.waitForTimeout(700);
+  await press(page, page.locator('.gallery-tile').first(), true);
+  await until(page, () => document.querySelector('.case-modal.is-open'));
+  await page.waitForTimeout(900);
+  assert.equal(await page.locator('.case-sheet-count').innerText(), '1 / 4');
+  await page.locator('.case-sheet-photos').evaluate(row => row.scrollTo({ left: row.scrollWidth, behavior: 'instant' }));
+  await until(page, () => document.querySelector('.case-sheet-count').textContent === '4 / 4');
+  const top = await page.locator('.case-sheet header').boundingBox();
+  await page.mouse.move(120, top.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(120, top.y + 120, { steps: 4 });
+  await page.mouse.move(120, top.y + 280, { steps: 4 });
+  await page.mouse.up();
+  await until(page, () => !document.querySelector('.case-modal.is-open'));
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
+/* ---------- What the owner may do with data/gallery.json ---------- */
+async function data() {
+  /* a new case with nothing but the required fields and one collage; one without a photo; one whose photo is missing */
+  const added = await open('/galerija/', {
+    data: gallery => {
+      const [first] = gallery.items, plain = ({ id, category, recommended, lt, en }) => ({ id, category, recommended, lt: { ...lt }, en: { ...en } });
+      const item = (id, extra) => { const copy = Object.assign(plain(first), { id }, extra); for (const lang of ['lt', 'en']) delete copy[lang].headline; return copy; };
+      gallery.items.unshift(item(901, { image: '/assets/images/honda_1.jpg?new', imageAvailable: true }), item(902, { imageAvailable: false }), item(903, { image: '/assets/images/none.jpg', imageAvailable: true }));
+      return gallery;
+    },
+  });
+  await until(added.page, () => document.querySelector('[data-id="901"] .photo-cut img')?.naturalWidth > 0);
+  await until(added.page, () => { const cut = document.querySelector('[data-id="901"] .photo-cut'); return cut.style.getPropertyValue('--w') === '1920.0'; });
+  assert.ok((await added.page.locator('[data-id="901"] .tile-text b').innerText()).length > 8, 'A title is made from the finding');
+  assert.equal(await added.page.locator('[data-id="902"] .photo-missing').first().innerText(), 'Nuotrauka nepasiekiama');
+  await until(added.page, () => document.querySelector('[data-id="903"] .photo-missing'));
+  assert.deepEqual(added.errors.filter(error => !error.includes('none.jpg')), []);
+  await added.context.close();
+
+  const lost = await open('/galerija/', { before: page => page.route('**/data/gallery.json*', route => route.abort()) });
+  await until(lost.page, () => /nepavyko įkelti/.test(document.querySelector('.gallery-empty').textContent));
+  assert.deepEqual(lost.errors, []);
+  await lost.context.close();
+}
+
+/* ---------- A remembered language is there from the first moment, and a failed translation leaves Lithuanian ---------- */
+async function remembered() {
+  const { page, errors, context } = await open('/apie/', { accept: true });
+  await setLanguage(page, 'en');
+  for (const [url, words] of [['/paslaugos/', 'What we check'], ['/galerija/', 'Of \\d+ inspected cars'], ['/apie/', 'We advised not to buy']]) {
+    await page.goto(base + url);
+    await until(page, () => document.documentElement.lang === 'en' && !document.documentElement.classList.contains('i18n-loading'));
+    await until(page, source => new RegExp(source).test(document.querySelector('main').textContent), words);
+    await until(page, () => ![...document.querySelectorAll('main a, main button, main h1, main h2, main p')].some(element => /[ąčęėįšųūž]/i.test(element.textContent.replace(/Klaipėda|Šiauliai|Panevėžys|Marijampolė/g, ''))));
+  }
+  await page.route('**/lang/en/gallery.json*', route => route.abort());
+  await page.goto(base + '/galerija/');
+  await until(page, () => /patarėme nepirkti/.test(document.querySelector('h1').textContent) && document.querySelectorAll('.gallery-tile').length > 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
+/* ---------- Every size: nothing sticks out, no title is cut off ---------- */
+async function sizes() {
+  const { page, errors, context } = await open('/galerija/');
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390], [768, 1024], [1024, 768], [1440, 900], [2560, 1440]]) {
+    await page.setViewportSize({ width, height });
+    for (const lang of ['lt', 'en']) {
+      await setLanguage(page, lang);
+      await page.waitForTimeout(250);
+      const layout = await page.evaluate(() => ({
+        sideways: document.documentElement.scrollWidth - innerWidth,
+        cut: [...document.querySelectorAll('.tile-text b')].filter(title => title.scrollHeight > title.clientHeight + 2).map(title => title.textContent),
+        overlap: [...document.querySelectorAll('.gallery-tile')].some((tile, i, all) => i && tile.getBoundingClientRect().top < all[0].getBoundingClientRect().top - 1),
+      }));
+      assert.deepEqual(layout, { sideways: 0, cut: [], overlap: false }, `${width}x${height} ${lang}`);
+    }
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
+await Promise.all([filters(), caseWindow(), onPhone(), data(), remembered(), sizes()]);
+await finish('Passed: gallery filters in both languages, case window with its own address and back button, phone, new and missing photos, 320–2560px.');

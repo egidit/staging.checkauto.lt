@@ -7,9 +7,15 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const data = JSON.parse(await fs.readFile(path.join(root, 'data/gallery.json'), 'utf8'));
 const html = await fs.readFile(path.join(root, 'index.html'), 'utf8');
 const aboutHtml = await fs.readFile(path.join(root, 'apie/index.html'), 'utf8');
+const galleryHtml = await fs.readFile(path.join(root, 'galerija/index.html'), 'utf8');
+const photos = JSON.parse(await fs.readFile(path.join(root, 'data/gallery-photos.json'), 'utf8'));
+const exists = file => fs.access(path.join(root, file)).then(() => true, () => false);
 
 const CATEGORIES = ['body', 'engine', 'mileage', 'electrical'];
 const TEXT_FIELDS = ['tag', 'title', 'seller', 'found', 'verdict'];
+const SPOTS = ['paint', 'brakes', 'mileage', 'dash', 'radar', 'battery'];
+const isDetail = value => [1, 2, 3].includes(value);
+const isText = value => typeof value === 'string' && value.trim() !== '';
 const isKilometres = value => Number.isInteger(value) && value > 0;
 
 assert.ok(Array.isArray(data.items) && data.items.length, 'gallery.json has no "items" list');
@@ -29,6 +35,23 @@ for (const [index, item] of data.items.entries()) {
     }
   }
 
+  if (item.imageAvailable !== false && !(item.image && (await exists(item.image)))) errors.push(`${name}: the picture ${item.image} is not in the repository (or set "imageAvailable": false)`);
+
+  /* Optional fields */
+  if ('key' in item && !isDetail(item.key)) errors.push(`${name}: "key" must be 1, 2 or 3`);
+  if ('featured' in item && typeof item.featured !== 'boolean') errors.push(`${name}: "featured" must be true or false without quotes`);
+  if ('spot' in item && !(SPOTS.includes(item.spot?.at) && isDetail(item.spot.photo) && isText(item.spot.lt) && isText(item.spot.en))) {
+    errors.push(`${name}: "spot" needs "at" (${SPOTS.join(', ')}), "photo" (1, 2 or 3), "lt" and "en"`);
+  }
+  for (const field of ['headline', 'report']) {
+    if ((field in item.lt) !== (field in item.en)) errors.push(`${name}: "${field}" must be given in both languages, or in neither`);
+  }
+  for (const lang of ['lt', 'en']) {
+    if ('headline' in item[lang] && !isText(item[lang].headline)) errors.push(`${name}: "${lang}.headline" is empty`);
+    const report = item[lang].report;
+    if (report && !(Array.isArray(report) && report.length && report.every(row => Array.isArray(row) && isDetail(row[0]) && isText(row[1]) && isText(row[2])))) errors.push(`${name}: "${lang}.report" must be a list of [photo, "title", "text"]`);
+  }
+
   const odometer = item.odometer;
   if (item.category === 'mileage' && !odometer) {
     errors.push(`${name}: mileage cases need "odometer": { "shown": …, "actual": … } (use "shown": null if the dashboard reading is unknown)`);
@@ -42,6 +65,10 @@ for (const [index, item] of data.items.entries()) {
       errors.push(`${name}: "odometer.actual" (${odometer.actual}) must be larger than "odometer.shown" (${odometer.shown})`);
     }
   }
+}
+for (const [collage, parts] of Object.entries(photos)) {
+  if (!Array.isArray(parts) || parts.length !== 4) errors.push(`gallery-photos.json: ${collage} needs four pictures, the car and three details`);
+  else for (const part of parts) if (!(await exists(part))) errors.push(`gallery-photos.json: ${part} does not exist`);
 }
 assert.deepEqual(errors, [], 'gallery.json has errors:\n  ' + errors.join('\n  '));
 
@@ -72,9 +99,11 @@ assert.deepEqual(fallbackCases, measured.slice(0, 3).map(({ id, shown, actual })
 const aboutFallback = Object.fromEntries([...aboutHtml.matchAll(/data-about-figure="(\w+)">([^<]*)</g)]
   .map(([, key, value]) => [key, Number(value.replace(/\D/g, ''))]));
 assert.deepEqual(aboutFallback, {
-  total: expected.total,
   notRecommended: expected.notRecommended,
   recommended: expected.recommended,
 }, 'The verdict counts in apie/index.html differ from gallery.json; update the numbers in apie/index.html');
 
-console.log(`Passed: ${data.items.length} gallery entries valid; homepage fallback figures ${JSON.stringify(expected)}, hero cases and about page counts match gallery.json.`);
+const galleryFallback = ['total', 'not-recommended'].map(name => Number(galleryHtml.match(new RegExp(`data-gallery-${name}>(\\d+)<`))[1]));
+assert.deepEqual(galleryFallback, [expected.total, expected.notRecommended], 'The numbers in the title of galerija/index.html differ from gallery.json; update them there');
+
+console.log(`Passed: ${data.items.length} gallery entries valid; homepage fallback figures ${JSON.stringify(expected)}, hero cases, gallery title and about page counts match gallery.json.`);

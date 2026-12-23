@@ -33,7 +33,9 @@
   <link rel="preload" href="/assets/fonts/Inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="/css/styles.css?v=20261222-2">
+  <link rel="stylesheet" href="/css/styles.css?v=20261223-1">
+  <link rel="stylesheet" href="/css/menu-pages.css?v=20261223-1">
+  <link rel="stylesheet" href="/css/gallery.css?v=20261223-1">
   <script src="/js/cookie-consent.js?v=20261014-4"></script>
 
   <script>
@@ -49,30 +51,12 @@
 
   <div id="site-header"></div>
 
-  <main class="page-main--direct">
-    <h1 class="visually-hidden" data-i18n="gallery.hero.title">Tikri patikrų atvejai ir rastos problemos</h1>
+  <main class="menu-page">
+    <!-- The numbers, the filters and the list are made from /data/gallery.json (js/gallery.js) -->
+    <div class="gallery-head"><div class="container"><h1 id="gh">Iš <span data-gallery-total>27</span> patikrintų automobilių <b><span data-gallery-not-recommended>15</span> patarėme nepirkti</b></h1></div></div>
+    <div class="gallery-bar"><div class="container" id="bar"></div></div>
+    <div class="container"><div class="gallery-wall" id="wall" aria-busy="true"></div><p class="gallery-empty" hidden></p></div>
 
-    <!-- ==================================================================
-         GALLERY GRID
-         ================================================================== -->
-    <section class="section gallery-section">
-      <div class="container">
-        <div class="gallery-filters">
-          <button class="gallery-filter active" data-filter="all" data-i18n="gallery.filter_all">Visi</button>
-          <button class="gallery-filter" data-filter="body" data-i18n="gallery.filter_body">Kėbulas</button>
-          <button class="gallery-filter" data-filter="engine" data-i18n="gallery.filter_engine">Variklis</button>
-          <button class="gallery-filter" data-filter="mileage" data-i18n="gallery.filter_mileage">Rida</button>
-          <button class="gallery-filter" data-filter="electrical" data-i18n="gallery.filter_electrical">Elektronika</button>
-        </div>
-        <div class="gallery-grid">
-          <!-- Kortelės generuojamos automatiškai iš /data/gallery.json -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================================================================
-         CTA BAND
-         ================================================================== -->
     <section class="final-cta section section--dark" aria-labelledby="final-cta-title">
       <div class="container">
         <div class="final-cta-top">
@@ -88,18 +72,18 @@
         </div>
       </div>
     </section>
-
   </main>
 
   <div id="site-footer"></div>
 
   <script src="/js/components.js?v=20261021-1"></script>
-  <script src="/js/i18n.js?v=20261222-2"></script>
+  <script src="/js/i18n.js?v=20261223-1"></script>
   <script src="/js/main.js?v=20261014-2"></script>
-  <script src="/js/lightbox.js?v=20261024-1"></script>
-  <script src="/js/gallery.js?v=20261025-2"></script>
+  <script src="/js/cases.js?v=20261223-1"></script>
+  <script src="/js/case-sheet.js?v=20261223-1"></script>
+  <script src="/js/gallery.js?v=20261223-1"></script>
 
-  <!-- Structured Data -->
+  <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -107,12 +91,23 @@
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Pradžia", "item": "https://checkauto.lt/" },
-          { "@type": "ListItem", "position": 2, "name": "Galerija", "item": "https://checkauto.lt/galerija/" }
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Pradžia",
+            "item": "https://checkauto.lt/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Galerija",
+            "item": "https://checkauto.lt/galerija/"
+          }
         ]
       }
     ]
   }
   </script>
+
 </body>
 </html>

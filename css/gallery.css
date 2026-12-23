@@ -1,0 +1,301 @@
+.gallery-head {
+  padding-block: clamp(2.2rem, 4.5vw, 4rem) clamp(1.1rem, 2.2vw, 1.8rem);
+}
+.gallery-head h1 {
+  max-width: 13em;
+  min-height: 2.12em;
+}
+.gallery-head h1 b {
+  display: block;
+  font-weight: inherit;
+  color: var(--color-danger-text);
+}
+/* Filters: the site's own pills, always at hand while the list scrolls */
+.gallery-bar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 20;
+  background: rgb(255 255 255/0.96);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.gallery-bar .container {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 68px;
+}
+.gallery-pill {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--color-border-light);
+  border-radius: 99px;
+  background: var(--color-bg-alt);
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    color 0.2s,
+    background 0.2s,
+    border-color 0.2s;
+}
+.gallery-pill small {
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.gallery-pill.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+.gallery-bar hr {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 0.35rem;
+  border: 0;
+  background: var(--color-border-light);
+}
+.gallery-select {
+  position: relative;
+  padding-right: 0.85rem;
+}
+.gallery-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.gallery-select:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.gallery-select.has-value {
+  border-color: var(--color-accent);
+  background: #eaf4ff;
+  color: #0059b8;
+}
+.gallery-tally {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+}
+.gallery-tally p {
+  white-space: nowrap;
+}
+.gallery-tally button {
+  min-height: 44px;
+  color: #0066cc;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.gallery-tally button[hidden] {
+  display: none;
+}
+@media (max-width: 899px) {
+  .gallery-bar .container {
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-height: 60px;
+  }
+  .gallery-bar .container::-webkit-scrollbar {
+    display: none;
+  }
+  .gallery-bar hr {
+    display: none;
+  }
+  .gallery-tally {
+    margin-left: 0.2rem;
+  }
+}
+/* The list: the site's grey case cards */
+.gallery-wall {
+  position: relative;
+}
+/* while the cases load, their place is kept */
+.gallery-wall[aria-busy] {
+  min-height: 80vh;
+  border-radius: 1.75rem;
+  background: linear-gradient(var(--color-bg-alt), rgb(247 247 248/0));
+}
+.gallery-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--in);
+  border-radius: calc(1.25rem + var(--in));
+  background: var(--color-bg-alt);
+  color: var(--ink);
+  text-align: left;
+  will-change: transform;
+  --in: 0.5rem;
+}
+.tile-media {
+  position: relative;
+  display: block;
+  height: var(--ph);
+}
+.tile-media .photo-frame {
+  display: block;
+  height: 100%;
+  border-radius: 1.25rem;
+}
+.tile-media .photo-frame > * {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tile-media .photo-frame > :nth-child(2) {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.tile-odo {
+  position: absolute;
+  z-index: 2;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  padding: 0.6rem 0.85rem 0.7rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(165deg, rgb(35 35 39/0.96), rgb(17 17 19/0.96) 60%);
+  color: #f5f5f7;
+}
+.tile-odo small {
+  display: block;
+  margin-bottom: 0.22rem;
+  color: rgb(245 245 247/0.72);
+  font-size: var(--font-size-xs);
+  line-height: 1.25;
+}
+.tile-odo .odo {
+  font-size: 1.12rem;
+}
+.tile-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.85rem 0.75rem 0.65rem;
+}
+.tile-text small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+.tile-text b {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 0.15rem;
+  font-size: clamp(0.98rem, 0.9rem + 0.35vw, 1.14rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.tile-text b {
+  margin-bottom: 0.75rem;
+}
+.tile-text .advice {
+  margin-top: auto;
+}
+@media (max-width: 899px) {
+  .tile-odo .tile-odo-shown {
+    display: none;
+  }
+}
+@media (max-width: 699px) {
+  .gallery-tile {
+    --in: 0.35rem;
+  }
+  .tile-media .photo-frame {
+    border-radius: 1rem;
+  }
+  .tile-odo {
+    left: 0.35rem;
+    right: 0.35rem;
+    bottom: 0.35rem;
+    gap: 0.35rem;
+    padding: 0.45rem 0.6rem 0.5rem;
+    border-radius: 0.75rem;
+  }
+  .tile-odo .odo {
+    font-size: 0.95rem;
+  }
+  .tile-odo small {
+    margin-bottom: 0.12rem;
+    font-size: 0.7rem;
+  }
+  .gallery-tile {
+    border-radius: 1.35rem;
+  }
+  .tile-text {
+    padding: 0.65rem 0.5rem 0.5rem;
+  }
+  .tile-text small {
+    font-size: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+  .tile-text b {
+    -webkit-line-clamp: 6;
+    font-size: 0.94rem;
+    line-height: 1.27;
+  }
+  .tile-text .advice {
+    gap: 0.35rem;
+    padding: 0.36rem 0.6rem 0.36rem 0.42rem;
+    font-size: 0.78rem;
+  }
+  .tile-text .advice svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+@media (hover: hover) {
+  .gallery-pill:not(.is-active):hover {
+    border-color: var(--color-border);
+    color: var(--ink);
+  }
+  .gallery-tile {
+    transition: background 0.2s;
+  }
+  .gallery-tile:hover {
+    background: #f0f0f2;
+  }
+  .gallery-tile:hover .tile-media .photo-frame > :nth-child(2) {
+    opacity: 1;
+  }
+  .gallery-tally button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+.gallery-empty .btn {
+  margin-left: 0.75rem;
+}
+.gallery-empty {
+  padding: 3.5rem 0;
+  text-align: center;
+  font-size: var(--font-size-md);
+}
+.menu-page section.final-cta {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}

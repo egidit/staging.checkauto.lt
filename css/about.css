@@ -1,0 +1,656 @@
+.about-intro {
+  padding-block: clamp(2.2rem, 4.5vw, 4rem) clamp(1rem, 3vw, 2.5rem);
+}
+.about-intro .container {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+}
+.about-intro h1 {
+  max-width: 10.5em;
+}
+.about-intro .menu-lead {
+  max-width: 25rem;
+}
+.about-intro img {
+  width: 112%;
+  max-width: none;
+  margin: 0 -6%;
+}
+@media (min-width: 960px) {
+  .about-intro .container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 0;
+  }
+  .about-intro img {
+    width: 105%;
+    margin: 0 -5% 0 0;
+  }
+}
+@media (min-width: 1280px) {
+  .about-intro img {
+    width: 114%;
+    margin: 0 -16% 0 2%;
+  }
+}
+
+/* ---------- Listing and inspection side by side. --x is the line between them, from the left ---------- */
+.listing {
+  --x: 100%;
+  display: grid;
+  gap: 0.5rem;
+  margin-top: clamp(1.5rem, 3.5vw, 2.75rem);
+  padding: 0.5rem;
+  border-radius: 1.75rem;
+  background: var(--color-bg-alt);
+}
+.listing-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.12;
+  border-radius: 1.25rem;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.listing-photo > .listing-before,
+.listing-photo > .listing-after {
+  position: absolute;
+  inset: 0;
+}
+.listing-photo > .listing-before > *,
+.listing-photo > .listing-after > :first-child {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.listing-photo > .listing-after {
+  clip-path: inset(0 0 0 var(--x));
+}
+.listing-photo > .listing-after > :first-child {
+  filter: grayscale(1) contrast(0.92) brightness(1.12);
+}
+.listing-photo > .listing-after::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(222 238 255/0.5);
+}
+.listing-edge {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: 3px;
+  margin-left: -1.5px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0/0.05),
+    0 0 14px rgb(0 40 90/0.25);
+  pointer-events: none;
+}
+/* The same knob as the price slider on the homepage */
+.listing-edge::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  border: 3px solid var(--color-accent);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(0 0 0/0.25);
+  transition: transform 0.2s;
+}
+.is-held .listing-edge::after {
+  transform: scale(1.12);
+}
+.listing-label {
+  position: absolute;
+  z-index: 2;
+  top: 0.85rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  box-shadow: 0 2px 10px rgb(0 0 0/0.14);
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.listing-label.is-left {
+  left: 0.85rem;
+}
+.listing-label.is-right {
+  right: 0.85rem;
+}
+.listing-detail {
+  position: absolute;
+  z-index: 3;
+  width: 33%;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.listing-detail .photo-frame {
+  border: 3px solid #fff;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 28px -10px rgb(0 20 50/0.55);
+}
+.listing-detail .photo-frame img {
+  border-radius: 11px;
+}
+.listing-photo input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.listing-photo:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.listing-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.2rem 0.9rem 1.1rem;
+  color: var(--ink);
+}
+.listing-text h3 {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
+}
+.listing-text h3 small {
+  color: var(--soft);
+  font-size: 0.72em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.listing-text .listing-caption {
+  margin-top: 1.25rem;
+  color: var(--soft);
+  font-size: var(--font-size-sm);
+}
+.listing-text .listing-quote {
+  margin-top: 0.45rem;
+  padding: 0.8rem 1.05rem 0.9rem;
+  border-radius: 6px 20px 20px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgb(0 0 0/0.05);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.listing-text .odo-card {
+  margin-top: 0.6rem;
+}
+/* What only the inspection shows waits for it; its place is kept, so the page never moves */
+.listing-finding {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 0.2s,
+    transform 0.3s,
+    visibility 0s 0.2s;
+}
+.is-known .listing-finding {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.4s 0.25s,
+    transform 0.6s var(--out) 0.25s,
+    visibility 0s;
+}
+.listing .odo.is-crossed {
+  transition: color 0.3s;
+}
+.listing .odo.is-crossed::after {
+  transition: transform 0.5s var(--out);
+}
+.listing:not(.is-known) .odo.is-crossed {
+  color: #f5f5f7;
+}
+.listing .odo i {
+  position: relative;
+}
+.listing .odo i::after {
+  content: '?';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgb(245 245 247/0.5);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.listing .odo.is-unknown i::after {
+  opacity: 1;
+}
+.listing-text .odo-card .odo {
+  margin-top: 0.4rem;
+  font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.05rem);
+}
+.listing-text .listing-headline {
+  margin-top: 0.35rem;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.listing-text .advice {
+  align-self: flex-start;
+  margin-top: 1.1rem;
+}
+@media (min-width: 860px) {
+  .listing {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  }
+  .listing-photo {
+    aspect-ratio: auto;
+    min-height: clamp(25rem, 40vw, 31rem);
+  }
+  .listing-text {
+    padding: 1.5rem clamp(1.4rem, 3vw, 2.6rem);
+  }
+}
+
+/* ---------- The scale: a rendered balance in parts, so that it can really move. 1u is one metre of the model ---------- */
+.about-scale .container {
+  display: grid;
+  gap: 1.5rem;
+}
+.about-scale .menu-lead {
+  max-width: 26rem;
+}
+.scale-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+.scale-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.scale {
+  container-type: inline-size;
+  min-width: 0;
+}
+.scale-balance {
+  --u: min(calc(100cqw / 11.75), 66px);
+  position: relative;
+  width: calc(var(--u) * 11.75);
+  height: calc(var(--u) * 5.15 + 4.6rem);
+  margin-inline: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.scale-balance .scale-stage {
+  position: absolute;
+  left: calc(var(--u) * -0.625);
+  top: calc(var(--u) * 0.62 + 4.6rem);
+  width: calc(var(--u) * 13);
+  height: calc(var(--u) * 5.2);
+}
+.scale-balance img {
+  position: absolute;
+  left: calc(var(--u) * var(--l));
+  top: calc(var(--u) * var(--t));
+  width: calc(var(--u) * var(--w));
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.scale-balance :is(.scale-beam, .scale-link, .scale-side) {
+  will-change: transform;
+}
+.scale-side {
+  position: absolute;
+  top: calc(var(--u) * 0.4755);
+  width: calc(var(--u) * 5.5);
+  height: calc(var(--u) * 3.2);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.scale-side.is-left {
+  left: calc(var(--u) * 0.5);
+}
+.scale-side.is-right {
+  left: calc(var(--u) * 7);
+}
+.scale-side > .scale-side-art {
+  position: absolute;
+  inset: 0;
+}
+.scale-side.is-right > .scale-side-art {
+  transform: scaleX(-1);
+}
+.scale-side .scale-loaded,
+.scale-side .scale-car {
+  opacity: 0;
+}
+.scale-side .scale-tag {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * -0.7 - 0.35rem);
+  transform: translate(-50%, -100%);
+  opacity: 0;
+}
+.scale-tag > span {
+  display: block;
+  padding: 0.6rem 1.05rem 0.7rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 14px 30px -14px rgb(17 17 19/0.34),
+    0 0 0 1px rgb(0 0 0/0.04);
+  text-align: center;
+  white-space: nowrap;
+}
+.scale-tag .advice {
+  gap: 0.35rem;
+  padding: 0;
+  background: none;
+}
+.scale-tag .advice svg {
+  width: 17px;
+  height: 17px;
+}
+.scale-tag b {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--ink);
+  font-size: clamp(1.45rem, 1.1rem + 1vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.scale-side .scale-tag.is-shown {
+  animation: tagin 0.32s var(--out) both;
+}
+.scale-side .scale-car {
+  transform-origin: 50% 90%;
+}
+@keyframes tagin {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -70%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+  }
+}
+@media (min-width: 960px) {
+  .about-scale .container {
+    grid-template: 'w s' auto 'l s' auto/minmax(0, 1fr) minmax(0, 1.62fr);
+    gap: 0 2.5rem;
+    align-content: center;
+  }
+  .scale-words {
+    grid-area: w;
+    align-self: end;
+  }
+  .scale-links {
+    grid-area: l;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 1.4rem;
+  }
+  .scale {
+    grid-area: s;
+  }
+}
+@media (max-width: 699px) {
+  .scale-balance {
+    height: calc(var(--u) * 5.3 + 4.5rem);
+  }
+  .scale-balance .scale-stage {
+    top: calc(var(--u) * 0.62 + 4.5rem);
+  }
+  .scale-side .scale-tag {
+    top: calc(var(--u) * -0.62 - 0.3rem);
+  }
+  .scale-tag > span {
+    padding: 0.5rem 0.9rem 0.55rem;
+  }
+}
+
+/* ---------- Judgement: cards that move on by themselves; the blue line shows when ---------- */
+.judge-deck {
+  --each: 4.8s;
+  margin-top: clamp(1.4rem, 3.5vw, 2.75rem);
+}
+#lines {
+  display: none;
+}
+.judge-cards {
+  min-width: 0;
+}
+.judge-card {
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 1.9rem);
+  padding: 0.5rem 0.5rem 1.1rem;
+  border-radius: 1.75rem;
+  background: var(--color-bg-alt);
+  color: var(--ink);
+  text-align: left;
+}
+.judge-card .photo-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.42;
+  border-radius: 1.25rem;
+}
+.judge-card .photo-frame > * {
+  pointer-events: none;
+}
+.judge-caption {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1rem 0.85rem 0;
+}
+.judge-caption small {
+  color: var(--soft);
+  font-size: var(--font-size-sm);
+}
+.judge-caption b {
+  margin: 0.1rem 0 0.8rem;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.judge-caption .advice {
+  margin-top: auto;
+}
+.judge-caption .scale-side-art {
+  display: none;
+}
+.judge-marks {
+  display: flex;
+  gap: 6px;
+  width: calc(100% - 1.9rem);
+  margin-top: 0.15rem;
+  padding-inline: 0.5rem;
+}
+.judge-marks button {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+.judge-marks button::after,
+.judge-marks button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 9px;
+  background: #d9d9de;
+}
+.judge-marks button::before {
+  z-index: 1;
+}
+.judge-marks button::before,
+.judge-line::before {
+  background: var(--color-accent);
+}
+@media (min-width: 600px) and (max-width: 959px) {
+  .judge-card {
+    flex-direction: row;
+    width: calc(100% - 3.2rem);
+    padding-bottom: 0.5rem;
+  }
+  .judge-card .photo-frame {
+    flex: none;
+    width: 52%;
+    aspect-ratio: 1.36;
+  }
+  .judge-caption {
+    justify-content: center;
+    padding: 1rem 1.3rem;
+  }
+  .judge-caption .advice {
+    margin-top: 0;
+  }
+  .judge-marks {
+    width: calc(100% - 3.2rem);
+  }
+}
+@media (min-width: 960px) {
+  .judge-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 3.5rem;
+    align-items: start;
+  }
+  #lines {
+    display: block;
+  }
+  .judge-line {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1rem;
+    align-items: center;
+    width: 100%;
+    padding: 1.02rem 0;
+    border-top: 1px solid var(--rule);
+    color: var(--ink);
+    text-align: left;
+  }
+  .judge-line:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  .judge-line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 2px;
+  }
+  .judge-line b {
+    display: block;
+    font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
+    transition: color 0.2s;
+  }
+  .judge-line small {
+    display: block;
+    margin-top: 0.1rem;
+    color: var(--soft);
+    font-size: var(--font-size-sm);
+  }
+  .judge-line .advice {
+    padding: 0.42rem 0.8rem 0.42rem 0.6rem;
+    font-size: var(--font-size-xs);
+  }
+  .judge-line .advice svg {
+    width: 15px;
+    height: 15px;
+  }
+  .judge-line.is-current b {
+    color: #0066cc;
+  }
+  .judge-cards {
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+    border-radius: 1.75rem;
+    background: var(--color-bg-alt);
+  }
+  .deck-track {
+    cursor: auto;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+  .judge-card {
+    width: 100%;
+    padding-bottom: 1.15rem;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s,
+      visibility 0s 0.35s;
+  }
+  .judge-card.is-current {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.4s,
+      visibility 0s;
+  }
+  .judge-card .photo-frame {
+    aspect-ratio: 1.4;
+  }
+  .judge-caption {
+    padding: 1.05rem 0.95rem 0;
+  }
+  .judge-caption :is(small, b, .advice) {
+    display: none;
+  }
+  .judge-caption .scale-side-art {
+    display: block;
+    font-size: var(--font-size-base);
+    line-height: 1.55;
+  }
+  .judge-marks {
+    display: none;
+  }
+}
+.about-more {
+  margin-top: 0.9rem;
+}
+.about-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

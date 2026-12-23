@@ -1,7 +1,7 @@
 /* ==========================================================================
    pricing.js - The only place the public prices are calculated.
 
-   The homepage price comparison and the booking page both read from here.
+   The homepage price comparison, the services and about pages and the booking page all read from here.
    The values below are what visitors see until something sends newer ones:
    call checkautoPricing.update({ full_inspection: 110, computer_diagnostics: 25,
    travelPerKm: 0.6 }) with any of the fields, and every price on the page follows.
@@ -34,6 +34,16 @@
   window.checkautoPricing = {
     base: function (serviceCode) {
       return services[serviceCode];
+    },
+
+    /* The towns with a known distance. */
+    towns: function () {
+      return Object.keys(towns);
+    },
+
+    /* EUR per km, one way. */
+    perKm: function () {
+      return travelPerKm;
     },
 
     /* The price of a visit: exact in Kaunas, approximate in the other listed towns,

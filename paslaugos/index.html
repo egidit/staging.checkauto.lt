@@ -33,7 +33,11 @@
   <link rel="preload" href="/assets/fonts/Inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="/css/styles.css?v=20261222-2">
+  <link rel="preload" href="/assets/images/car-scene/car.webp" as="image" type="image/webp" fetchpriority="high">
+
+  <link rel="stylesheet" href="/css/styles.css?v=20261223-1">
+  <link rel="stylesheet" href="/css/menu-pages.css?v=20261223-1">
+  <link rel="stylesheet" href="/css/services.css?v=20261223-1">
   <script src="/js/cookie-consent.js?v=20261014-4"></script>
 
   <script>
@@ -49,177 +53,116 @@
 
   <div id="site-header"></div>
 
-  <main class="page-main--direct">
-    <h1 class="visually-hidden" data-i18n="services.hero.title">Automobilio patikra prieš pirkimą</h1>
+  <main class="menu-page">
 
-    <section class="section section--alt">
-      <div class="container services-offer-grid">
-        <article class="service-offer service-offer--primary">
-          <div class="service-offer-visual">
-            <div class="service-offer-media">
-              <img src="/assets/images/full_inspection.png" width="1122" height="1402" fetchpriority="high" decoding="async" alt="Specialistas matuoja automobilio kėbulo dažų storį" data-i18n-aria="services.s1.image_alt">
-            </div>
-            <span class="service-offer-badge" data-i18n="services.s1.recommended">Rekomenduojama</span>
-            <div class="service-offer-body">
-              <div class="service-offer-heading">
-                <h2 data-i18n="services.s1.title">Išsami patikra prieš pirkimą</h2>
-                <p class="service-price"><strong>100 €</strong></p>
-              </div>
-              <p data-i18n="services.s1.text">Atvykstame į automobilio vietą ir nuosekliai įvertiname jo būklę.</p>
-              <a href="/kontaktai/?service=full_inspection#booking-form" class="btn btn-primary" data-i18n="services.s1.cta">Rezervuoti išsamią patikrą</a>
-            </div>
+    <!-- The car: first the two services, then what is checked, step by step (js/services.js, js/car-scene.js) -->
+    <section class="car-stage"><div class="car-view">
+      <canvas aria-hidden="true"></canvas>
+      <svg class="finding-line car-marker" aria-hidden="true"><line/><line/></svg>
+      <span class="car-reading car-marker" aria-hidden="true"></span>
+      <div class="car-pane container car-intro">
+        <h1 data-i18n="services.hero.title">Patikrinkite visą automobilį. Arba tik jo elektroniką.</h1>
+        <div class="car-intro-actions">
+          <div class="service-options" role="radiogroup" aria-label="Paslauga" data-i18n-aria="services.choice">
+            <button type="button" class="service-option" role="radio" aria-checked="true">
+              <span><b data-i18n="services.s1.title">Išsami patikra prieš pirkimą</b><small data-i18n="services.s1.text">Atsako, ar automobilį verta pirkti.</small></span>
+              <span class="service-option-price" data-price="full_inspection">100&nbsp;€</span>
+            </button>
+            <button type="button" class="service-option" role="radio" aria-checked="false">
+              <span><b data-i18n="services.s2.title">Kompiuterinė diagnostika</b><small data-i18n="services.s2.text">Nuskaito valdymo blokų klaidas.</small></span>
+              <span class="service-option-price" data-price="computer_diagnostics">20&nbsp;€</span>
+            </button>
           </div>
-        </article>
-
-        <article class="service-offer service-offer--diagnostics">
-          <div class="service-offer-visual">
-            <div class="service-offer-media">
-              <img src="/assets/images/diagnostics.png" width="1122" height="1402" decoding="async" alt="Specialistas atlieka automobilio elektronikos diagnostiką" data-i18n-aria="services.s2.image_alt">
-            </div>
-            <div class="service-offer-body">
-              <div class="service-offer-heading">
-                <h2 data-i18n="services.s2.title">Kompiuterinė diagnostika</h2>
-                <p class="service-price"><strong>20 €</strong></p>
-              </div>
-              <p data-i18n="services.s2.text">Atskira elektroninių sistemų patikra, kai visos automobilio apžiūros nereikia.</p>
-              <a href="/kontaktai/?service=computer_diagnostics#booking-form" class="btn btn-primary" data-i18n="services.s2.cta">Rezervuoti diagnostiką</a>
-            </div>
-          </div>
-        </article>
-
-        <aside class="services-travel-note" aria-labelledby="services-travel-title">
-          <svg class="home-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg>
-          <p><strong id="services-travel-title" data-i18n="services.travel.title">Kelionės mokestis.</strong> <span data-i18n="services.travel.text">Kaune ir iki 20&nbsp;km nuo miesto ribos kelionės mokesčio nėra. Toliau gali būti taikoma 0,50&nbsp;€/km kelionei į abi puses; galutinę kainą suderiname prieš vizitą.</span></p>
-        </aside>
-      </div>
-    </section>
-
-    <section class="section inspection-journey-section" aria-labelledby="inspection-journey-title">
-      <div class="container">
-        <header class="section-header inspection-journey-header">
-          <h2 id="inspection-journey-title" data-i18n="process.hero.title">Kaip vyksta patikra</h2>
-          <p data-i18n="process.hero.text">Užsakykite patikrą internetu, o mes pasirūpinsime automobiliu ir pateiksime aiškius rezultatus.</p>
-        </header>
-        <div class="inspection-journey-map">
-          <ol class="inspection-journey-stops">
-            <li>
-              <div class="inspection-journey-image"><img src="/assets/images/journey-listing.webp" width="640" height="533" fetchpriority="low" decoding="async" alt=""></div>
-              <div class="inspection-journey-copy">
-                <span class="inspection-journey-number" aria-hidden="true">01</span>
-                <h3 data-i18n="process.step1.title">Pasirinkite paslaugą ir laiką.</h3>
-                <p data-i18n="process.step1.text">Užsakymo metu nurodykite automobilio vietą ir pardavėjo kontaktus. Tuomet sulaukite patvirtinimo el. paštu.</p>
-              </div>
-            </li>
-            <li>
-              <div class="inspection-journey-image"><img src="/assets/images/journey-inspection.webp" width="640" height="533" fetchpriority="low" decoding="async" alt=""></div>
-              <div class="inspection-journey-copy">
-                <span class="inspection-journey-number" aria-hidden="true">02</span>
-                <h3 data-i18n="process.step2.title">Mes apžiūrėsime automobilį.</h3>
-                <p data-i18n="process.step2.text">Specialistas atvyks į nurodytą vietą ir atliks pasirinktą patikrą. Išsamios patikros metu, jei sąlygos leidžia, automobilis išbandomas kelyje.</p>
-              </div>
-            </li>
-            <li>
-              <div class="inspection-journey-image"><img src="/assets/images/journey-report.webp" width="640" height="533" fetchpriority="low" decoding="async" alt=""></div>
-              <div class="inspection-journey-copy">
-                <span class="inspection-journey-number" aria-hidden="true">03</span>
-                <h3 data-i18n="process.step3.title">Gausite patikros rezultatus.</h3>
-                <p data-i18n="process.step3.text">Po išsamios patikros atsiųsime nuotraukas, rastų trūkumų aprašymą ir aiškią išvadą. Diagnostikos rezultatus trumpai paaiškinsime.</p>
-              </div>
-            </li>
-          </ol>
+          <a class="btn btn-primary" data-book href="/kontaktai/?service=full_inspection#booking-form">Rezervuoti išsamią patikrą</a>
         </div>
       </div>
-    </section>
-
-    <section class="section section--alt service-comparison-section" aria-labelledby="service-comparison-title">
-      <div class="container">
-        <header class="section-header">
-          <h2 id="service-comparison-title" data-i18n="services.compare.title">Paslaugų apimties palyginimas</h2>
-        </header>
-        <p class="service-comparison-scroll-hint"><span aria-hidden="true">↔</span><span data-i18n="services.compare.scroll_hint">Braukite lentelę į šoną, kad palygintumėte abi paslaugas</span></p>
-        <div class="service-comparison-frame" role="region" aria-labelledby="service-comparison-title" tabindex="0">
-          <table class="service-comparison-table">
-            <caption class="visually-hidden" data-i18n="services.compare.title">Paslaugų apimties palyginimas</caption>
-            <thead>
-              <tr>
-                <th scope="col" data-i18n="services.compare.feature">Apimtis</th>
-                <th scope="col" class="service-comparison-full"><span class="service-comparison-title-full" data-i18n="services.s1.title">Išsami patikra prieš pirkimą</span><span class="service-comparison-title-short" aria-hidden="true" data-i18n="services.compare.full_short">Išsami</span><strong>100 €</strong></th>
-                <th scope="col" class="service-comparison-diagnostics"><span class="service-comparison-title-full" data-i18n="services.s2.title">Kompiuterinė diagnostika</span><span class="service-comparison-title-short" aria-hidden="true" data-i18n="services.compare.diagnostics_short">Diagnostika</span><strong>20 €</strong></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="service-comparison-group"><th scope="rowgroup"><span data-i18n="services.checklist.group1_title">Techninė būklė</span></th><td aria-hidden="true"></td><td aria-hidden="true"></td></tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="engine" aria-hidden="true"></span><span data-i18n="services.checklist.item2">Fizinė variklio, transmisijos ir aušinimo patikra</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-no"><span aria-hidden="true">✕</span><span class="visually-hidden" data-i18n="services.compare.no">Neįskaičiuota</span></td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="car-suspension" aria-hidden="true"></span><span data-i18n="services.checklist.item3">Pakaba, stabdžiai ir vairavimas</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-no"><span aria-hidden="true">✕</span><span class="visually-hidden" data-i18n="services.compare.no">Neįskaičiuota</span></td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="wheel" aria-hidden="true"></span><span data-i18n="services.checklist.item7">Padangos, skysčiai ir nusidėvėjimas</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-no"><span aria-hidden="true">✕</span><span class="visually-hidden" data-i18n="services.compare.no">Neįskaičiuota</span></td>
-              </tr>
-            </tbody>
-            <tbody>
-              <tr class="service-comparison-group"><th scope="rowgroup"><span data-i18n="services.checklist.group2_title">Kėbulas ir elektronika</span></th><td aria-hidden="true"></td><td aria-hidden="true"></td></tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="car" aria-hidden="true"></span><span data-i18n="services.checklist.item1">Kėbulas, dažų storis ir korozija</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-no"><span aria-hidden="true">✕</span><span class="visually-hidden" data-i18n="services.compare.no">Neįskaičiuota</span></td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="cpu" aria-hidden="true"></span><span data-i18n="services.checklist.item4">Elektros sistemos ir OBD diagnostika</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="shield" aria-hidden="true"></span><span data-i18n="services.compare.safety">Saugos ir komforto sistemų klaidos</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="activity" aria-hidden="true"></span><span data-i18n="services.compare.live">Gyvi duomenys ir pagrindiniai parametrai</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="gauge" aria-hidden="true"></span><span data-i18n="services.checklist.item8">Ridos bei istorijos neatitikimų požymiai</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-no"><span aria-hidden="true">✕</span><span class="visually-hidden" data-i18n="services.compare.no">Neįskaičiuota</span></td>
-              </tr>
-            </tbody>
-            <tbody>
-              <tr class="service-comparison-group"><th scope="rowgroup"><span data-i18n="services.checklist.group3_title">Ką gaunate</span></th><td aria-hidden="true"></td><td aria-hidden="true"></td></tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="armchair-2" aria-hidden="true"></span><span data-i18n="services.checklist.item5">Fizinė salono ir jo funkcijų patikra</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-no"><span aria-hidden="true">✕</span><span class="visually-hidden" data-i18n="services.compare.no">Neįskaičiuota</span></td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="steering-wheel" aria-hidden="true"></span><span data-i18n="services.checklist.item9">Bandomasis važiavimas, kai saugu</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-no"><span aria-hidden="true">✕</span><span class="visually-hidden" data-i18n="services.compare.no">Neįskaičiuota</span></td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="report-search" aria-hidden="true"></span><span data-i18n="services.checklist.item10">Ataskaita su nuotraukomis ir išvada</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-no"><span aria-hidden="true">✕</span><span class="visually-hidden" data-i18n="services.compare.no">Neįskaičiuota</span></td>
-              </tr>
-              <tr>
-                <th scope="row"><span class="scope-item-icon" data-scope-icon="message" aria-hidden="true"></span><span data-i18n="services.compare.explanation">Rezultatų paaiškinimas</span></th>
-                <td class="service-comparison-full service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-                <td class="service-comparison-diagnostics service-comparison-yes"><span aria-hidden="true">✓</span><span class="visually-hidden" data-i18n="services.compare.yes">Įskaičiuota</span></td>
-              </tr>
-            </tbody>
-          </table>
+      <img class="car-still" src="/assets/images/car-scene/car.webp" width="1800" height="1089" alt="" fetchpriority="high">
+      <div class="car-pane container car-steps is-away">
+        <div class="car-steps-body">
+          <h2 data-i18n="services.steps.title">Ką tikriname</h2>
+          <div class="service-switch" role="radiogroup" aria-label="Paslauga" data-i18n-aria="services.choice">
+            <button type="button" role="radio" aria-checked="true" data-i18n="services.s1.short">Išsami patikra</button>
+            <button type="button" role="radio" aria-checked="false" data-i18n="services.s2.short">Diagnostika</button>
+          </div>
+          <div class="step-lists">
+            <ol class="step-list" data-s="0">
+              <li data-i="0">
+                <span class="step-number" aria-hidden="true">1</span>
+                <button type="button" aria-expanded="false" data-i18n="services.steps.full.s1.title">Kėbulas ir salonas</button>
+                <div class="step-fold"><div><ul><li data-i18n="services.steps.full.s1.i1">Kėbulas, dažų storis ir korozija</li><li data-i18n="services.steps.full.s1.i2">Salonas ir jo funkcijos</li></ul></div></div>
+              </li>
+              <li data-i="1">
+                <span class="step-number" aria-hidden="true">2</span>
+                <button type="button" aria-expanded="false" data-i18n="services.steps.full.s2.title">Mechanika</button>
+                <div class="step-fold"><div><ul><li data-i18n="services.steps.full.s2.i1">Variklis, transmisija ir aušinimas</li><li data-i18n="services.steps.full.s2.i2">Pakaba, stabdžiai ir vairavimas</li><li data-i18n="services.steps.full.s2.i3">Padangos, skysčiai ir nusidėvėjimas</li></ul></div></div>
+              </li>
+              <li data-i="2">
+                <span class="step-number" aria-hidden="true">3</span>
+                <button type="button" aria-expanded="false" data-i18n="services.steps.full.s3.title">Elektronika ir rida</button>
+                <div class="step-fold"><div><ul><li data-i18n="services.steps.full.s3.i1">Elektros sistemos ir OBD diagnostika</li><li data-i18n="services.steps.full.s3.i2">Saugos ir komforto sistemų klaidos</li><li data-i18n="services.steps.full.s3.i3">Gyvi duomenys ir parametrai</li><li data-i18n="services.steps.full.s3.i4">Ridos ir istorijos neatitikimai</li></ul></div></div>
+              </li>
+              <li data-i="3">
+                <span class="step-number" aria-hidden="true">4</span>
+                <button type="button" aria-expanded="false" data-i18n="services.steps.full.s4.title">Bandomasis važiavimas</button>
+                <div class="step-fold"><div><ul><li data-i18n="services.steps.full.s4.i1">Išbandome kelyje, kai tai saugu</li></ul></div></div>
+              </li>
+            </ol>
+            <ol class="step-list" data-s="1" hidden>
+              <li data-i="0">
+                <span class="step-number" aria-hidden="true">1</span>
+                <button type="button" aria-expanded="false" data-i18n="services.steps.diagnostics.s1.title">Elektros sistemos</button>
+                <div class="step-fold"><div><ul><li data-i18n="services.steps.diagnostics.s1.i1">Per OBD jungtį nuskaitome valdymo blokų klaidas</li></ul></div></div>
+              </li>
+              <li data-i="1">
+                <span class="step-number" aria-hidden="true">2</span>
+                <button type="button" aria-expanded="false" data-i18n="services.steps.diagnostics.s2.title">Saugos ir komforto sistemos</button>
+                <div class="step-fold"><div><ul><li data-i18n="services.steps.diagnostics.s2.i1">Pavyzdžiui, radaro, kameros ar sėdynių šildymo</li></ul></div></div>
+              </li>
+              <li data-i="2">
+                <span class="step-number" aria-hidden="true">3</span>
+                <button type="button" aria-expanded="false" data-i18n="services.steps.diagnostics.s3.title">Gyvi duomenys</button>
+                <div class="step-fold"><div><ul><li data-i18n="services.steps.diagnostics.s3.i1">Pagrindiniai parametrai, pavyzdžiui, akumuliatoriaus įtampa</li></ul></div></div>
+              </li>
+              <li data-i="3">
+                <span class="step-number" aria-hidden="true">4</span>
+                <button type="button" aria-expanded="false" data-i18n="services.steps.diagnostics.s4.title">Rezultatų paaiškinimas</button>
+                <div class="step-fold"><div><ul><li data-i18n="services.steps.diagnostics.s4.i1">Trumpai paaiškiname, ką reiškia rastos klaidos</li></ul></div></div>
+              </li>
+            </ol>
+          </div>
+          <div class="pocket-steps"></div>
+          <p class="steps-note is-idle" data-i18n="services.steps.not_covered">Kėbulo, mechanikos ir ridos diagnostika neįvertina.</p>
         </div>
       </div>
-    </section>
+    </div></section>
+
+    <section class="report menu-section--alt menu-section" aria-labelledby="report-title"><div class="container">
+      <div>
+        <h2 id="report-title" data-i18n="services.report.title">Po išsamios patikros gaunate ataskaitą</h2>
+        <p class="menu-lead" data-i18n="services.report.text">Joje viskas, ką radome, su nuotraukomis ir viena aiškia išvada. Turėsite dėl ko derėtis su pardavėju arba dėl ko ieškoti kito automobilio.</p>
+        <p class="report-note"><svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span data-i18n="services.report.note">Po kompiuterinės diagnostikos ataskaitos nėra – rezultatus trumpai paaiškiname.</span></p>
+      </div>
+      <article class="report-sheet"></article>
+    </div></section>
+
+    <section class="town menu-section" aria-labelledby="town-title"><div class="container">
+      <h2 id="town-title" data-i18n="services.town.title">Kiek kainuos pas jus?</h2>
+      <div class="town-grid">
+        <div class="town-fare">
+          <label for="town" data-i18n="services.town.label">Kur stovi automobilis?</label>
+          <div class="town-select">
+            <select id="town"><option value="" data-i18n="services.town.choose">Pasirinkite miestą</option><option value="other" data-i18n="services.town.other">Kitas miestas</option></select>
+            <svg class="menu-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <div aria-live="polite">
+            <div class="town-service"><h3 data-i18n="services.s1.short">Išsami patikra</h3><p>100&nbsp;€</p><a class="btn btn-primary" href="/kontaktai/?service=full_inspection#booking-form" aria-label="Rezervuoti išsamią patikrą" data-i18n="services.town.book" data-i18n-aria="services.s1.cta">Rezervuoti</a></div>
+            <div class="town-service"><h3 data-i18n="services.s2.title">Kompiuterinė diagnostika</h3><p>20&nbsp;€</p><a class="btn btn-secondary" href="/kontaktai/?service=computer_diagnostics#booking-form" aria-label="Rezervuoti diagnostiką" data-i18n="services.town.book" data-i18n-aria="services.s2.cta">Rezervuoti</a></div>
+          </div>
+          <p class="town-note">Kaune ir iki 20&nbsp;km nuo miesto kelionė nemokama. Toliau – 0,50&nbsp;€/km į abi puses.</p>
+        </div>
+        <div class="town-side"><div class="town-map" id="map" role="group" aria-label="Miestai žemėlapyje" data-i18n-aria="services.town.map"></div><p class="town-source" data-i18n="services.town.source">Keliai: © OpenStreetMap</p></div>
+      </div>
+    </div></section>
 
     <section class="final-cta section section--dark" aria-labelledby="final-cta-title">
       <div class="container">
@@ -248,48 +191,82 @@
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Pradžia", "item": "https://checkauto.lt/" },
-          { "@type": "ListItem", "position": 2, "name": "Paslaugos", "item": "https://checkauto.lt/paslaugos/" }
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Pradžia",
+            "item": "https://checkauto.lt/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Paslaugos",
+            "item": "https://checkauto.lt/paslaugos/"
+          }
         ]
       },
       {
         "@type": "Service",
         "serviceType": "Automobilio patikra prieš pirkimą",
-        "provider": { "@type": "AutoRepair", "@id": "https://checkauto.lt/#business" },
+        "provider": {
+          "@type": "AutoRepair",
+          "@id": "https://checkauto.lt/#business"
+        },
         "name": "Išsami naudoto automobilio patikra prieš pirkimą",
         "description": "Vizualinė kėbulo apžiūra, dažų storio matavimas, variklio ir važiuoklės tikrinimas, kompiuterinė OBD diagnostika, ridos patikrinimas, automatinės dėžės patikra, bandomasis važiavimas ir dokumentuota ataskaita su nuotraukomis. Tikrinami BMW, Volkswagen, Audi, Mercedes, Toyota, Volvo ir kitų markių automobiliai.",
-        "offers": { "@type": "Offer", "price": "100", "priceCurrency": "EUR" },
+        "offers": {
+          "@type": "Offer",
+          "price": "100",
+          "priceCurrency": "EUR"
+        },
         "areaServed": [
-          { "@type": "Country", "name": "Lithuania" },
-          { "@type": "City", "name": "Vilnius" },
-          { "@type": "City", "name": "Kaunas" },
-          { "@type": "City", "name": "Klaipėda" }
+          {
+            "@type": "Country",
+            "name": "Lithuania"
+          },
+          {
+            "@type": "City",
+            "name": "Vilnius"
+          },
+          {
+            "@type": "City",
+            "name": "Kaunas"
+          },
+          {
+            "@type": "City",
+            "name": "Klaipėda"
+          }
         ]
       },
       {
         "@type": "Service",
         "serviceType": "Kompiuterinė automobilio diagnostika",
-        "provider": { "@type": "AutoRepair", "@id": "https://checkauto.lt/#business" },
+        "provider": {
+          "@type": "AutoRepair",
+          "@id": "https://checkauto.lt/#business"
+        },
         "name": "Kompiuterinė auto diagnostika (OBD)",
         "description": "OBD klaidų kodų nuskaitymas, variklio valdymo bloko diagnostika, saugos sistemų, komforto ir transmisijos sistemų tikrinimas ir duomenų analizė.",
-        "offers": { "@type": "Offer", "price": "20", "priceCurrency": "EUR" }
-      },
-      {
-        "@type": "HowTo",
-        "name": "Kaip vyksta automobilio patikra",
-        "description": "Procesas nuo rezervacijos iki dokumentuotos ataskaitos su nuotraukomis ir išvada.",
-        "step": [
-          { "@type": "HowToStep", "position": 1, "name": "Rezervacija", "text": "Pasirenkate paslaugą, laiką ir automobilio vietą." },
-          { "@type": "HowToStep", "position": 2, "name": "Patikra", "text": "Atvykstame, atliekame patikrą ir, kai galima, bandomąjį važiavimą." },
-          { "@type": "HowToStep", "position": 3, "name": "Išvada", "text": "Gaunate nuotraukas, rastus trūkumus ir aiškią išvadą." }
-        ]
+        "offers": {
+          "@type": "Offer",
+          "price": "20",
+          "priceCurrency": "EUR"
+        }
       }
     ]
   }
   </script>
 
   <script src="/js/components.js?v=20261021-1"></script>
-  <script src="/js/i18n.js?v=20261222-2"></script>
+  <script src="/js/i18n.js?v=20261223-1"></script>
   <script src="/js/main.js?v=20261014-2"></script>
+  <script src="/js/pricing.js?v=20261223-1"></script>
+  <script src="/js/cases.js?v=20261223-1"></script>
+  <script src="/js/case-sheet.js?v=20261223-1"></script>
+  <script src="/js/lithuania-map.js?v=20261223-1"></script>
+  <script src="/js/car-lines.js?v=20261223-1"></script>
+  <script src="/js/car-drawing.js?v=20261223-1"></script>
+  <script src="/js/car-scene.js?v=20261223-1"></script>
+  <script src="/js/services.js?v=20261223-1"></script>
 </body>
 </html>
