@@ -15,7 +15,7 @@ const reading = page => until(page, () => document.querySelector('.car-reading.i
 /* ---------- Desktop: the two services, the steps while scrolling, a finding, both languages ---------- */
 async function onDesktop() {
   const { page, errors, context } = await open('/paslaugos/');
-  assert.equal(text(await page.locator('.service-options').innerText()), 'Išsami patikra prieš pirkimą Atsako, ar automobilį verta pirkti. 100 € Kompiuterinė diagnostika Nuskaito valdymo blokų klaidas. 20 €');
+  assert.equal(text(await page.locator('.service-options').innerText()), 'Išsami patikra prieš pirkimą Atsako, ar automobilį verta pirkti. nuo 100 € Kompiuterinė diagnostika Nuskaito valdymo blokų klaidas. nuo 20 €');
   await page.locator('.service-option').nth(1).click();
   assert.equal(await page.locator('[data-book]').innerText(), 'Rezervuoti diagnostiką');
   assert.equal(await page.locator('[data-book]').getAttribute('href'), '/kontaktai/?service=computer_diagnostics#booking-form');
@@ -53,20 +53,23 @@ async function onDesktop() {
 async function prices() {
   const { page, errors, context } = await open('/paslaugos/');
   const sums = async () => (await page.locator('.town-service p').allInnerTexts()).map(text);
+  const choices = async () => (await page.locator('.service-option-price').allTextContents()).map(text);
   await until(page, () => document.querySelectorAll('.town-pin').length > 5);
   assert.deepEqual(await sums(), ['nuo 100 €', 'nuo 20 €']);
   await page.selectOption('#town', 'Vilnius');
   await until(page, () => /195/.test(document.querySelector('.town-service p').textContent));
   assert.deepEqual(await sums(), ['apie 195 €', 'apie 115 €']);
+  assert.deepEqual(await choices(), ['apie 195 €', 'apie 115 €'], 'The first screen shows the same price');
   assert.equal(text(await page.locator('.town-note').innerText()), 'Su kelione į Vilnių (apie 95 €). Tikslią kainą suderinsime prieš vizitą.');
   await page.locator('.town-pin[data-town="Kaunas"]').click();
   assert.deepEqual(await sums(), ['100 €', '20 €']);
+  assert.deepEqual(await choices(), ['100 €', '20 €']);
   assert.equal(await page.locator('#town').inputValue(), 'Kaunas');
   await page.selectOption('#town', 'other');
   assert.deepEqual(await sums(), ['nuo 100 €', 'nuo 20 €']);
   await page.evaluate(() => window.checkautoPricing.update({ full_inspection: 110, computer_diagnostics: 25, travelPerKm: 0.6 }));
   assert.deepEqual(await sums(), ['nuo 110 €', 'nuo 25 €']);
-  assert.deepEqual((await page.locator('.service-option-price').allTextContents()).map(text), ['110 €', '25 €']);
+  assert.deepEqual(await choices(), ['nuo 110 €', 'nuo 25 €']);
   await page.selectOption('#town', '');
   assert.match(await page.locator('.town-note').innerText(), /0,60\s€\/km/);
   await setLanguage(page, 'en');
@@ -124,7 +127,6 @@ async function loading() {
   const held = new Promise(resolve => { release = resolve; });
   await page.route('**/car-scene/roll.webp', async route => { await held; await route.continue(); });
   await page.goto(base + '/paslaugos/');
-  await page.locator('[data-consent-reject]').click();
   await page.waitForTimeout(900);
   const spot = { x: 640, y: 180, width: 760, height: 620 };
   assert.equal(await page.locator('.car-view.is-ready').count(), 0);

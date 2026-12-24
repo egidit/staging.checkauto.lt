@@ -35,10 +35,11 @@
 
   <link rel="preload" href="/assets/images/car-scene/car.webp" as="image" type="image/webp" fetchpriority="high">
 
-  <link rel="stylesheet" href="/css/styles.css?v=20261223-1">
-  <link rel="stylesheet" href="/css/menu-pages.css?v=20261223-1">
-  <link rel="stylesheet" href="/css/services.css?v=20261223-1">
-  <script src="/js/cookie-consent.js?v=20261014-4"></script>
+  <link rel="stylesheet" href="/css/styles.css?v=20261224-1">
+  <link rel="stylesheet" href="/css/menu-pages.css?v=20261224-1">
+  <link rel="stylesheet" href="/css/services.css?v=20261224-1">
+  <script src="/js/visit.js?v=20261224-1"></script>
+  <script src="/js/cookie-consent.js?v=20261224-1"></script>
 
   <script>
     (function(){var l=window.checkautoConsent ? window.checkautoConsent.getLanguage() : 'lt';if(l&&l!=='lt'){document.documentElement.lang=l;document.documentElement.classList.add('i18n-loading');}})();
@@ -65,18 +66,32 @@
         <div class="car-intro-actions">
           <div class="service-options" role="radiogroup" aria-label="Paslauga" data-i18n-aria="services.choice">
             <button type="button" class="service-option" role="radio" aria-checked="true">
-              <span><b data-i18n="services.s1.title">Išsami patikra prieš pirkimą</b><small data-i18n="services.s1.text">Atsako, ar automobilį verta pirkti.</small></span>
-              <span class="service-option-price" data-price="full_inspection">100&nbsp;€</span>
+              <span><b><span class="service-name-long" data-i18n="services.s1.title">Išsami patikra prieš pirkimą</span><span class="service-name-short" data-i18n="services.s1.short">Išsami patikra</span></b><small data-i18n="services.s1.text">Atsako, ar automobilį verta pirkti.</small></span>
+              <span class="service-option-price" data-price="full_inspection"><small>nuo</small> 100&nbsp;€</span>
             </button>
             <button type="button" class="service-option" role="radio" aria-checked="false">
               <span><b data-i18n="services.s2.title">Kompiuterinė diagnostika</b><small data-i18n="services.s2.text">Nuskaito valdymo blokų klaidas.</small></span>
-              <span class="service-option-price" data-price="computer_diagnostics">20&nbsp;€</span>
+              <span class="service-option-price" data-price="computer_diagnostics"><small>nuo</small> 20&nbsp;€</span>
             </button>
           </div>
           <a class="btn btn-primary" data-book href="/kontaktai/?service=full_inspection#booking-form">Rezervuoti išsamią patikrą</a>
         </div>
       </div>
       <img class="car-still" src="/assets/images/car-scene/car.webp" width="1800" height="1089" alt="" fetchpriority="high">
+      <script>
+        /* Phones: the picture takes the scene's place before the other scripts have arrived (js/services.js does the same later). */
+        (function () {
+          if (innerWidth >= 900) return;
+          var view = document.querySelector('.car-view').getBoundingClientRect(),
+            top = document.querySelector('.car-intro h1').getBoundingClientRect().bottom - view.top,
+            low = document.querySelector('.car-intro-actions').getBoundingClientRect().top - view.top,
+            zoom = Math.min((view.width * 1.12) / 1200, ((low - top) * 0.98) / 690),
+            style = document.querySelector('.car-still').style;
+          style.width = 1200 * zoom + 'px';
+          style.left = view.width / 2 - 600 * zoom + 'px';
+          style.top = (top + low) / 2 - 366 * zoom + 'px';
+        })();
+      </script>
       <div class="car-pane container car-steps is-away">
         <div class="car-steps-body">
           <h2 data-i18n="services.steps.title">Ką tikriname</h2>
@@ -257,16 +272,16 @@
   }
   </script>
 
-  <script src="/js/components.js?v=20261021-1"></script>
-  <script src="/js/i18n.js?v=20261223-1"></script>
-  <script src="/js/main.js?v=20261014-2"></script>
+  <script src="/js/components.js?v=20261224-1"></script>
+  <script src="/js/i18n.js?v=20261224-1"></script>
+  <script src="/js/main.js?v=20261224-1"></script>
   <script src="/js/pricing.js?v=20261223-1"></script>
   <script src="/js/cases.js?v=20261223-2"></script>
-  <script src="/js/case-sheet.js?v=20261223-1"></script>
+  <script src="/js/case-sheet.js?v=20261224-1"></script>
   <script src="/js/lithuania-map.js?v=20261223-1"></script>
   <script src="/js/car-lines.js?v=20261223-1"></script>
   <script src="/js/car-drawing.js?v=20261223-1"></script>
   <script src="/js/car-scene.js?v=20261223-1"></script>
-  <script src="/js/services.js?v=20261223-2"></script>
+  <script src="/js/services.js?v=20261224-1"></script>
 </body>
 </html>

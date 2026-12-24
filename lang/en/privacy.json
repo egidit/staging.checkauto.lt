@@ -2,7 +2,7 @@
   "privacy": {
     "document": [
       "<h1>Privacy Policy</h1>",
-      "<p class='legal-meta'>Effective from 2026-10-20. Document version: privacy-2026-10-20.</p>",
+      "<p class='legal-meta'>Effective from 2026-12-24. Document version: privacy-2026-12-24.</p>",
       "<h2>1. Data Controller</h2>",
       "<p>The data controller is Antanas Varnas (&quot;checkauto.lt&quot;). For privacy questions, you can contact us by email at <a href='mailto:info@checkauto.lt'>info@checkauto.lt</a> or by phone at <a href='tel:+37060945238'>+370 609 45 238</a>.</p>",
       "<h2>2. Scope of This Policy</h2>",
@@ -54,8 +54,12 @@
       "<h2>7. International Data Transfers</h2>",
       "<p>Some supplier infrastructure, subcontractors or technical services may be located outside the European Economic Area. Where such transfer applies, legally required safeguards are used, such as standard contractual clauses or other lawful transfer mechanisms. You can obtain information about the applicable transfer safeguards and a copy by emailing <a href='mailto:info@checkauto.lt'>info@checkauto.lt</a>.</p>",
       "<h2 id='cookies'>8. Cookies and Browser Storage</h2>",
-      "<p>We use necessary and optional browser storage. The necessary local-storage record <code>checkauto-cookie-consent</code> remembers your acceptance or rejection for 180 days. The session-storage record <code>checkauto-booking-operation</code> helps complete a booking after a connection failure and prevents duplicate submissions; it is removed when the booking is completed or the tab session ends.</p>",
-      "<p>The optional record <code>checkauto-lang</code> remembers your selected language only with your consent, for no longer than the consent remains valid. Rejection or withdrawal deletes this record and stops remembering the language for the next page. You can still switch language. You can change your choice at any time using Cookie settings at the bottom of the page. We do not use analytics or advertising trackers.</p>",
+      "<p>We do not use cookies, analytics or advertising trackers. We use only the browser’s session storage, which the site needs in order to work. Its records stay in your browser, in the same tab only, and are removed when you close the tab, so we do not ask for separate consent.</p>",
+      "<ul>",
+      "<li><code>checkauto-visit</code> remembers the language and the town you chose and a booking form you have not finished: the service, time, car, listing link, place, name, phone number, email address and note. This way you do not have to fill everything in again after reloading the page or coming back to it. Until you submit the form, only the chosen service is sent to us, so that we can show the available times. When you submit the request, the form’s data is removed from the browser, and the language, the town and a summary of the request stay there until you close the tab.</li>",
+      "<li><code>checkauto-booking-operation</code> helps complete a booking after a connection failure and prevents duplicate submissions. It is removed when the booking is completed or the tab is closed.</li>",
+      "</ul>",
+      "<p>If we wanted to use optional tools in the future, for example analytics, we would first ask for your consent. The earlier records <code>checkauto-cookie-consent</code> and <code>checkauto-lang</code> are no longer used and are removed when you visit the site.</p>",
       "<h2>9. Marketing and Withdrawal of Consent</h2>",
       "<p>Marketing messages, news, tips or offers are sent only with separate consent. You can withdraw consent at any time by clicking the unsubscribe link in the email or by writing to <a href='mailto:info@checkauto.lt'>info@checkauto.lt</a>.</p>",
       "<p>Withdrawal does not affect lawful processing carried out before withdrawal. Opt-out records may be retained as long as needed to ensure that unwanted marketing messages are not sent to you.</p>",

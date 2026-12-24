@@ -44,6 +44,10 @@
   max-width: none;
   transition: opacity 0.3s 0.4s;
 }
+/* Until it has its place, the picture stays out of sight (a wide picture reaches back into a narrow screen). */
+.car-stage:not(.is-flat) .car-still:not([style]) {
+  visibility: hidden;
+}
 .car-view.is-ready .car-still {
   opacity: 0;
 }
@@ -134,6 +138,24 @@
   color: var(--soft);
   font-size: var(--font-size-sm);
   line-height: 1.4;
+}
+.service-name-short {
+  display: none;
+}
+@media (max-width: 559px) {
+  .service-name-long {
+    display: none;
+  }
+  .service-name-short {
+    display: inline;
+  }
+}
+.service-option .service-option-price small {
+  display: inline;
+  color: var(--color-text-secondary);
+  font-size: 0.68em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .service-option .service-option-price {
   color: var(--ink);

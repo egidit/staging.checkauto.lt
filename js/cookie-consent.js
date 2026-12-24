@@ -1,6 +1,11 @@
 (function () {
   'use strict';
 
+  /* The cookie window is switched off: the site keeps nothing that needs permission, and the language is
+     remembered for the visit only (js/visit.js). The window stays here ready to use. Set this to true when
+     something optional is added, such as analytics or ads, and describe it in the privacy policy, section 8. */
+  var WINDOW_ON = false;
+
   var KEY = 'checkauto-cookie-consent';
   var LANGUAGE_KEY = 'checkauto-lang';
   var VERSION = 'cookies-2026-10-14';
@@ -254,6 +259,31 @@
       updateLabels();
     });
     updateLabels();
+  }
+
+  /* Without the window: the language lasts as long as the visit, records from the window's time are removed,
+     and nothing on the page leads to its settings. */
+  function runWithoutWindow() {
+    var visit = window.checkautoVisit || { get: function () {}, set: function () {} };
+    try {
+      if (localStorage.getItem(LANGUAGE_KEY) === 'en' && !visit.get('lang')) visit.set('lang', 'en');
+      localStorage.removeItem(LANGUAGE_KEY);
+      localStorage.removeItem(KEY);
+    } catch (_) {}
+    window.checkautoConsent = {
+      preferencesAllowed: function () { return false; },
+      getLanguage: function () { return visit.get('lang') === 'en' ? 'en' : 'lt'; },
+      rememberLanguage: function (language) { visit.set('lang', language === 'en' ? 'en' : ''); },
+      openSettings: function () {}
+    };
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('[data-cookie-settings]').forEach(function (button) { button.hidden = true; });
+    });
+  }
+
+  if (!WINDOW_ON) {
+    runWithoutWindow();
+    return;
   }
 
   // Runs in the head, before every early language read and before page scripts.

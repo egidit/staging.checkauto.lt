@@ -63,7 +63,6 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base + '/duk/');
-    await page.locator('[data-consent-reject]').click();
     await page.evaluate(() => document.fonts.ready);
     for (const width of touch ? [390] : [320, 390, 640, 768, 1024, 1280, 1920]) {
       await page.setViewportSize({ width, height: 900 });

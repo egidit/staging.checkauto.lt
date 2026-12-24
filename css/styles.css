@@ -83,6 +83,7 @@
   cursor: pointer;
 }
 .cookie-settings:hover { color: var(--color-text); text-decoration: underline; }
+.cookie-settings[hidden] { display: none !important; }
 @media print { .cookie-banner, .cookie-settings { display: none; } }
 
 /* Inter — Variable (400–700) */
@@ -141,7 +142,7 @@
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
                  Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
   --font-display: var(--font-family);
-  --font-size-xs:   clamp(0.75rem, 0.7rem + 0.25vw, 0.8125rem);
+  --font-size-xs:   0.8125rem;
   --font-size-sm:   clamp(0.8125rem, 0.775rem + 0.25vw, 0.875rem);
   --font-size-base: clamp(0.9375rem, 0.875rem + 0.3vw, 1.0625rem);
   --font-size-md:   clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
@@ -276,6 +277,8 @@ h1, h2, h3, h4 {
   color: var(--color-text);
 }
 
+/* Only strongly enlarged text ever needs this: a word that does not fit the screen may break. */
+h1, h2, h3 { overflow-wrap: break-word; }
 h1 { font-size: var(--font-size-xxl); }
 h2 { font-size: var(--font-size-xl);  }
 h3 { font-size: var(--font-size-lg);  }
@@ -340,6 +343,11 @@ p {
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--color-border-light);
   transition: background var(--duration-fast) var(--ease-out);
+}
+
+/* Keeps the header's place until js/components.js has drawn it, so the page does not jump. */
+#site-header:empty {
+  height: var(--header-height);
 }
 
 .header-inner {
@@ -586,6 +594,76 @@ p {
   color: var(--color-accent);
 }
 
+/* Phones: the site's one booking button. */
+.header-book,
+.header-call {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* The limits in vw keep the logo, the button and the menu on one line when the text is enlarged. */
+  .header-inner {
+    padding-inline: min(var(--container-padding), max(20px, 4vw));
+  }
+
+  .site-header .logo {
+    font-size: min(clamp(1.125rem, 1rem + 0.5vw, 1.3rem), 5.7vw);
+  }
+
+  .header-book {
+    position: relative;
+    z-index: 1100;
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    margin-left: auto;
+    margin-right: min(0.35rem, 6px);
+    padding: 0 min(1.05rem, 4.4vw);
+    color: #fff;
+    background: var(--color-accent);
+    border-radius: 99px;
+    font-size: min(0.9rem, 4.1vw);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(6px);
+    transition: opacity 0.2s, transform 0.25s var(--ease-out), visibility 0s 0.25s;
+  }
+
+  /* The finger gets more room than the eye sees. */
+  .header-book::after {
+    content: "";
+    position: absolute;
+    inset: -4px -2px;
+  }
+
+  .header-book.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.2s, transform 0.25s var(--ease-out), visibility 0s;
+  }
+
+  .header-call {
+    position: relative;
+    z-index: 1100;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    margin-right: 0.15rem;
+    color: var(--color-accent);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .header-book {
+    transition: none;
+  }
+}
+
 /* Hamburger */
 .nav-toggle {
   display: flex;
@@ -659,38 +737,47 @@ p {
   transform: translateY(0);
 }
 
-.nav-mobile a[aria-current="page"]:not(.nav-cta) {
+/* Below the pages: a call, and the other language in one tap. */
+.nav-mobile-foot {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.nav-mobile a.nav-mobile-call,
+.nav-mobile-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.nav-mobile a.nav-mobile-call {
+  color: #0066cc;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-mobile-lang {
+  color: var(--color-text-secondary);
+}
+
+:root:not([lang="en"]) .nav-mobile-lang .flag-lt,
+:root[lang="en"] .nav-mobile-lang .flag-us {
+  display: none;
+}
+
+.nav-mobile a[aria-current="page"] {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
 }
 
-.nav-mobile a.nav-cta {
-  position: relative;
-  min-height: 52px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.65rem 1.5rem;
-  color: #fff;
-  background: var(--color-accent);
-  border-radius: 999px;
-  font-size: var(--font-size-lg);
-  box-shadow: 0 8px 24px rgba(0, 71, 143, 0.18);
-}
-
-.nav-mobile a.nav-cta:hover,
-.nav-mobile a.nav-cta:focus-visible {
-  color: #fff;
-  background: #0066cc;
-}
-
-.nav-mobile a.nav-cta:focus-visible {
-  outline-color: #003f7f;
-}
-
-.nav-desktop a.nav-cta[aria-current="page"],
-.nav-mobile a.nav-cta[aria-current="page"] {
+.nav-desktop a.nav-cta[aria-current="page"] {
   min-height: 40px;
   display: inline-flex;
   align-items: center;
@@ -706,8 +793,7 @@ p {
   transform: none;
 }
 
-.nav-desktop a.nav-cta[aria-current="page"]::after,
-.nav-mobile a.nav-cta[aria-current="page"]::after {
+.nav-desktop a.nav-cta[aria-current="page"]::after {
   content: "";
   position: absolute;
   inset: 4px;
@@ -727,11 +813,6 @@ p {
 .nav-open .nav-mobile a:nth-child(3) { transition-delay: 200ms; }
 .nav-open .nav-mobile a:nth-child(4) { transition-delay: 260ms; }
 .nav-open .nav-mobile a:nth-child(5) { transition-delay: 320ms; }
-
-.nav-mobile .lang-dropdown {
-  margin-left: 0;
-  margin-top: var(--space-md);
-}
 
 @media (min-width: 768px) {
   .nav-desktop {
@@ -910,6 +991,10 @@ p {
   transition: all var(--duration-fast) var(--ease-out);
   white-space: nowrap;
   min-height: 48px; /* Tap target */
+}
+
+.btn[hidden] {
+  display: none;
 }
 
 .btn-primary {
@@ -1336,6 +1421,15 @@ p {
   line-height: 1.72;
 }
 
+.legal-document h2 {
+  /* A link to a section stops below the header. */
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+.legal-document :is(ul, ol) + p {
+  margin-top: 1rem;
+}
+
 .legal-document p + p {
   margin-top: 0.75rem;
 }
@@ -1507,8 +1601,7 @@ p {
     forced-color-adjust: auto;
   }
 
-  .nav-desktop a.nav-cta[aria-current="page"]::after,
-  .nav-mobile a.nav-cta[aria-current="page"]::after {
+  .nav-desktop a.nav-cta[aria-current="page"]::after {
     border-color: ButtonText;
   }
 }
@@ -1585,42 +1678,6 @@ p {
 
 .gallery-card-image:hover img {
   transform: scale(1.03);
-}
-
-/* Zoom button */
-.gallery-zoom-btn {
-  position: absolute;
-  bottom: 0.75rem;
-  right: 0.75rem;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-
-.gallery-zoom-btn svg {
-  width: 16px;
-  height: 16px;
-}
-
-.gallery-card-image:hover .gallery-zoom-btn {
-  opacity: 1;
-}
-
-.gallery-zoom-btn:hover {
-  background: rgba(0, 0, 0, 0.65);
 }
 
 /* Tags */
@@ -1704,12 +1761,6 @@ p {
 .case-media {
   background: var(--color-bg);
   border-radius: calc(var(--case-radius) - var(--case-inset));
-}
-
-/* The bubble overlaps the photo's bottom edge, so the zoom button sits in the top corner. */
-.case-media .gallery-zoom-btn {
-  top: 0.75rem;
-  bottom: auto;
 }
 
 .case-body {
@@ -1803,89 +1854,6 @@ p {
   stroke-linejoin: round;
 }
 
-/* ---------- Lightbox ---------- */
-.gallery-lightbox {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 99999;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.92);
-}
-
-.gallery-lightbox.open {
-  display: flex;
-}
-
-.gallery-lightbox-frame {
-  position: relative;
-  overflow: hidden;
-  max-width: 90vw;
-  max-height: 85vh;
-  border-radius: var(--radius-md);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-  cursor: zoom-in;
-}
-
-.gallery-lightbox-frame.is-zoomed {
-  cursor: zoom-out;
-  touch-action: none;
-}
-
-.gallery-lightbox-frame.is-dragging {
-  cursor: grabbing;
-}
-
-.gallery-lightbox img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  user-select: none;
-  -webkit-user-drag: none;
-  transition: transform 0.3s ease, transform-origin 0.3s ease;
-}
-
-.gallery-lightbox-frame.is-dragging img {
-  transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gallery-lightbox img {
-    transition: none;
-  }
-}
-
-.gallery-lightbox-close {
-  position: absolute;
-  top: 1.25rem;
-  right: 1.25rem;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background var(--duration-fast) var(--ease-out);
-  border: none;
-  font-size: 0;
-}
-
-.gallery-lightbox-close:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.gallery-lightbox-close svg {
-  width: 20px;
-  height: 20px;
-}
-
 /* ==========================================================================
    CLASSIC THEME COMPATIBILITY
    Keeps the newer content and interaction hooks in the established public-site
@@ -1934,34 +1902,6 @@ p {
   width: 100%;
 }
 
-.nav-mobile a.nav-cta,
-.nav-mobile a.nav-cta[aria-current="page"] {
-  min-height: auto;
-  display: block;
-  padding: 0;
-  color: var(--color-text);
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
-  font-size: var(--font-size-xl);
-  transform: translateY(20px);
-}
-
-.nav-open .nav-mobile a.nav-cta {
-  transform: translateY(0);
-}
-
-.nav-mobile a.nav-cta:hover,
-.nav-mobile a.nav-cta:focus-visible,
-.nav-mobile a.nav-cta[aria-current="page"] {
-  color: var(--color-accent);
-  background: transparent;
-}
-
-.nav-mobile a.nav-cta[aria-current="page"]::after {
-  display: none;
-}
-
 /* Homepage additions. */
 
 .section--alt .benefit-item {
@@ -1997,8 +1937,7 @@ p {
   transform: translateY(-1px);
 }
 
-.nav-desktop a.nav-cta[aria-current="page"],
-.nav-mobile a.nav-cta[aria-current="page"] {
+.nav-desktop a.nav-cta[aria-current="page"] {
   color: #fff;
   background: #0059b3;
   text-decoration: none;
@@ -2006,8 +1945,7 @@ p {
   transform: none;
 }
 
-.nav-desktop a.nav-cta[aria-current="page"]::after,
-.nav-mobile a.nav-cta[aria-current="page"]::after {
+.nav-desktop a.nav-cta[aria-current="page"]::after {
   content: "";
   position: absolute;
   inset: 4px;
@@ -2018,42 +1956,6 @@ p {
   border: 1.5px solid rgba(255, 255, 255, 0.88);
   border-radius: inherit;
   pointer-events: none;
-}
-
-.nav-mobile a.nav-cta {
-  position: relative;
-  min-height: 52px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.65rem 1.5rem;
-  color: #fff;
-  background: var(--color-accent);
-  border-radius: 999px;
-  font-size: var(--font-size-lg);
-  box-shadow: 0 8px 24px rgba(0, 71, 143, 0.18);
-}
-
-.nav-mobile a.nav-cta:hover,
-.nav-mobile a.nav-cta:focus-visible {
-  color: #fff;
-  background: #0066cc;
-}
-
-.nav-mobile a.nav-cta[aria-current="page"] {
-  min-height: 52px;
-  padding: 0.65rem 1.5rem;
-  color: #fff;
-  background: var(--color-accent);
-  border-radius: 999px;
-  font-size: var(--font-size-lg);
-  line-height: normal;
-  text-decoration: none;
-  box-shadow: 0 8px 24px rgba(0, 71, 143, 0.18);
-}
-
-.nav-mobile a.nav-cta[aria-current="page"]::after {
-  display: none;
 }
 
 .nav-desktop a.nav-cta[aria-current="page"] {
@@ -2108,6 +2010,17 @@ p {
   font-size: 1.1em;
 }
 
+/* The finger gets more room than the eye sees. */
+.home-text-link {
+  position: relative;
+}
+
+.home-text-link::before {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+}
+
 /* Hero */
 .home-hero {
   overflow: hidden;
@@ -2126,7 +2039,8 @@ p {
 
 .home-hero-hook {
   display: block;
-  font-size: clamp(2.05rem, 1.3rem + 2vw, 2.75rem);
+  /* The limit in vw keeps the longest word on the screen when the text is enlarged. */
+  font-size: min(clamp(2.05rem, 1.3rem + 2vw, 2.75rem), 11.5vw);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.035em;
@@ -2155,6 +2069,45 @@ p {
 
 .home-call {
   font-variant-numeric: tabular-nums;
+}
+
+/* Stands in the empty strip under the buttons, so nothing moves when it appears. */
+.home-hero-actions {
+  position: relative;
+}
+
+.home-next {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  /* Starts under the button's text: at the very edge of a round button it would seem to stick out. */
+  left: 1.75rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  white-space: nowrap;
+  animation: home-next 0.4s var(--ease-out);
+}
+
+.home-next::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.5rem;
+  background: var(--color-success-text);
+  border-radius: 50%;
+}
+
+.home-next strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+@keyframes home-next {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-next { animation: none; }
 }
 
 .home-hero-art {
@@ -2561,6 +2514,18 @@ p {
 
 .home-case-unavailable[hidden] {
   display: none;
+}
+
+/* The whole card opens its case in the gallery. */
+.home-case {
+  position: relative;
+}
+
+.home-case-open {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 28px;
 }
 
 .home-case .case-quote p {
@@ -3193,12 +3158,8 @@ p {
   font-size: var(--font-size-base);
   font-weight: 600;
   line-height: 1.4;
+  overflow-wrap: break-word;
   text-wrap: balance;
-}
-
-/* Mobile booking bar, shown between the hero and the final call to action. */
-.home-sticky {
-  display: none;
 }
 
 @media (min-width: 700px) {
@@ -3264,12 +3225,6 @@ p {
 
   .home-case .case-media {
     align-self: start;
-  }
-
-  /* Beside the photo nothing overlaps it, so the zoom button returns to its gallery corner. */
-  .home-case .case-media .gallery-zoom-btn {
-    top: auto;
-    bottom: 0.75rem;
   }
 
   .home-case .case-body {
@@ -3545,7 +3500,7 @@ p {
     padding-left: 0;
   }
 
-  /* Phones: the booking buttons follow the odometer evidence. */
+  /* Phones: the promise, the button and the car share the first screen. */
   .home-hero-layout {
     row-gap: 0;
   }
@@ -3554,16 +3509,64 @@ p {
     display: contents;
   }
 
+  .home-hero {
+    padding-top: 1.75rem;
+  }
+
+  .home-hero-subtitle {
+    margin-top: 1rem;
+  }
+
   .home-hero-art {
-    margin-top: 2.5rem;
+    margin-top: 2.6rem;
   }
 
   .home-hero-actions {
-    order: 1;
+    flex-wrap: nowrap;
+    margin-top: 1.35rem;
   }
 
-  .home-hero-actions .btn {
-    width: 100%;
+  .home-hero-actions .btn-primary {
+    flex: 1;
+  }
+
+  /* Calling is one tap too: the number shrinks to its icon. */
+  .home-hero-actions .home-call {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  /* Centred under the booking button; the call button beside it takes 52 px and the gap. */
+  .home-next {
+    right: calc(52px + 0.75rem);
+    left: 0;
+    text-align: center;
+  }
+
+  .home-call span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .home-evidence-buttons {
+    flex-wrap: nowrap;
+  }
+
+  .home-evidence-buttons button {
+    padding-inline: clamp(0.55rem, 5.2vw - 0.5rem, 0.85rem);
+    white-space: nowrap;
+  }
+
+  .home-call .home-icon {
+    width: 21px;
+    height: 21px;
   }
 
   .home-evidence {
@@ -3582,43 +3585,15 @@ p {
     width: 100%;
   }
 
-  .home-sticky {
-    position: fixed;
+}
+
+@media (max-width: 349px) {
+  .home-evidence-buttons {
+    flex-wrap: wrap;
+  }
+
+  .home-next {
     right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 900;
-    display: flex;
-    gap: 0.6rem;
-    padding: 0.65rem var(--container-padding) max(0.65rem, env(safe-area-inset-bottom));
-    background: rgb(255 255 255 / 0.94);
-    border-top: 1px solid var(--color-border-light);
-    -webkit-backdrop-filter: saturate(180%) blur(16px);
-    backdrop-filter: saturate(180%) blur(16px);
-    transform: translateY(110%);
-    visibility: hidden;
-    transition: transform 0.25s var(--ease-out), visibility 0s linear 0.25s;
-  }
-
-  .home-sticky.is-visible {
-    transform: none;
-    visibility: visible;
-    transition: transform 0.25s var(--ease-out), visibility 0s;
-  }
-
-  .home-sticky .btn {
-    flex: 1;
-  }
-
-  .home-sticky-call {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    color: var(--color-accent);
-    border: 1.5px solid var(--color-accent);
-    border-radius: 50%;
   }
 }
 
@@ -3666,7 +3641,7 @@ p {
 }
 
 .faq-hero h1 {
-  font-size: clamp(2.05rem, 1.3rem + 2vw, 2.75rem);
+  font-size: min(clamp(2.05rem, 1.3rem + 2vw, 2.75rem), 11.5vw);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.035em;
@@ -3688,6 +3663,21 @@ p {
 
 .faq-page .faq-section {
   padding-block: clamp(2rem, 4vw, 2.5rem) clamp(4rem, 8vw, 6.5rem);
+}
+
+/* Phones: straight to the questions. The topics are the headings right below. */
+@media (max-width: 699px) {
+  .faq-hero {
+    padding-top: 1.75rem;
+  }
+
+  .faq-hero :is(.faq-hero-subtitle, .faq-topics) {
+    display: none;
+  }
+
+  .faq-page .faq-section {
+    padding-top: 1.4rem;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -4049,9 +4039,9 @@ html:has(.booking-page) body {
   transition: background 0.2s;
 }
 
+/* An arrow that leads nowhere is not shown. */
 .booking-month-arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
+  visibility: hidden;
 }
 
 .booking-weekdays,
@@ -4093,12 +4083,45 @@ html:has(.booking-page) body {
   font-weight: 700;
 }
 
+/* Days of the neighbouring months are paler; a tap on one turns to its month. */
+.booking-day.is-other-month {
+  color: #a6a6ad;
+}
+
+.booking-day.is-other-month.has-times {
+  color: #6fa5de;
+  background: #f4f9ff;
+  font-weight: 500;
+}
+
+.booking-day.is-other-month:disabled {
+  color: #dcdce1;
+}
+
+.booking-days.is-next {
+  --turn: 24px;
+  animation: booking-month-turn 0.28s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.booking-days.is-previous {
+  --turn: -24px;
+  animation: booking-month-turn 0.28s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+@keyframes booking-month-turn {
+  from { opacity: 0; transform: translateX(var(--turn)); }
+}
+
+/* Today is a dot: a box around it looked like a choice. */
 .booking-day.is-today::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border: 2px solid var(--color-text);
-  border-radius: inherit;
+  inset: auto auto 6px 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  background: currentColor;
+  border-radius: 50%;
 }
 
 .booking-day[aria-pressed="true"] {
@@ -4109,17 +4132,6 @@ html:has(.booking-page) body {
 
 .booking-day.has-times[aria-pressed="true"] {
   background: var(--color-accent);
-}
-
-/* The chosen day is already filled in, so today shrinks to a dot. */
-.booking-day.is-today[aria-pressed="true"]::after {
-  inset: auto auto 6px 50%;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  background: #fff;
-  border: 0;
-  border-radius: 50%;
 }
 
 .booking-times {
@@ -4259,6 +4271,20 @@ html:has(.booking-page) body {
 .booking-direct .btn {
   width: 100%;
   padding-inline: 1rem;
+}
+
+/* No times at all, or no answer: an empty calendar and the steps after it would only be in the way. */
+.booking-calendar.is-empty .booking-month,
+.booking-steps.is-closed :is([data-step="3"], [data-step="4"]) {
+  display: none;
+}
+
+.booking-calendar.is-empty {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.booking-calendar.is-empty .booking-times {
+  border: 0;
 }
 
 /* Steps 3 and 4: the fields */
@@ -4418,6 +4444,51 @@ html:has(.booking-page) body {
   color: var(--color-danger-text);
   font-size: var(--font-size-sm);
   line-height: 1.4;
+}
+
+/* The listing a link was taken from. */
+.booking-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-bottom: -0.55rem;
+  padding-left: 0.15rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  animation: booking-new 0.3s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.booking-link > svg {
+  box-sizing: content-box;
+  padding: 3px;
+  color: var(--color-accent);
+  background: #e3f1ff;
+  border-radius: 50%;
+}
+
+.booking-link span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.booking-link button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -0.4rem;
+  color: var(--color-text-secondary);
+}
+
+.booking-suggest {
+  min-height: 40px;
+  color: #0066cc;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .booking-note-toggle {
@@ -4704,6 +4775,13 @@ html:has(.booking-page) body {
   z-index: 3;
 }
 
+/* The deadline stays in one piece: it moves to the next line as a whole. */
+.booking-done .booking-intro strong {
+  display: inline-block;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
 .booking-done-order {
   margin-top: -1.6rem;
 }
@@ -4848,19 +4926,154 @@ html:has(.booking-page) body {
   }
 }
 
+@media (hover: none) {
+  /* While someone types, the line at the bottom would only cover the field. */
+  .booking-page:has(.booking-field :is(input, textarea):focus) .booking-bar {
+    transform: translateY(110%);
+  }
+
+  .booking-step.is-done .booking-step-head {
+    cursor: pointer;
+  }
+}
+
+/* Phones: every step fits on one screen, so nothing has to be looked for. */
 @media (max-width: 559px) {
+  .booking-page {
+    padding-top: 1.4rem;
+  }
+
+  .booking-main h1 {
+    font-size: 1.75rem;
+  }
+
+  /* The steps speak for themselves, and the header has the phone. */
+  .booking-main > :is(.booking-intro, .booking-help) {
+    display: none;
+  }
+
+  .booking-steps {
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+  }
+
   .booking-step {
-    padding-inline: 1rem;
+    padding: 1.05rem 1rem;
     border-radius: 24px;
   }
 
+  .booking-step.is-waiting,
+  .booking-step.is-done {
+    padding-block: 0.7rem;
+  }
+
+  .booking-step-body {
+    gap: 0.95rem;
+    padding-block: 0.95rem 4px;
+  }
+
+  /* A finished step is one line: what was chosen, and "change". */
+  .booking-step.is-done .booking-step-label {
+    display: none;
+  }
+
+  .booking-step.is-done .booking-step-head {
+    gap: 0.75rem;
+    min-height: 32px;
+  }
+
+  .booking-step.is-done .booking-step-number {
+    width: 30px;
+    height: 30px;
+  }
+
+  .booking-step.is-done .booking-step-answer strong {
+    font-size: 0.95rem;
+  }
+
+  /* "Išsami patikra, Klaipėda" on one line */
+  .booking-step.is-done .booking-step-answer strong,
+  .booking-step.is-done .booking-step-detail {
+    display: inline;
+  }
+
+  .booking-step.is-done .booking-step-detail {
+    font-size: 0.95rem;
+  }
+
+  .booking-step.is-done .booking-step-answer strong:has(+ .booking-step-detail:not(:empty))::after {
+    content: ",";
+  }
+
+  .booking-service-price {
+    grid-column: 1 / -1;
+  }
+
+  .booking-service img {
+    grid-row: 1 / 3;
+  }
+
+  .booking-step-edit {
+    min-height: 32px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
   .booking-month {
-    padding-inline: 0.7rem;
+    padding: 0.55rem 0.7rem 0.75rem;
+  }
+
+  .booking-month-head {
+    margin-bottom: 0.15rem;
+  }
+
+  .booking-day {
+    height: 44px;
+  }
+
+  .booking-times {
+    padding: 0.95rem 0.95rem 1.05rem;
+  }
+
+  .booking-times-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 0.8rem;
+  }
+
+  .booking-times-list[data-columns="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .booking-times-list[data-columns="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .booking-fields {
+    gap: 0.6rem;
+  }
+
+  .booking-consents {
+    gap: 0;
+    padding-top: 0.45rem;
+  }
+
+  .booking-consent {
+    padding-block: 0.4rem;
+  }
+
+  .booking-consent p {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .booking-submit {
+    margin-top: 0;
   }
 
   /* Two short lines that leave the illustration its space on the right. */
   .booking-done .booking-intro {
-    max-width: 13.2rem;
+    max-width: 14rem;
     text-wrap: wrap;
   }
 }

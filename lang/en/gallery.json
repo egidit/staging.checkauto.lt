@@ -12,7 +12,19 @@
     "clear": "Clear",
     "empty": "We have not published any inspections like that yet.",
     "error": "The inspections could not be loaded.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "verdict": "Verdict",
+    "all_verdicts": "All verdicts",
+    "advised_no": "we advised against",
+    "advised_yes": "we recommended buying",
+    "count": "{n} cars",
+    "count_make": "{n} {make}",
+    "one_make": "One {make}:",
+    "one_such": "One such car:",
+    "of_such_make": "Of {n} such {make} cars,",
+    "of_such": "Of {n} such cars,",
+    "of_make": "Of {n} {make} cars,",
+    "all_good": "we recommended every one"
   },
   "cases": {
     "buy": "Buy",

@@ -74,9 +74,12 @@
   let pickd = 0;
   const opts = $('.service-options'),
     sw = $('.service-switch');
-  const drawPrices = () =>
+  /* "nuo 100 €" until the town is known, then the price with the way there. */
+  const drawPrices = n =>
     $$('[data-price]').forEach(p => {
-      p.textContent = money(checkautoPricing.base(p.dataset.price));
+      const v = checkautoPricing.visit(p.dataset.price, n || ''),
+        word = { from: t('services.town.from', 'nuo'), about: t('services.town.about', 'apie'), exact: '' }[v.kind];
+      p.innerHTML = (word ? `<small>${word}</small> ` : '') + money(Math.round(v.amount));
     });
   function choose(i, focus) {
     const was = pickd;
@@ -500,6 +503,7 @@
   /* The car follows the real road. Nothing is added inside the free ring; from its edge both prices grow with the way. */
   function ride(n, still) {
     town = n;
+    drawPrices(n);
     if (trip) trip();
     trip = null;
     spokenPrices.removeAttribute('aria-busy');
@@ -560,9 +564,9 @@
     spokenPrices.setAttribute('aria-busy', 'true');
     let d = 0,
       sp = 0;
-    const top = Math.max(150, L / 1.35);
+    const top = Math.max(300, L / 0.6);
     trip = tick(dt => {
-      sp = Math.min(sp + dt * top * 2.6, top, Math.sqrt(Math.max(0, 2 * top * 1.9 * (end - d))) + 4);
+      sp = Math.min(sp + dt * top * 5, top, Math.sqrt(Math.max(0, 2 * top * 3.6 * (end - d))) + 4);
       d = Math.min(end, d + sp * dt);
       put(d);
       if (end - d < 0.05) {
@@ -574,8 +578,15 @@
       }
     });
   }
-  $$('.town-pin').forEach(b => (b.onclick = () => ride(b.dataset.town)));
-  $('#town').onchange = e => ride(e.target.value);
+  /* The town goes along to the booking form and to the homepage. */
+  const visit = window.checkautoVisit,
+    pick = n => {
+      if (visit) visit.set('town', TOWNS.includes(n) ? n : '');
+      ride(n);
+    };
+  if (visit && TOWNS.includes(visit.get('town'))) town = visit.get('town');
+  $$('.town-pin').forEach(b => (b.onclick = () => pick(b.dataset.town)));
+  $('#town').onchange = e => pick(e.target.value);
 
   /* ---------- Findings and the report, from the published cases ---------- */
   const comma = () => (english() ? '.' : ','),

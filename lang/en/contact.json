@@ -6,7 +6,7 @@
       "title": "Need help?"
     },
     "steps": {
-      "service_title": "Which inspection do you need?",
+      "service_title": "Where and what do we inspect?",
       "service_label": "Inspection type",
       "time_title": "When should we come?",
       "time_label": "Time",
@@ -27,17 +27,9 @@
       "nearest_time": "Nearest time",
       "call": "Call +370 609 45 238",
       "retry_availability": "Try again",
-      "listing_url_label": "Listing link",
-      "listing_url_hint": "(if you have one)",
-      "listing_url_placeholder": "https://autoplius.lt/…",
-      "vehicle_label": "Car",
-      "vehicle_placeholder": "Make, model, year, engine",
       "town_label": "Town",
       "town_placeholder": "Choose",
       "town_other": "Another town",
-      "other_town_label": "Which town?",
-      "other_town_placeholder": "Town or village",
-      "address_label": "Address or place",
       "address_placeholder": "Street, car lot, dealership",
       "name_label": "Full name",
       "phone_label": "Phone",
@@ -55,20 +47,21 @@
       "marketing_consent": "I agree to receive checkauto.lt news, tips, and offers by email. I understand that I can withdraw this consent at any time.",
       "optional": "(Optional)",
       "submit": "Reserve time",
-      "confirmation_note": "Your booking is valid only after we send the final confirmation by email.",
+      "confirmation_note": "Nothing to pay now. The booking is valid once we confirm it by email.",
       "name_placeholder": "John Smith",
-      "email_placeholder": "name@example.com"
+      "email_placeholder": "name@example.com",
+      "car_label": "Listing or car",
+      "car_placeholder": "autoplius.lt/… or VW Passat, 2015",
+      "link_remove": "Remove the link"
     },
     "summary": {
       "title": "Your booking"
     },
     "done": {
       "title": "Request received",
-      "text": "We’re holding your chosen time for you.",
       "next_title": "What happens next?",
-      "next_1": "We’ll review your request and confirm it by email. Your booking is valid from then.",
       "next_2": "We’ll come to the car at the agreed time. You can join us and ask any questions you have.",
-      "next_3": "You’ll get the results and a clear conclusion."
+      "next_3": "You’ll get the results and a clear conclusion. You pay after the inspection."
     }
   }
 }

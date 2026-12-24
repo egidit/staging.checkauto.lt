@@ -35,14 +35,17 @@ const freeTimes = service => [
 const accepted = (reference, extra) => ({ status: 200, body: { ok: true, reference, requestedStartAt: '2027-01-05T08:00:00Z', ...extra } });
 
 /* Opens the page with a fake booking system; nothing ever reaches the real one. */
-async function open({ query = '', lang = 'lt', replies = [], slots = freeTimes, recovered, storage, ...options } = {}) {
+async function open({ query = '', lang = 'lt', replies = [], slots = freeTimes, recovered, storage, visit, now = NOW, before, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
   const page = await context.newPage();
   const errors = [];
   const requests = [];
   page.setDefaultTimeout(8000);
   page.on('pageerror', error => errors.push(error.message));
-  await page.clock.setFixedTime(new Date(NOW));
+  /* The fake clock also hides how the page was opened (a link, a reload, Back), and the page needs to know that. */
+  await page.addInitScript(() => { window.openedBy = performance.getEntriesByType('navigation'); });
+  await page.clock.setFixedTime(new Date(now));
+  await page.addInitScript(() => { performance.getEntriesByType = () => window.openedBy; });
   await page.route('**/*.supabase.co/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -54,31 +57,36 @@ async function open({ query = '', lang = 'lt', replies = [], slots = freeTimes, 
       const reply = replies.shift();
       return reply === 'offline' ? route.abort() : json(reply.status, reply.body || {});
     }
-    if (url.searchParams.has('operationId')) return recovered ? json(200, { booking: recovered }) : json(404, {});
+    if (url.searchParams.has('operationId')) {
+      const found = typeof recovered === 'function' ? recovered(url.searchParams.get('operationId')) : recovered;
+      return found ? json(200, { booking: found }) : json(404, {});
+    }
     const result = typeof slots === 'function' ? slots(url.searchParams.get('service'), requests.length) : slots;
     return result === 'error' ? json(500, {}) : result === 'offline' ? route.abort() : json(200, { slots: result });
   });
   if (storage) await page.addInitScript(value => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('checkauto-booking-operation', value); sessionStorage.setItem('seeded', '1'); } }, storage);
+  if (visit) await page.addInitScript(value => { if (!sessionStorage.getItem('checkauto-visit')) sessionStorage.setItem('checkauto-visit', value); }, JSON.stringify(visit));
+  if (before) await page.addInitScript(before);
   await page.goto(base + '/kontaktai/' + query);
-  await page.locator('[data-consent-reject]').click();
   if (lang !== 'lt') await page.evaluate(lang => window.checkautoI18n.setLanguage(lang), lang);
   const step = async number => {
     await page.locator(`[data-step="${number}"].is-settled`).waitFor();
     return page.locator(`[data-step="${number}"]`);
   };
   const flow = {
-    chooseService: async code => { await page.locator(`[data-service-option][data-value="${code}"]`).click(); await step(2); },
+    chooseService: async (code, town = 'Kaunas') => {
+      await page.selectOption('#contact-town', town);
+      await page.locator(`[data-service-option][data-value="${code}"]`).click();
+      await step(2);
+    },
     chooseTime: async (day, index = 0) => {
       await step(2);
       await page.locator('.booking-day.has-times').nth(day).click();
       await page.locator('[data-booking-slot-options] [data-slot-id]').nth(index).click();
     },
-    describeCar: async ({ car = 'Audi A4', town = 'Kaunas', other, address = 'Savanorių pr. 5', link = '' } = {}) => {
+    describeCar: async ({ car = 'Audi A4', address = 'Savanorių pr. 5' } = {}) => {
       await step(3);
-      await page.fill('#contact-listing-url', link);
       await page.fill('#contact-vehicle', car);
-      await page.selectOption('#contact-town', town);
-      if (other) await page.fill('#contact-other-town', other);
       await page.fill('#contact-address', address);
       await page.locator('[data-step-next]').click();
     },
@@ -91,8 +99,8 @@ async function open({ query = '', lang = 'lt', replies = [], slots = freeTimes, 
     },
     send: () => page.locator('[data-contact-form-submit]').click(),
   };
-  const fill = async (car, person) => {
-    await flow.chooseService('full_inspection');
+  const fill = async ({ town, ...car } = {}, person) => {
+    await flow.chooseService('full_inspection', town);
     await flow.chooseTime(0);
     await flow.describeCar(car);
     await flow.introduce(person);
@@ -114,19 +122,43 @@ const rest = page => page.evaluate(() => new Promise(resolve => {
   watch();
 }));
 
+/* As a phone or a computer pastes: the whole text at once. */
+const paste = (page, selector, value) => page.evaluate(([selector, value]) => {
+  const field = document.querySelector(selector);
+  field.focus();
+  field.value = value;
+  field.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+}, [selector, value]);
+
+/* The visitor leaves the tab open and looks at it again at another time. */
+const comeBack = async (page, time) => {
+  const look = hidden => page.evaluate(hidden => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  await look(true);
+  await page.clock.setFixedTime(new Date(time));
+  await look(false);
+};
+
+const stored = (page, name) => page.evaluate(name => window.checkautoVisit.get(name), name);
 const operation = page => page.evaluate(() => JSON.parse(sessionStorage.getItem('checkauto-booking-operation') || 'null'));
 const posts = requests => requests.filter(request => request.method === 'POST').map(request => request.body);
 const summary = async (page, view = 'booking-summary') => text((await page.locator(`[data-${view}]`).innerText()).replace(/\n+/g, ' | '));
 
 const tests = {
   async 'sends the whole booking and shows the receipt'() {
-    const { page, requests, chooseService, chooseTime, describeCar, introduce, send, close } = await open({ replies: [accepted('REF-1', { emailDelivery: { warning: 'x' } })] });
-    await chooseService('full_inspection');
+    const { page, requests, chooseService, chooseTime, step, introduce, send, close } = await open({ replies: [accepted('REF-1', { pendingExpiresAt: '2026-12-28T10:30:00Z', emailDelivery: { warning: 'x' } })] });
+    await chooseService('full_inspection', 'Vilnius');
     await chooseTime(0);
-    await describeCar({ car: ' Volkswagen Passat, 2016 ', town: 'Vilnius', address: 'Ukmergės g. 1', link: 'example.com/a?b=1' });
-    await introduce({ name: ' Vardas Pavardė ', phone: '+370 600 00000' });
+    await step(3);
+    await paste(page, '#contact-vehicle', 'example.com/a?b=1');
+    await page.fill('#contact-vehicle', ' Volkswagen Passat, 2016 ');
+    await page.fill('#contact-address', ' Ukmergės g. 1 ');
     await page.locator('[data-note-toggle]').click();
     await page.fill('#contact-message', 'Pastaba');
+    await page.locator('[data-step-next]').click();
+    await introduce({ name: ' Vardas Pavardė ', phone: '+370 600 00000' });
     await page.locator('[data-marketing-consent]').check();
     await send();
     await page.locator('[data-booking-done]').waitFor();
@@ -137,26 +169,62 @@ const tests = {
     assert.deepEqual(rest, {
       slotId: 'full_inspection-a', serviceCode: 'full_inspection', name: 'Vardas Pavardė', email: 'a@example.com', phone: '+370 600 00000',
       vehicle: 'Volkswagen Passat, 2016', vehicleLocation: 'Vilnius, Ukmergės g. 1', listingUrl: 'https://example.com/a?b=1', message: 'Pastaba', website: '',
-      pageUrl: base + '/kontaktai/', language: 'lt', termsAccepted: true, termsTextVersion: 'terms-2026-10-20.2', privacyAccepted: true, privacyTextVersion: 'privacy-2026-10-20',
+      pageUrl: base + '/kontaktai/', language: 'lt', termsAccepted: true, termsTextVersion: 'terms-2026-10-20.2', privacyAccepted: true, privacyTextVersion: 'privacy-2026-12-24',
       marketingConsent: true, marketingConsentTextVersion: 'booking-form-2026-07-02',
     });
     assert.equal(await operation(page), null, 'A finished booking leaves nothing to recover');
+    assert.equal(await stored(page, 'booking'), undefined, 'and no unfinished form');
+    assert.equal(await page.locator('[data-done-intro]').innerText(), 'Atsakysime el. paštu šiandien iki 12:30.');
     assert.equal(await summary(page, 'booking-done-summary'), 'Patikros tipas | Išsami patikra prieš pirkimą | Laikas | Sausio 5 d., antradienis, 10:00 | Automobilis | Volkswagen Passat, 2016 | Vieta | Vilnius, Ukmergės g. 1 | Kaina | apie 195 € | Su kelione į Vilnių. Tikslią kainą suderinsime prieš vizitą. | Užklausos numeris | REF-1');
     assert.equal(await page.locator('[data-booking-done-warning]').isVisible(), true, 'A failed confirmation email is mentioned');
     assert.equal(await page.locator('[data-booking-form-view]').isVisible(), false);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'booking-done-title');
     await page.evaluate(() => window.checkautoI18n.setLanguage('en'));
     assert.match(await summary(page, 'booking-done-summary'), /^Inspection type \| Full pre-purchase car inspection \| Time \| Tuesday, 5 January, 10:00 \|.*about €195 .* Request reference \| REF-1$/);
+    assert.equal(await page.locator('[data-done-intro]').innerText(), 'We’ll email our answer by 12:30 today.');
     await close();
   },
 
-  async 'a service in the link skips the first question'() {
-    const { page, requests, step, close } = await open({ query: '?service=computer_diagnostics#booking-form' });
+  async 'a town and a car are enough about the place and the car'() {
+    const { page, requests, chooseService, chooseTime, describeCar, introduce, send, close } = await open({ replies: [accepted('REF-7')] });
+    await chooseService('full_inspection', 'Klaipėda');
+    await chooseTime(0);
+    await describeCar({ car: 'VW', address: '' });
+    await introduce();
+    await send();
+    await page.locator('[data-booking-done]').waitFor();
+    const [body] = posts(requests);
+    assert.deepEqual([body.vehicle, body.vehicleLocation, body.listingUrl], ['VW', 'Klaipėda', '']);
+    await close();
+  },
+
+  async 'a service in the link is chosen already, and a remembered town skips the first question'() {
+    const first = await open({ query: '?service=computer_diagnostics#booking-form' });
+    await first.step(1);
+    assert.equal(await first.page.locator('[data-value="computer_diagnostics"]').getAttribute('aria-pressed'), 'true');
+    assert.ok(await first.page.evaluate(() => window.scrollY) < 40, 'The page opens at its title');
+    assert.match(await summary(first.page), /Kompiuterinė diagnostika \| Kaina \| nuo 20 €/);
+    await first.page.selectOption('#contact-town', 'Vilnius');
+    await first.step(2);
+    await first.page.locator('.has-times').first().waitFor();
+    assert.deepEqual(first.requests.map(request => request.query), ['?service=computer_diagnostics'], 'Free times are asked for once');
+    assert.match(await summary(first.page), /apie 115 €/);
+    await first.close();
+
+    const second = await open({ query: '?service=full_inspection', visit: { town: 'Klaipėda' } });
+    await second.step(2);
+    assert.match(await summary(second.page), /apie 305 €/);
+    await second.close();
+  },
+
+  async 'a card without a town asks for the town and leads on once it is chosen'() {
+    const { page, step, close } = await open();
+    await page.locator('[data-value="full_inspection"]').click();
+    assert.deepEqual(await page.locator('.booking-field-error:visible').allInnerTexts(), ['Pasirinkite miestą.']);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'contact-town');
+    await page.selectOption('#contact-town', 'Klaipėda');
+    assert.deepEqual((await page.locator('[data-service-price]').allTextContents()).map(text), ['apie 305 € su kelione', 'apie 225 € su kelione']);
     await step(2);
-    await page.locator('.has-times').first().waitFor();
-    assert.deepEqual(requests.map(request => request.query), ['?service=computer_diagnostics'], 'Free times are asked for once');
-    assert.ok(await page.evaluate(() => window.scrollY) < 40, 'The page opens at its title');
-    assert.match(await summary(page), /Kompiuterinė diagnostika \| Kaina \| nuo 20 €/);
     await close();
   },
 
@@ -205,6 +273,74 @@ const tests = {
     await close();
   },
 
+  async 'a reply that is lost never leads to a second booking'() {
+    /* The booking system has saved the request and holds its time, but the visitor never hears of it. */
+    let isSaved = false;
+    let isFound = false;
+    const { page, requests, fill, step, send, close } = await open({
+      replies: ['offline', accepted('REF-10')],
+      slots: service => freeTimes(service).filter(item => !isSaved || !item.start_at.startsWith('2027-01-05T08')),
+      recovered: () => isFound ? { reference: 'REF-10', requestedStartAt: '2027-01-05T08:00:00Z' } : null,
+    });
+    await fill();
+    await send();
+    await page.locator('[data-contact-form-status]').getByText('Nepavyko susisiekti', { exact: false }).waitFor();
+    isSaved = true;
+    const pending = await operation(page);
+    await comeBack(page, '2026-12-28T10:00:00Z');
+    await page.waitForTimeout(400);
+    await step(4);
+    assert.match(await summary(page), /Sausio 5 d\., antradienis, 10:00/, 'Its own time does not look taken');
+    await send();
+    await page.locator('[data-booking-done]').waitFor();
+    const ids = posts(requests).map(body => body.operationId);
+    assert.deepEqual([ids[0], ids[1]], [pending.id, pending.id], 'Sent again, it is recognised as the same request');
+    await close();
+
+    isSaved = false;
+    const later = await open({
+      replies: ['offline'],
+      slots: service => freeTimes(service).filter(item => !isSaved || !item.start_at.startsWith('2027-01-05T08')),
+      recovered: () => isFound ? { reference: 'REF-11', requestedStartAt: '2027-01-05T08:00:00Z' } : null,
+    });
+    await later.fill();
+    await later.send();
+    await later.page.locator('[data-contact-form-status]').getByText('Nepavyko susisiekti', { exact: false }).waitFor();
+    isSaved = true;
+    await later.page.reload();
+    await later.step(4);
+    await later.page.waitForTimeout(400);
+    assert.match(await summary(later.page), /Sausio 5 d\., antradienis, 10:00/, 'Nor after a reload');
+    isFound = true;
+    await comeBack(later.page, '2026-12-28T10:00:00Z');
+    await later.page.locator('[data-booking-done]').waitFor();
+    assert.match(await summary(later.page, 'booking-done-summary'), /REF-11/, 'The request is found once the connection is back');
+    assert.equal(await operation(later.page), null);
+    await later.close();
+  },
+
+  async 'a town changed at the last moment asks for the place again'() {
+    const { page, requests, fill, step, send, close } = await open({ replies: [accepted('REF-12')] });
+    await fill({ town: 'Vilnius', address: 'Gedimino pr. 5' });
+    const change = async town => {
+      await page.locator('[data-step="1"] [data-step-edit]').click();
+      await step(1);
+      await page.selectOption('#contact-town', town);
+    };
+    await change('other');
+    await step(3);
+    assert.equal(await page.inputValue('#contact-address'), '', 'An address belongs to its town');
+    await page.fill('#contact-address', 'Jonava, Kauno g. 5');
+    await page.locator('[data-step-next]').click();
+    await step(4);
+    await change('Kaunas');
+    await step(4);
+    await send();
+    await page.locator('[data-booking-done]').waitFor();
+    assert.equal(posts(requests)[0].vehicleLocation, 'Kaunas');
+    await close();
+  },
+
   async 'a request sent before a reload is recovered'() {
     const { page, requests, close } = await open({ storage: JSON.stringify({ id: 'op-1', fingerprint: 'x' }), recovered: { reference: 'REF-4', requestedStartAt: '2027-01-05T08:00:00Z' } });
     await page.locator('[data-booking-done]').waitFor();
@@ -232,34 +368,54 @@ const tests = {
     await close();
   },
 
-  async 'the calendar marks today and free days, and busy days offer the nearest time'() {
-    const { page, chooseService, close } = await open();
+  async 'the calendar shows one month, turns to the next one from its paler days, and busy days offer the nearest time'() {
+    const { page, chooseService, step, close } = await open();
     await chooseService('full_inspection');
     const times = async () => text((await page.locator('.booking-times').innerText()).replace(/\n+/g, ' | '));
-    assert.equal(text(await page.locator('[data-month-title]').innerText()), 'Sausis 2027', 'Opens on the first free day');
+    const month = async () => text(await page.locator('[data-month-title]').innerText());
+    const days = selector => page.locator(selector).evaluateAll(items => items.map(item => item.dataset.day.slice(5)));
+    assert.equal(await month(), 'Sausis 2027', 'Opens on the first free day');
     assert.equal(await times(), 'Antradienis | Sausio 5 d. | 10:00 | 12:00', 'Repeated times are shown once');
-    assert.deepEqual(await page.locator('.has-times').allInnerTexts(), ['5', '7']);
+    assert.deepEqual(await days('.has-times'), ['01-05', '01-07']);
+    assert.deepEqual(await days('.is-other-month'), ['12-28', '12-29', '12-30', '12-31'], 'Days of the other month complete the first week');
+    assert.deepEqual(await days('.is-today'), ['12-28']);
+
     await page.locator('[data-day="2027-01-06"]').click();
     assert.equal(await times(), 'Šią dieną esame užimti | Sausio 6 d., trečiadienis | Artimiausias laikas | Sausio 7 d., 14:30 | +370 609 45 238');
-    await page.locator('[data-nearest]').click();
-    assert.equal(await times(), 'Ketvirtadienis | Sausio 7 d. | 14:30');
-    await page.locator('[data-month-previous]').click();
-    assert.equal(await page.locator('.is-today').innerText(), '28');
-    assert.equal(await times(), 'Šiandien esame užimti | Gruodžio 28 d., pirmadienis | Artimiausias laikas | Sausio 5 d., 10:00 | +370 609 45 238');
+    await page.locator('[data-day="2026-12-30"]').click();
+    assert.equal(await month(), 'Gruodis 2026', 'A paler day turns to its own month');
+    assert.equal(await page.locator('[data-day="2026-12-30"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await times(), 'Šią dieną esame užimti | Gruodžio 30 d., trečiadienis | Artimiausias laikas | Sausio 5 d., 10:00 | +370 609 45 238');
+    assert.deepEqual([(await days('.booking-day')).at(0), (await days('.booking-day')).at(-1)], ['12-28', '01-10'], 'Weeks that are over are left out, and at least two are shown');
     assert.equal(await page.locator('[data-month-previous]').isDisabled(), true);
-    assert.equal(await page.locator('[data-day="2026-12-27"]').isDisabled(), true, 'Past days cannot be chosen');
+    await page.locator('[data-day="2027-01-07"]').click();
+    assert.equal(await month(), 'Sausis 2027');
+    assert.equal(await times(), 'Ketvirtadienis | Sausio 7 d. | 14:30');
+
+    await page.locator('[data-month-previous]').click();
     await page.locator('.is-today').focus();
     await page.keyboard.press('ArrowDown');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.day), '2027-01-04', 'Arrow keys cross into the next month');
+    assert.equal(await month(), 'Sausis 2027');
+    await page.locator('[data-nearest]').click();
+    await step(3);
+    assert.match(await summary(page), /Laikas \| Sausio 5 d\., antradienis, 10:00/, 'The nearest time is booked with one tap');
     await close();
+
+    const midweek = await open({ now: '2026-12-30T09:00:00Z' });
+    await midweek.chooseService('full_inspection');
+    await midweek.page.locator('[data-day="2026-12-31"]').click();
+    assert.deepEqual(await midweek.page.locator('.booking-day:disabled').evaluateAll(items => items.map(item => item.dataset.day)), ['2026-12-28', '2026-12-29'], 'Past days cannot be chosen');
+    await midweek.close();
   },
 
   async 'no free times, and times that fail to load'() {
     const none = await open({ slots: [] });
     await none.chooseService('full_inspection');
-    assert.equal(text((await none.page.locator('.booking-times').innerText()).replace(/\n+/g, ' | ')), 'Šiandien esame užimti | Suderinkime laiką tiesiogiai. | +370 609 45 238 | info@checkauto.lt');
+    assert.equal(text((await none.page.locator('.booking-calendar').innerText()).replace(/\n+/g, ' | ')), 'Suderinkime laiką tiesiogiai | Paskambinkite arba parašykite, rasime jums tinkamą laiką. | +370 609 45 238 | info@checkauto.lt', 'Without times there is no calendar either');
+    assert.equal(await none.page.locator('[data-step="3"]').isVisible(), false, 'and no steps that cannot be reached');
     await none.page.evaluate(() => window.checkautoI18n.setLanguage('en'));
-    assert.equal(await none.page.locator('[data-times-title]').innerText(), 'We’re busy today');
+    assert.equal(await none.page.locator('[data-times-title]').innerText(), 'Let’s arrange a time directly');
     await none.close();
 
     const failing = await open({ slots: (service, count) => count === 1 ? 'error' : count === 2 ? 'offline' : freeTimes(service) });
@@ -291,45 +447,281 @@ const tests = {
   async 'required fields, another town and the price'() {
     const { page, requests, chooseService, chooseTime, step, introduce, send, close } = await open({ replies: [accepted('REF-5')] });
     const errors = () => page.locator('.booking-field-error:visible').allInnerTexts();
-    await chooseService('full_inspection');
+    await chooseService('full_inspection', 'other');
+    assert.match(await summary(page), /nuo 100 € \| Tikslią kainą su kelione suderinsime prieš vizitą\./);
     await chooseTime(0);
     await step(3);
-    await page.fill('#contact-listing-url', 'ne nuoroda');
     await page.locator('[data-step-next]').click();
-    assert.deepEqual(await errors(), ['Patikrinkite nuorodą, pvz., https://autoplius.lt/…', 'Įrašykite, kokį automobilį tikrinsime.', 'Pasirinkite miestą.', 'Įrašykite, kur stovi automobilis.']);
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'contact-listing-url');
-    await page.selectOption('#contact-town', 'other');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'contact-other-town');
-    assert.match(await summary(page), /nuo 100 € \| Tikslią kainą su kelione suderinsime prieš vizitą\./);
-    await page.fill('#contact-listing-url', '');
+    assert.deepEqual(await errors(), ['Įrašykite, kokį automobilį tikrinsime.', 'Įrašykite, kur stovi automobilis.']);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'contact-vehicle');
+    assert.equal(text(await page.locator('label[for="contact-address"]').innerText()), 'Miestas ir adresas *');
     await page.fill('#contact-vehicle', 'Audi A4');
     await page.fill('#contact-address', 'Y'.repeat(300));
-    await page.locator('[data-step-next]').click();
-    assert.deepEqual(await errors(), ['Įrašykite miestą arba gyvenvietę.']);
-    await page.fill('#contact-other-town', 'X'.repeat(300));
     await page.keyboard.press('Enter');
     await step(4);
     await send();
     assert.deepEqual(await errors(), ['Įveskite vardą ir pavardę.', 'Įveskite telefono numerį.', 'Įveskite el. pašto adresą.', 'Sutikite su taisyklėmis ir privatumo politika.']);
     assert.equal(posts(requests).length, 0);
+    for (const [phone, isValid] of [['1234567', false], ['abcdefgh', false], ['a@example.com', false], ['+370 600 00000', true], ['(8-600) 00 000', true], ['860000000', true]]) {
+      await page.fill('#contact-phone', phone);
+      assert.equal((await errors()).includes('Įveskite tinkamą telefono numerį.'), !isValid, phone);
+    }
     await introduce();
     assert.deepEqual(await errors(), []);
     await send();
     await page.locator('[data-booking-done]').waitFor();
-    assert.equal(posts(requests)[0].vehicleLocation.length, 200, 'The town and address fit the one location line');
+    assert.equal(posts(requests)[0].vehicleLocation, 'Y'.repeat(148), 'Anywhere else the visitor writes the place');
     await close();
 
     const prices = await open();
-    await prices.chooseService('computer_diagnostics');
-    await prices.chooseTime(0);
-    await prices.step(3);
-    await prices.page.selectOption('#contact-town', 'Kaunas');
+    await prices.chooseService('computer_diagnostics', 'Kaunas');
     assert.match(await summary(prices.page), /Kaina \| 20 € \| Kelionė Kaune nemokama\./);
     await prices.page.evaluate(() => window.checkautoPricing.update({ computer_diagnostics: 25, full_inspection: 'abc', travelPerKm: 1 }));
+    await prices.page.locator('[data-step="1"] [data-step-edit]').click();
+    await prices.step(1);
     await prices.page.selectOption('#contact-town', 'Alytus');
     assert.match(await summary(prices.page), /apie 155 €/, 'New prices reach the summary');
+    await prices.page.selectOption('#contact-town', 'other');
     assert.deepEqual((await prices.page.locator('[data-service-price]').allTextContents()).map(text), ['nuo 100 €', 'nuo 25 €'], 'A broken price leaves the current one');
     await prices.close();
+  },
+
+  async 'the town list works with arrow keys'() {
+    const { page, step, close } = await open({ query: '?service=full_inspection', reducedMotion: 'reduce' });
+    await page.focus('#contact-town');
+    for (let press = 0; press < 2; press++) await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(600);
+    assert.equal(await page.inputValue('#contact-town'), 'Vilnius', 'Every town can be reached');
+    await step(1);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await step(2);
+    await close();
+  },
+
+  async 'copied phone numbers and older iPhones'() {
+    const { page, requests, fill, send, close } = await open({ replies: [accepted('REF-13')], before: () => { delete Crypto.prototype.randomUUID; } });
+    await fill();
+    await paste(page, '#contact-phone', '\u202A+370\u00A0600\u201100000\u202C');
+    assert.equal(await page.inputValue('#contact-phone'), '+370 600-00000');
+    await send();
+    await page.locator('[data-booking-done]').waitFor();
+    assert.match(posts(requests)[0].operationId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/, 'as the booking system demands');
+    await close();
+  },
+
+  async 'a listing link names the car'() {
+    const { page, chooseService, chooseTime, step, close } = await open();
+    await chooseService('full_inspection');
+    await chooseTime(0);
+    await step(3);
+    const read = () => page.evaluate(() => [document.getElementById('contact-vehicle').value, document.getElementById('contact-listing-url').value, document.querySelector('[data-link]').hidden ? '' : document.querySelector('[data-link-text]').textContent]);
+    const autoplius = 'https://autoplius.lt/skelbimai/volkswagen-passat-2-0-l-universalas-2015-dyzelinas-8210507.html';
+    for (const [pasted, car, link, line] of [
+      [autoplius, 'Volkswagen Passat 2.0 l, 2015 m.', autoplius, 'Skelbimas iš autoplius.lt'],
+      ['https://autogidas.lt/skelbimas/mercedes-benz-e220-2017-m-sedanas-0139573574.html', 'Mercedes-Benz E220, 2017 m.', 'https://autogidas.lt/skelbimas/mercedes-benz-e220-2017-m-sedanas-0139573574.html', 'Skelbimas iš autogidas.lt'],
+      ['m.autoplius.lt/skelbimai/mazda-cx-5-2-2-l-visureigis-2018-dyzelinas-1.html', 'Mazda CX-5 2.2 l, 2018 m.', 'https://m.autoplius.lt/skelbimai/mazda-cx-5-2-2-l-visureigis-2018-dyzelinas-1.html', 'Skelbimas iš autoplius.lt'],
+      ['Audi A6 quattro https://www.facebook.com/marketplace/item/123456789/', 'Audi A6 quattro', 'https://www.facebook.com/marketplace/item/123456789/', 'Skelbimas iš facebook.com'],
+      ['https://www.facebook.com/marketplace/item/123456789/', '', 'https://www.facebook.com/marketplace/item/123456789/', 'Skelbimas iš facebook.com'],
+      ['VW Passat 2.0 TDI/DSG, 2015 m.', 'VW Passat 2.0 TDI/DSG, 2015 m.', '', ''],
+    ]) {
+      if (await page.locator('[data-link-remove]').isVisible()) await page.locator('[data-link-remove]').click();
+      await paste(page, '#contact-vehicle', pasted);
+      assert.deepEqual(await read(), [car, link, line], pasted);
+    }
+    /* A phone keyboard's clipboard inserts text as if it was typed. */
+    await page.fill('#contact-vehicle', '');
+    await page.keyboard.insertText(autoplius);
+    assert.deepEqual(await read(), ['Volkswagen Passat 2.0 l, 2015 m.', autoplius, 'Skelbimas iš autoplius.lt']);
+    /* Written by hand, and "Next" pressed at once. */
+    await page.locator('[data-link-remove]').click();
+    await page.fill('#contact-vehicle', '');
+    await page.keyboard.type(autoplius.slice(8));
+    assert.equal(await page.locator('[data-link]').isVisible(), false, 'Half an address is not taken');
+    const next = await page.locator('[data-step-next]').boundingBox();
+    await page.mouse.click(next.x + next.width / 2, next.y + 8);
+    await step(4);
+    assert.deepEqual((await read()).slice(0, 2), ['Volkswagen Passat 2.0 l, 2015 m.', autoplius]);
+    await close();
+  },
+
+  async 'a slip in the e-mail address is offered for correction without stealing the next tap'() {
+    const { page, fill, close } = await open();
+    await fill({}, { email: 'a@example.com' });
+    const suggestion = page.locator('[data-email-suggest]');
+    for (const [typed, right] of [['jonas@gmial.com', 'jonas@gmail.com'], ['jonas@gmail', 'jonas@gmail.com'], ['jonas@gmail.con', 'jonas@gmail.com'], ['jonas@inbox.lt', ''], ['jonas@imone.lt', '']]) {
+      await page.fill('#contact-email', typed);
+      await page.locator('#contact-name').focus();
+      await page.waitForTimeout(400);
+      assert.equal(await suggestion.isVisible() ? await suggestion.innerText() : '', right && `Ar turėjote omenyje ${right}?`, typed);
+    }
+    await page.fill('#contact-email', 'jonas@gmial.com');
+    const box = await page.locator('[data-marketing-consent]').boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    assert.equal(await page.locator('[data-marketing-consent]').isChecked(), true);
+    await suggestion.waitFor();
+    await page.evaluate(() => window.checkautoI18n.setLanguage('en'));
+    assert.equal(await suggestion.innerText(), 'Did you mean jonas@gmail.com?');
+    await suggestion.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.inputValue('#contact-email'), 'jonas@gmail.com');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'contact-email', 'The keyboard goes on from the field');
+    await close();
+  },
+
+  async 'an unfinished booking survives a reload and a visit to the rules'() {
+    const { page, fill, step, close } = await open();
+    await fill({ town: 'Vilnius' });
+    const answers = () => page.evaluate(() => ['contact-town', 'contact-vehicle', 'contact-address', 'contact-name', 'contact-phone', 'contact-email'].map(id => document.getElementById(id).value));
+    const before = await answers();
+    const inSummary = await summary(page);
+    await page.reload();
+    await step(4);
+    assert.deepEqual(await answers(), before);
+    assert.equal(await summary(page), inSummary);
+    assert.equal(await page.locator('[data-terms-consent]').isChecked(), false, 'Consents are given anew');
+    await page.locator('a[href="/taisykles-ir-salygos/"]').first().evaluate(link => { link.removeAttribute('target'); link.click(); });
+    await page.waitForURL('**/taisykles-ir-salygos/');
+    await page.goBack();
+    await step(4);
+    assert.deepEqual(await answers(), before);
+    await close();
+  },
+
+  async 'after a reload the visitor\'s own choices count, not the link the page was opened with'() {
+    const { page, chooseService, chooseTime, step, close } = await open({ query: '?service=full_inspection' });
+    await chooseService('computer_diagnostics', 'Vilnius');
+    await chooseTime(0);
+    await step(3);
+    await page.reload();
+    await step(3);
+    assert.match(await summary(page), /Kompiuterinė diagnostika \| Laikas \| Sausio 5 d\., antradienis, 10:00 .* apie 115 €/);
+    await page.goBack();
+    await step(2);
+    await page.goBack();
+    await step(1);
+    await page.reload();
+    await step(1);
+    await close();
+  },
+
+  async 'a list of times that failed to load keeps the chosen one when it is asked for again'() {
+    let isFailing = true;
+    const visit = { town: 'Kaunas', booking: { service: 'full_inspection', slot: slot('a', '2027-01-05T08:00:00Z', 'full_inspection'), vehicle: 'Audi A4', town: 'Kaunas', step: 4 } };
+    const { page, step, close } = await open({ visit, slots: service => isFailing ? 'error' : freeTimes(service) });
+    await step(4);
+    await page.locator('[data-step="2"] [data-step-edit]').click();
+    await step(2);
+    isFailing = false;
+    await page.locator('[data-booking-slot-retry]').click();
+    await page.locator('.booking-time[aria-pressed="true"]').waitFor();
+    assert.equal(await page.locator('.booking-time[aria-pressed="true"]').innerText(), '10:00');
+    await close();
+  },
+
+  async 'a saved time that is taken meanwhile leads to the calendar'() {
+    const visit = { town: 'Kaunas', booking: { service: 'full_inspection', slot: slot('gone', '2027-01-05T14:00:00Z', 'full_inspection'), vehicle: 'Audi A4', town: 'Kaunas', name: 'A B', step: 4 } };
+    const { page, step, close } = await open({ visit });
+    await step(2);
+    await page.getByText('Pasirinktas laikas nebėra prieinamas. Pasirinkite kitą laiką.').waitFor();
+    assert.equal(await page.inputValue('#contact-vehicle'), 'Audi A4');
+    assert.equal(await page.inputValue('#contact-name'), 'A B');
+    await close();
+  },
+
+  async 'Back goes one step back, and leaves the page from the first step and from the receipt'() {
+    const { page, fill, step, send, close } = await open({ replies: [accepted('REF-8')] });
+    await page.goto(base + '/duk/');
+    await page.goto(base + '/kontaktai/');
+    await fill();
+    for (const number of [3, 2, 1]) {
+      await page.goBack();
+      await step(number);
+      assert.equal(await page.inputValue('#contact-name'), 'A B', 'Nothing is lost on the way');
+    }
+    await page.goForward();
+    await page.goForward();
+    await page.goForward();
+    await step(4);
+    await page.locator('[data-terms-consent]').check();
+    await send();
+    await page.locator('[data-booking-done]').waitFor();
+    await page.waitForFunction(() => history.state.depth === 0);
+    await page.goBack();
+    await page.waitForURL('**/duk/');
+    await close();
+  },
+
+  async 'the receipt says by when we answer, in any language and on any later day'() {
+    const { page, fill, send, close } = await open({ replies: [accepted('REF-9', { pendingExpiresAt: '2026-12-29T10:00:00Z', emailDelivery: { status: 'queued' } })] });
+    await fill();
+    await send();
+    await page.locator('[data-booking-done]').waitFor();
+    const intro = page.locator('[data-done-intro]');
+    const review = page.locator('[data-done-review]');
+    assert.equal(await intro.innerText(), 'Atsakysime el. paštu iki rytojaus 12:00.');
+    assert.equal(await review.innerText(), 'Kol peržiūrime užklausą, laikas rezervuotas jums. Kai patvirtinsime, rezervacija galios.');
+    await comeBack(page, '2026-12-29T07:00:00Z');
+    assert.equal(await intro.innerText(), 'Atsakysime el. paštu šiandien iki 12:00.');
+    await page.reload();
+    await page.locator('[data-booking-done]').waitFor();
+    assert.equal(await intro.innerText(), 'Atsakysime el. paštu šiandien iki 12:00.', 'The receipt stays after a reload');
+    await comeBack(page, '2026-12-29T10:00:00Z');
+    assert.equal(await intro.innerText(), 'Atsakymą rasite savo el. pašte.');
+
+    for (const [by, now, lt, en] of [
+      ['2027-01-04T10:00:00Z', '2026-12-31T15:30:00Z', 'Atsakysime el. paštu iki pirmadienio 12:00.', 'We’ll email our answer by Monday, 12:00.'],
+      ['2027-01-07T09:20:00Z', '2026-12-31T15:30:00Z', 'Atsakysime el. paštu iki sausio 7 d. 11:20.', 'We’ll email our answer by 7 January, 11:20.'],
+      ['2027-03-29T09:00:00Z', '2027-03-27T20:00:00Z', 'Atsakysime el. paštu iki pirmadienio 12:00.', 'We’ll email our answer by Monday, 12:00.'],
+      [undefined, '2026-12-31T15:30:00Z', 'Pasirinktą laiką laikinai užrezervavome jums.', 'We’re holding your chosen time for you.'],
+    ]) {
+      await page.evaluate(by => { const booked = window.checkautoVisit.get('booked'); booked.data.pendingExpiresAt = by; window.checkautoVisit.set('booked', booked); }, by);
+      await page.clock.setFixedTime(new Date(now));
+      await page.reload();
+      await page.locator('[data-booking-done]').waitFor();
+      assert.equal(await intro.innerText(), lt);
+      await page.evaluate(() => window.checkautoI18n.setLanguage('en'));
+      assert.equal(await intro.innerText(), en);
+      await page.evaluate(() => window.checkautoI18n.setLanguage('lt'));
+    }
+
+    await page.goto(base + '/duk/');
+    await page.goto(base + '/kontaktai/');
+    assert.equal(await page.locator('[data-booking-done]').isVisible(), false, 'The next booking starts from the beginning');
+    assert.deepEqual([await page.inputValue('#contact-vehicle'), await page.inputValue('#contact-name'), await page.inputValue('#contact-town')], ['', '', 'Kaunas'], 'with an empty form and the same town');
+    await close();
+  },
+
+  async 'coming back to an open tab shows the times that are free now'() {
+    let free = freeTimes;
+    const { page, requests, chooseService, chooseTime, step, close } = await open({ slots: service => typeof free === 'function' ? free(service) : free });
+    await chooseService('full_inspection');
+    await chooseTime(0);
+    await step(3);
+    await page.fill('#contact-vehicle', 'Audi A4');
+    const scrolled = await page.evaluate(() => scrollY);
+    await comeBack(page, '2026-12-28T09:02:00Z');
+    assert.equal(requests.length, 1, 'A short look elsewhere asks for nothing');
+    await comeBack(page, '2026-12-28T10:00:00Z');
+    await page.waitForTimeout(300);
+    assert.equal(requests.length, 2);
+    assert.deepEqual(await page.evaluate(() => [document.querySelector('.is-open').dataset.step, document.activeElement.id, scrollY]), ['3', 'contact-vehicle', scrolled], 'The visitor stays where they were');
+    free = 'offline';
+    await comeBack(page, '2026-12-28T11:00:00Z');
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => document.querySelector('.is-open').dataset.step), '3', 'Without a connection nothing changes');
+    free = service => freeTimes(service).filter(item => !item.start_at.startsWith('2027-01-05T08'));
+    await comeBack(page, '2026-12-28T12:00:00Z');
+    await step(2);
+    assert.equal(await page.locator('[data-booking-notice]').innerText(), 'Pasirinktas laikas nebėra prieinamas. Pasirinkite kitą laiką.');
+    assert.equal(await page.inputValue('#contact-vehicle'), 'Audi A4');
+    await chooseTime(0);
+    await step(4);
+    free = [];
+    await comeBack(page, '2026-12-28T13:00:00Z');
+    await step(2);
+    assert.equal(await page.locator('[data-booking-notice]').innerText(), 'Pasirinktas laikas nebėra prieinamas.', 'With nothing left, nothing else is asked');
+    await close();
   },
 
   async 'labels rest inside empty fields and float on focus or with a value'() {
@@ -345,16 +737,18 @@ const tests = {
         example: control.tagName === 'SELECT' ? getComputedStyle(control).color !== 'rgba(0, 0, 0, 0)' : getComputedStyle(control, '::placeholder').opacity === '1',
       };
     }, id);
+    assert.deepEqual(await look('contact-town'), { place: 'resting', example: false }, 'contact-town: only the label while empty');
+    await page.focus('#contact-town');
+    assert.deepEqual(await look('contact-town'), { place: 'floated', example: true }, 'contact-town: the example on focus');
     await chooseService('full_inspection');
     await chooseTime(0);
     await step(3);
-    for (const id of ['contact-listing-url', 'contact-vehicle', 'contact-town', 'contact-address']) {
+    for (const id of ['contact-vehicle', 'contact-address']) {
       assert.deepEqual(await look(id), { place: 'resting', example: false }, `${id}: only the label while empty`);
       await page.focus('#' + id);
       assert.deepEqual(await look(id), { place: 'floated', example: true }, `${id}: the example on focus`);
     }
     await page.fill('#contact-vehicle', 'Audi A4');
-    await page.selectOption('#contact-town', 'Kaunas');
     await page.focus('#contact-address');
     assert.equal((await look('contact-vehicle')).place, 'floated', 'The label stays up with a value');
     assert.equal((await look('contact-town')).place, 'floated');
@@ -429,11 +823,13 @@ const tests = {
       const openStepShows = async number => {
         await step(number);
         await rest(page);
-        const [top, header] = await page.evaluate(number => [document.querySelector(`[data-step="${number}"]`).getBoundingClientRect().top, document.querySelector('.site-header').getBoundingClientRect().bottom], number);
+        /* On a phone the calendar may move further up to keep its times in sight, but never past the month's name. */
+        const first = number === 2 && width < 560 ? '[data-month-title]' : `[data-step="${number}"]`;
+        const [top, header] = await page.evaluate(first => [document.querySelector(first).getBoundingClientRect().top, document.querySelector('.site-header').getBoundingClientRect().bottom], first);
         assert.ok(top >= header - 1 && top < height * 0.6, `${width}px/${lang}: step ${number} starts at ${Math.round(top)}px`);
       };
       await check('start');
-      await chooseService('full_inspection');
+      await chooseService('full_inspection', long.town);
       await page.locator('.has-times').first().waitFor();
       await openStepShows(2);
       await check('calendar');
@@ -444,8 +840,12 @@ const tests = {
       }
       await page.locator('[data-day="2027-01-06"]').click();
       await check('busy day');
+      await page.locator('[data-day="2026-12-30"]').click();
+      await check('busy day in the other month');
       await chooseTime(0);
       await openStepShows(3);
+      await paste(page, '#contact-vehicle', 'https://autoplius.lt/skelbimai/volkswagen-passat-2-0-l-universalas-2015-dyzelinas-8210507.html');
+      await check('a listing link');
       await describeCar(long);
       await openStepShows(4);
       await check('contact details');
@@ -462,6 +862,28 @@ const tests = {
     }));
   },
 
+  async 'the calendar ends up in the same place however fast the times arrive, also on a busy phone'() {
+    const places = [];
+    for (const [delay, isBusy] of [[0], [0, true], [60, true], [250], [700]]) {
+      const { page, chooseService, close } = await open({ viewport: { width: 360, height: 624 } });
+      await page.route('**/*.supabase.co/**', async route => {
+        await new Promise(resolve => setTimeout(resolve, route.request().method() === 'GET' ? delay : 0));
+        await route.fallback();
+      });
+      /* The folding cannot be drawn while the page is busy. An event's time is real, unlike the fake clock's. */
+      if (isBusy) await page.evaluate(() => document.querySelector('[data-value="full_inspection"]').addEventListener('click', () => setTimeout(() => {
+        const now = () => new Event('time').timeStamp;
+        for (const end = now() + 700; now() < end;);
+      })));
+      await chooseService('full_inspection');
+      await page.locator('.has-times').first().waitFor();
+      await rest(page);
+      places.push(await page.evaluate(() => Math.round(document.querySelector('[data-month-title]').getBoundingClientRect().top)));
+      await close();
+    }
+    assert.equal(new Set(places).size, 1, `The month's name stands at ${places.join(', ')} px`);
+  },
+
   async 'closed steps are out of reach, and reduced motion is respected'() {
     const { page, chooseService, close } = await open({ reducedMotion: 'reduce' });
     assert.deepEqual(await page.$$eval('[data-step-fold]', folds => folds.map(fold => fold.inert)), [false, true, true, true]);
@@ -475,13 +897,20 @@ const tests = {
 };
 
 try {
-  const results = await Promise.allSettled(Object.entries(tests).map(async ([name, run]) => {
-    try { await run(); } catch (error) { error.message = `${name}: ${error.message}`; throw error; }
+  /* A few at a time, so that every page gets enough of the computer to keep its pace. */
+  const [only] = process.argv.slice(2);
+  const queue = Object.entries(tests).filter(([name]) => !only || name.includes(only));
+  const results = [];
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let entry = queue.shift(); entry; entry = queue.shift()) {
+      const [name, run] = entry;
+      try { await run(); results.push({ status: 'fulfilled' }); } catch (error) { error.message = `${name}: ${error.message}`; results.push({ status: 'rejected', reason: error }); }
+    }
   }));
   const failures = results.filter(result => result.status === 'rejected').map(result => result.reason);
   failures.forEach(error => console.error(error.stack.split('\n').slice(0, 24).join('\n') + '\n'));
   assert.equal(failures.length, 0, `${failures.length} booking tests failed`);
-  console.log(`Passed: ${Object.keys(tests).length} booking tests: request contents, errors and recovery, calendar, prices, LT/EN, 320–1440px, keyboard and reduced motion.`);
+  console.log(`Passed: ${results.length} booking tests: request contents, errors and recovery, unfinished bookings, Back, calendar, listing links, answer time, prices, LT/EN, 320–1440px, keyboard and reduced motion.`);
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

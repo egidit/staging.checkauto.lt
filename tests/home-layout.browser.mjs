@@ -34,11 +34,26 @@ async function translationKeys() {
   return [...keys].filter(key => typeof resolve(key) !== 'string');
 }
 
-async function openHome(options = {}) {
+/* A fake booking system: the page asks it for the nearest free time, and nothing reaches the real one.
+   times: a list of start times, "error" or "offline". */
+async function fakeTimes(page, times = []) {
+  await page.route('**/*.supabase.co/**', route => {
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    if (times === 'offline') return route.abort();
+    if (times === 'error') return route.fulfill({ status: 500, headers, body: '{}' });
+    const slots = times.map((start, index) => ({ slot_id: String(index), service_code: 'full_inspection', start_at: start, end_at: start }));
+    return route.fulfill({ headers, contentType: 'application/json', body: JSON.stringify({ slots }) });
+  });
+}
+
+async function openHome({ times, now, ...options } = {}) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await fakeTimes(page, times);
+  if (now) await page.clock.setFixedTime(new Date(now));
   await page.goto(base + '/');
   await page.evaluate(() => document.fonts.ready);
   return { context, page, errors };
@@ -48,7 +63,6 @@ try {
   assert.deepEqual(await translationKeys(), [], 'Every homepage key has an English translation');
 
   const { context, page, errors } = await openHome();
-  await page.locator('[data-consent-reject]').click();
 
   for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [2560, 1250]]) {
     await page.setViewportSize({ width, height });
@@ -73,8 +87,7 @@ try {
           artWidth: document.querySelector('.home-hero-illustration img').getBoundingClientRect().width,
           overflow: document.documentElement.scrollWidth > innerWidth,
           titleBottom: document.querySelector('#home-title').getBoundingClientRect().bottom,
-          ctaBottom: document.querySelector('[data-hero-actions] .btn-primary').getBoundingClientRect().bottom,
-          ctaTop: document.querySelector('[data-hero-actions]').getBoundingClientRect().top,
+          ctaBottom: document.querySelector('.home-hero-actions .btn-primary').getBoundingClientRect().bottom,
           evidenceBottom: document.querySelector('[data-evidence]').getBoundingClientRect().bottom,
           spotsOnImage: (() => {
             const image = document.querySelector('.home-scope-stage img').getBoundingClientRect();
@@ -98,8 +111,7 @@ try {
       assert.ok(layout.spotsInside, `${label}: hotspots outside the illustration`);
       assert.ok(layout.spotsOnImage, `${label}: hotspots drift from their place on the illustration`);
       if (width !== 768) assert.ok(layout.titleBottom <= height, `${label}: headline below the first viewport`);
-      if (width < 700) assert.ok(layout.ctaTop >= layout.evidenceBottom, `${label}: booking buttons above the odometer evidence`);
-      else if (width !== 768) assert.ok(layout.ctaBottom <= height, `${label}: booking button below the first viewport`);
+      if (width !== 768) assert.ok(layout.ctaBottom <= height * 0.75, `${label}: booking button below the first viewport`);
       if (width >= 1000) {
         assert.ok(layout.artWidth <= 700, `${label}: the hero illustration outgrows its laptop size (${Math.round(layout.artWidth)}px)`);
         assert.ok(layout.evidenceBottom <= height, `${label}: odometer card below the first viewport`);
@@ -118,12 +130,13 @@ try {
   assert.equal(await page.locator('[data-case="9"]').getAttribute('aria-pressed'), 'false');
   assert.equal(text(await page.locator('[data-odo="shown"] .visually-hidden').textContent()), '215 000 km');
   assert.equal(text(await page.locator('[data-odo="actual"] .visually-hidden').textContent()), '319 000 km');
-  assert.equal(text(await page.locator('[data-case="3"]').textContent()), '+104 000');
+  assert.equal(text(await page.locator('[data-case="3"]').textContent()), 'Atsukta 104 000', 'The chosen car says what its number is');
+  assert.equal(text(await page.locator('[data-case="9"]').textContent()), '+126 000');
   assert.equal(await page.locator('[data-evidence-case="3"]').isVisible(), true);
   assert.equal(await page.locator('[data-evidence-case="9"]').isHidden(), true);
 
   await page.evaluate(() => window.checkautoI18n.setLanguage('en'));
-  assert.equal(text(await page.locator('[data-case="3"]').textContent()), '+104,000');
+  assert.equal(text(await page.locator('[data-case="3"]').textContent()), 'Hidden 104,000');
   assert.equal(text(await page.locator('[data-case="12"]').textContent()), '+38,000');
 
   const caseMedia = await page.$$eval('.home-case:not(.home-case--phone) [data-case-image]', items => items.map(item => {
@@ -132,35 +145,20 @@ try {
   }));
   assert.deepEqual(caseMedia, [1.6, 1.6], 'Case photos use the gallery 8:5 frame');
   assert.equal(await page.locator('.home-case--phone:visible, [data-cases-nav]:visible').count(), 0, 'The extra cases and swipe controls are for phones only');
-  const passatZoom = page.locator('[data-case-zoom]').first();
-  await passatZoom.scrollIntoViewIfNeeded();
-  await page.locator('[data-case-image]').first().hover();
-  await passatZoom.click();
-  const lightbox = page.locator('.gallery-lightbox');
-  assert.equal(await lightbox.isVisible(), true, 'Case photo opens the lightbox');
-  assert.match(await lightbox.locator('img').getAttribute('src'), /home-case-passat\.webp$/);
-  const frame = lightbox.locator('.gallery-lightbox-frame');
-  await lightbox.locator('img').evaluate(img => img.complete || new Promise(resolve => img.addEventListener('load', resolve, { once: true })));
-  const zoomState = () => lightbox.locator('img').evaluate(img => ({ transform: img.style.transform, origin: img.style.transformOrigin }));
-  const frameBox = await frame.boundingBox();
-  await page.mouse.click(frameBox.x + frameBox.width * 0.25, frameBox.y + frameBox.height * 0.25);
-  const zoomedIn = await zoomState();
-  assert.equal(zoomedIn.transform, 'scale(2.5)', 'Clicking the enlarged photo zooms in');
-  assert.match(zoomedIn.origin, /^25(\.\d+)?% 25(\.\d+)?%$/, 'Zoom centres on the clicked point');
-  await page.mouse.move(frameBox.x + frameBox.width * 0.5, frameBox.y + frameBox.height * 0.5);
-  await page.mouse.down();
-  await page.mouse.move(frameBox.x + frameBox.width * 0.3, frameBox.y + frameBox.height * 0.3, { steps: 5 });
-  await page.mouse.move(frameBox.x - 40, frameBox.y - 40, { steps: 5 });
-  await page.mouse.up();
-  const panned = await zoomState();
-  assert.equal(panned.transform, 'scale(2.5)', 'Dragging keeps the zoom');
-  assert.notEqual(panned.origin, zoomedIn.origin, 'Dragging pans the zoomed photo');
-  assert.equal(await lightbox.isVisible(), true, 'Releasing a drag outside the photo keeps the lightbox open');
-  await page.mouse.click(frameBox.x + frameBox.width * 0.5, frameBox.y + frameBox.height * 0.5);
-  assert.equal((await zoomState()).transform, '', 'Clicking again zooms out');
-  await page.keyboard.press('Escape');
-  assert.equal(await lightbox.isHidden(), true, 'Escape closes the lightbox');
-  assert.equal(await passatZoom.evaluate(el => el === document.activeElement), true, 'Focus returns to the zoom button');
+  const cardLinks = await page.$$eval('.home-case', cards => cards.map(card => ({ href: card.querySelector('.home-case-open').getAttribute('href'), car: card.querySelector('.home-case-open').getAttribute('aria-label').split(': ')[1] })));
+  const published = JSON.parse(await fs.readFile(path.join(root, 'data/gallery.json'), 'utf8')).items;
+  for (const { href, car } of cardLinks) {
+    const item = published.find(item => href === `/galerija/#atvejis-${item.id}`);
+    assert.ok(item, `${href} is a published case`);
+    assert.equal(item.en.title.split(' ')[0], car.split(' ')[0], `${href} is the car on the card`);
+  }
+  await page.locator('[data-case-image]').first().scrollIntoViewIfNeeded();
+  await page.locator('[data-case-image]').first().click({ force: true });
+  await page.waitForURL('**' + cardLinks[0].href);
+  await page.locator('.case-modal.is-open').waitFor();
+  await page.goto(base + '/');
+  await page.evaluate(() => window.checkautoI18n.setLanguage('en'));
+  await page.waitForFunction(() => document.documentElement.lang === 'en' && !document.documentElement.classList.contains('i18n-loading'));
 
   const tip = id => page.locator(`#home-scope-tip-${id}`);
   await page.locator('#home-spot-electronics').hover();
@@ -276,6 +274,7 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    await fakeTimes(page);
     await page.route('**/data/gallery.json*', route => items
       ? route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...gallery, items }) })
       : route.abort());
@@ -305,7 +304,7 @@ try {
   const grown = await figuresFor([...gallery.items, ...extra], 'lt');
   assert.deepEqual(grown.tally, ['31 | paskelbta patikra', '16 | kartų patarėme nepirkti', '15 | kartų patarėme pirkti', '5 | kartus radome atsuktą ridą'], 'Tally follows gallery.json with Lithuanian plural forms');
   assert.equal(grown.link, '31 atvejis galerijoje');
-  assert.deepEqual(grown.buttons, ['+180 000', '+126 000', '+104 000'], 'Hero shows the three largest rollbacks');
+  assert.deepEqual(grown.buttons, ['Atsukta 180 000', '+126 000', '+104 000'], 'Hero shows the three largest rollbacks');
   assert.equal(grown.pressed, '101');
   assert.equal(grown.car, template.lt.title);
   assert.equal(grown.label, `${template.lt.title}: nuslėpta 180 000 km`);
@@ -317,10 +316,9 @@ try {
 
   const unavailable = await figuresFor(null, 'en');
   assert.deepEqual(unavailable.tally, ['27 | published inspections', '15 | times we advised not to buy', '12 | times we advised buying', '4 | rolled-back odometers found'], 'HTML figures remain when gallery.json cannot load');
-  assert.deepEqual(unavailable.buttons, ['+126,000', '+104,000', '+38,000']);
+  assert.deepEqual(unavailable.buttons, ['Hidden 126,000', '+104,000', '+38,000']);
 
   const touch = await openHome({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await touch.page.locator('[data-consent-reject]').click();
   const touchTip = touch.page.locator('#home-scope-tip-mechanics');
   const isOpen = () => touchTip.evaluate(el => !el.hidden);
   await touch.page.locator('#home-spot-mechanics').tap();
@@ -345,35 +343,31 @@ try {
       const clear = await touch.page.evaluate(id => {
         const button = document.querySelector(`[data-spot="${id}"]`);
         const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
-        const bar = document.querySelector('[data-sticky-cta]');
-        const barTop = bar.classList.contains('is-visible') ? bar.getBoundingClientRect().top : innerHeight;
         const spot = button.getBoundingClientRect();
-        if (spot.top < headerBottom || spot.bottom > barTop) return true;
+        if (spot.top < headerBottom || spot.bottom > innerHeight) return true;
         button.click();
         const box = document.getElementById(`home-scope-tip-${id}`).getBoundingClientRect();
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-        return box.top >= headerBottom - 1 && box.bottom <= barTop + 1;
+        return box.top >= headerBottom - 1 && box.bottom <= innerHeight + 1;
       }, id);
-      assert.ok(clear, `Popover ${id} opens clear of the header and booking bar (illustration at ${block})`);
+      assert.ok(clear, `Popover ${id} opens clear of the header (illustration at ${block})`);
     }
   }
   assert.deepEqual(touch.errors, []);
   await touch.context.close();
 
+  /* One booking button on a phone: the page's own, or the header's when none of them is on the screen. */
   const mobile = await openHome({ viewport: { width: 390, height: 844 } });
-  const sticky = mobile.page.locator('[data-sticky-cta]');
+  const inHeader = async () => { await mobile.page.waitForTimeout(400); return mobile.page.locator('[data-header-book]').isVisible(); };
+  assert.equal(await inHeader(), false, 'The hero has its own booking button');
   await mobile.page.locator('.home-cases').scrollIntoViewIfNeeded();
-  await mobile.page.waitForTimeout(100);
-  assert.equal(await sticky.evaluate(el => el.classList.contains('is-visible')), false, 'Booking bar hidden while the cookie banner is open');
-  await mobile.page.locator('[data-consent-reject]').click();
-  await mobile.page.waitForTimeout(100);
-  assert.equal(await sticky.evaluate(el => el.classList.contains('is-visible')), true, 'Booking bar shown between hero and final CTA');
+  assert.equal(await inHeader(), true, 'Further down the header offers it');
+  assert.equal(await mobile.page.locator('[data-header-book]').getAttribute('href'), '/kontaktai/');
   await mobile.page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await mobile.page.waitForTimeout(100);
-  assert.equal(await sticky.evaluate(el => el.classList.contains('is-visible')), false, 'Booking bar hidden at the final CTA');
+  await mobile.page.locator('.final-cta').scrollIntoViewIfNeeded();
+  assert.equal(await inHeader(), false, 'The final call to action has its own');
   await mobile.page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await mobile.page.waitForTimeout(100);
-  assert.equal(await sticky.evaluate(el => el.classList.contains('is-visible')), false, 'Booking bar hidden in the hero');
+  assert.equal(await inHeader(), false);
   assert.deepEqual(await roadShape(mobile.page), { joinsIslands: true, underIslands: true, insidePage: true }, 'Mobile: the road runs under the islands from the first to the last');
 
   const swipe = () => mobile.page.evaluate(() => {
@@ -405,7 +399,39 @@ try {
   assert.deepEqual(mobile.errors, []);
   await mobile.context.close();
 
-  console.log('Passed: homepage layout 390–2560px LT/EN, evidence cases, swiped cases, hotspots, town price, road and car, reduced motion, booking bar.');
+  /* The nearest free time, on Monday 28 December 2026, 10:00 in Lithuania. */
+  const phone = { viewport: { width: 390, height: 664 }, now: '2026-12-28T08:00:00Z' };
+  for (const [times, lt, en] of [
+    [['2026-12-28T14:00:00Z', '2026-12-28T12:00:00Z'], 'Anksčiausiai šiandien, 14:00', 'Earliest today, 14:00'],
+    [['2026-12-29T10:00:00Z'], 'Anksčiausiai rytoj, 12:00', 'Earliest tomorrow, 12:00'],
+    [['2026-12-31T08:00:00Z'], 'Anksčiausiai ketvirtadienį, 10:00', 'Earliest Thursday, 10:00'],
+    [['2027-01-04T08:00:00Z'], 'Anksčiausiai sausio 4 d., 10:00', 'Earliest 4 January, 10:00'],
+    [[], null],
+    ['error', null],
+    ['offline', null],
+  ]) {
+    const { context, page, errors } = await openHome({ ...phone, times });
+    const line = page.locator('[data-next-time]');
+    if (lt) {
+      await line.waitFor();
+      assert.equal(text(await line.innerText()), lt);
+      const [words, button] = await page.evaluate(() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector('[data-next-time]'));
+        return [range, document.querySelector('.home-hero-actions .btn-primary')].map(item => item.getBoundingClientRect()).map(box => ({ left: box.left, right: box.right, centre: (box.left + box.right) / 2, bottom: box.bottom, top: box.top }));
+      });
+      assert.ok(words.top >= button.bottom && words.left >= button.left && words.right <= button.right, 'It stands under the button and no wider');
+      await page.evaluate(() => window.checkautoI18n.setLanguage('en'));
+      await page.waitForFunction(value => document.querySelector('[data-next-time]').innerText.replace(/\s+/g, ' ').trim() === value, en);
+    } else {
+      await page.waitForTimeout(300);
+      assert.equal(await line.isVisible(), false, `Without a free time there is no line (${JSON.stringify(times)})`);
+    }
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
+  console.log('Passed: homepage layout 390–2560px LT/EN, evidence cases, swiped cases that open in the gallery, hotspots, town price, road and car, reduced motion, header booking button, nearest free time.');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

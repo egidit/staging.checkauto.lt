@@ -40,7 +40,7 @@
     function setBackgroundInert(shouldBeInert) {
       if (shouldBeInert) {
         if (backgroundState.length) return;
-        document.querySelectorAll('main, .site-footer, .site-header .logo, .site-header .nav-desktop').forEach(function (element) {
+        document.querySelectorAll('main, .site-footer, .site-header .nav-desktop').forEach(function (element) {
           backgroundState.push({ element: element, inert: Boolean(element.inert) });
           element.inert = true;
         });
@@ -55,13 +55,16 @@
 
     function getFocusableItems() {
       var selector = 'a[href], button:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-      return [toggle].concat(Array.prototype.slice.call(nav.querySelectorAll(selector))).filter(function (element) {
+      var header = document.querySelectorAll('.site-header .logo, .header-book, .header-call, .nav-toggle');
+      return Array.prototype.slice.call(header).concat(Array.prototype.slice.call(nav.querySelectorAll(selector))).filter(function (element) {
         return !element.hidden && !element.closest('[hidden]');
       });
     }
 
     function openNav() {
       if (desktopMedia.matches || isOpen()) return;
+      var cases = window.checkautoPage && window.checkautoPage.sheet;
+      if (cases && cases.now) cases.shut();
       nav.hidden = false;
       nav.inert = false;
       nav.setAttribute('aria-hidden', 'false');
@@ -259,8 +262,56 @@
     });
   }
 
+  /* The header's booking button steps aside while the page shows a booking button of its own. */
+  function initHeaderBooking() {
+    var button = document.querySelector('[data-header-book]');
+    if (!button) return;
+    var own = Array.prototype.slice.call(document.querySelectorAll('main a[href*="/kontaktai/"]'));
+    var onScreen = new Set();
+    function update() {
+      var covered = document.body.classList.contains('nav-open') || document.body.classList.contains('case-open');
+      /* On the services page the first screen fades out while it is still in its place. */
+      var isShown = own.some(function (link) { return onScreen.has(link) && !link.closest('[inert], .is-away'); });
+      button.classList.toggle('is-visible', covered || !isShown);
+    }
+    if (own.length && 'IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) onScreen.add(entry.target);
+          else onScreen.delete(entry.target);
+        });
+        update();
+      }, { rootMargin: '-56px 0px 0px 0px', threshold: 0.6 });
+      own.forEach(function (link) { observer.observe(link); });
+      new MutationObserver(update).observe(document.querySelector('main'), { subtree: true, attributes: true, attributeFilter: ['inert', 'class'] });
+    } else {
+      update();
+    }
+    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* Two languages need no list: the button names the other one. */
+  function initLanguageSwitch() {
+    var buttons = document.querySelectorAll('[data-language-switch]');
+    function update() {
+      var english = document.documentElement.lang === 'en';
+      buttons.forEach(function (button) {
+        button.dataset.to = english ? 'lt' : 'en';
+        button.lang = english ? 'lt' : 'en';
+        button.querySelector('[data-language-name]').textContent = english ? 'Lietuviškai' : 'English';
+      });
+    }
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () { window.checkautoI18n.setLanguage(button.dataset.to); });
+    });
+    window.addEventListener('checkauto:languagechange', update);
+    update();
+  }
+
   function init() {
     initMobileNav();
+    initHeaderBooking();
+    initLanguageSwitch();
     initCopyButtons();
     initLegalLinkTargets();
     window.addEventListener('checkauto:languagechange', function () {

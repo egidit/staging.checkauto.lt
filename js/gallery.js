@@ -3,6 +3,7 @@
   const { $, $$, calm, t: say, speak, clamp, mix, nb, esc, spring, seen, cases, photo, lighter, cutPhotos, icon, verdict, sheet } = checkautoPage;
   const wall = $('#wall'),
     bar = $('#bar');
+  const narrow = matchMedia('(max-width: 699px)');
   let all = [],
     list = [],
     T = new Map(),
@@ -104,11 +105,12 @@
   /* Every number beside a filter tells how many cases that choice would leave, given the other filters. */
   function filters() {
     const n = g => all.filter(c => hit(c, { ...f, ...g })).length;
-    const name = (key, value) => (key === 'cat' ? (all.find(c => c.cat === value) || {}).tag || '' : value);
+    const name = (key, value) =>
+      key === 'cat' ? (all.find(c => c.cat === value) || {}).tag || '' : key === 'v' ? (value ? short(value === 'yes') : '') : value;
     const opts = (key, first) => {
-      const keys = [...new Set(all.map(c => c[key]))]
+      const keys = (key === 'v' ? ['no', 'yes'] : [...new Set(all.map(c => c[key]))])
         .map(k => [k, n({ [key]: k })])
-        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'lt'));
+        .sort((a, b) => key !== 'v' && (b[1] - a[1] || a[0].localeCompare(b[0], 'lt')));
       return (
         `<option value="">${esc(first)}</option>` +
         keys
@@ -122,21 +124,25 @@
     const x = bar.scrollLeft,
       focus =
         document.activeElement && bar.contains(document.activeElement) ? document.activeElement.dataset.k || document.activeElement.id : '';
+    /* On a phone all three filters are the same kind of button, so they fit next to each other. */
+    const small = narrow.matches;
     bar.innerHTML =
-      [
-        ['', say('gallery.all', 'Visi')],
-        ['no', short(false)],
-        ['yes', short(true)]
-      ]
-        .map(
-          ([v, t]) =>
-            `<button type="button" class="gallery-pill${f.v === v ? ' is-active' : ''}" data-k="v${v}" data-v="${v}" aria-pressed="${f.v === v}">${t} <small>${n({ v })}</small></button>`
-        )
-        .join('') +
-      '<hr>' +
+      (small
+        ? ''
+        : [
+            ['', say('gallery.all', 'Visi')],
+            ['no', short(false)],
+            ['yes', short(true)]
+          ]
+            .map(
+              ([v, t]) =>
+                `<button type="button" class="gallery-pill${f.v === v ? ' is-active' : ''}" data-k="v${v}" data-v="${v}" aria-pressed="${f.v === v}">${t} <small>${n({ v })}</small></button>`
+            )
+            .join('') + '<hr>') +
       [
         ['make', say('gallery.make', 'Markė'), say('gallery.all_makes', 'Visos markės')],
-        ['cat', say('gallery.problem', 'Problema'), say('gallery.all_problems', 'Visos problemos')]
+        ['cat', say('gallery.problem', 'Problema'), say('gallery.all_problems', 'Visos problemos')],
+        ...(small ? [['v', say('gallery.verdict', 'Išvada'), say('gallery.all_verdicts', 'Visos išvados')]] : [])
       ]
         .map(
           ([k, t, a]) =>
@@ -153,12 +159,12 @@
   function apply(quick) {
     list = all.filter(c => hit(c, f));
     filters();
+    headline();
     $('.gallery-empty').hidden = !!list.length;
     $('.gallery-empty').textContent = say('gallery.empty', 'Tokių patikrų dar nepaskelbėme.');
     place(quick);
-    const y = wall.getBoundingClientRect().top,
-      top = $('.gallery-bar').offsetHeight + 72;
-    if (!quick && y < top - 20) scrollTo({ top: Math.max(0, y + scrollY - top), behavior: calm ? 'auto' : 'smooth' });
+    /* The heading holds the answer, so a new choice brings it back into view. */
+    if (!quick && scrollY > 0) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
   }
   bar.onclick = e => {
     const b = e.target.closest('button');
@@ -184,11 +190,35 @@
     });
 
   /* ---------- Start: everything here is counted from the published cases ---------- */
+  /* "Iš 27 patikrintų automobilių 15 patarėme nepirkti", and with a filter "Iš 8 patikrintų Volkswagen 5 patarėme nepirkti". */
   function headline() {
-    const no = all.filter(c => !c.yes).length,
-      one = all.length % 10 === 1 && all.length % 100 !== 11;
-    $('#gh').innerHTML =
-      `${esc(say('gallery.title_inspected', one ? 'Iš {total} patikrinto automobilio' : 'Iš {total} patikrintų automobilių', { total: all.length }))} <b>${esc(say('gallery.title_advised', '{no} patarėme nepirkti', { no }))}</b>`;
+    const n = list.length,
+      no = list.filter(c => !c.yes).length,
+      make = f.make,
+      tens = n % 100 > 10 && n % 100 < 20,
+      single = !tens && n % 10 === 1,
+      word = single ? 'automobilį' : !tens && n % 10 > 1 ? 'automobilius' : 'automobilių',
+      put = (first, second, good) =>
+        ($('#gh').innerHTML = `${esc(first)} <b${good ? ' class="is-good"' : ''}>${esc(second)}</b>`);
+    if (!n) return;
+    const wasNo = say('gallery.advised_no', 'patarėme nepirkti'),
+      wasYes = say('gallery.advised_yes', 'patarėme pirkti');
+    if (f.v)
+      return put(
+        make ? say('gallery.count_make', '{n} {make}', { n, make }) : say('gallery.count', '{n} {word}', { n, word: f.v === 'yes' ? word : single ? 'automobilio' : 'automobilių' }),
+        f.v === 'yes' ? wasYes : wasNo,
+        f.v === 'yes'
+      );
+    if (n === 1 && (make || f.cat))
+      return put(make ? say('gallery.one_make', 'Vienas patikrintas {make}', { make }) : say('gallery.one_such', 'Vienas toks automobilis'), no ? wasNo : wasYes, !no);
+    const first = f.cat
+      ? make
+        ? say('gallery.of_such_make', single ? 'Iš {n} tokio {make}' : 'Iš {n} tokių {make}', { n, make })
+        : say('gallery.of_such', single ? 'Iš {n} tokio automobilio' : 'Iš {n} tokių automobilių', { n })
+      : make
+        ? say('gallery.of_make', single ? 'Iš {n} patikrinto {make}' : 'Iš {n} patikrintų {make}', { n, make })
+        : say('gallery.title_inspected', single ? 'Iš {total} patikrinto automobilio' : 'Iš {total} patikrintų automobilių', { total: n });
+    put(first, no ? say('gallery.title_advised', '{no} patarėme nepirkti', { no }) : say('gallery.all_good', 'visus patarėme pirkti'), !no);
   }
   /* Links from other pages: #nepirkti, #pirkti or #atvejis-9 */
   let started = false,
@@ -218,12 +248,12 @@
       }
     });
     document.fonts.ready.then(() => place(true));
+    if (narrow.addEventListener) narrow.addEventListener('change', filters);
   }
   speak(() =>
     cases()
       .then(items => {
         all = items;
-        headline();
         build();
         wall.removeAttribute('aria-busy');
         if (started) apply(true);

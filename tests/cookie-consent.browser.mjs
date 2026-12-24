@@ -4,6 +4,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/* The site keeps this window ready but switched off (tests/visit.browser.mjs tests the site as it is).
+   Here the switch is on, so that the window still works on the day it is needed. */
+const switchOn = script => {
+  assert.equal(script.split('var WINDOW_ON = false;').length, 2, 'js/cookie-consent.js has its one switch');
+  return script.replace('var WINDOW_ON = false;', 'var WINDOW_ON = true;');
+};
+
 const { chromium } = await import(process.env.CHECKAUTO_PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const server = http.createServer(async (req, res) => {
@@ -12,7 +19,8 @@ const server = http.createServer(async (req, res) => {
     if (pathname.endsWith('/')) pathname += 'index.html';
     const filename = path.resolve(root, '.' + pathname);
     if (!filename.startsWith(root + path.sep)) throw new Error('Outside root');
-    const body = await fs.readFile(filename);
+    const file = await fs.readFile(filename);
+    const body = filename.endsWith('cookie-consent.js') ? switchOn(file.toString('utf8')) : file;
     const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
     res.writeHead(200, { 'Content-Type': mime[path.extname(filename)] || 'application/octet-stream' }).end(body);
   } catch (_) { res.writeHead(404).end(); }
@@ -229,11 +237,11 @@ try {
   });
   await bookingPage.goto(base + '/kontaktai/');
   await bookingPage.locator('[data-consent-reject]').click();
+  await bookingPage.locator('#contact-town').selectOption('Kaunas');
   await bookingPage.locator('[data-service-option][data-value="full_inspection"]').click();
   await bookingPage.locator('[data-booking-slot-options] [data-slot-id]').first().click();
   await bookingPage.locator('[data-step="3"].is-settled').waitFor();
   await bookingPage.locator('#contact-vehicle').fill('Fixture vehicle');
-  await bookingPage.locator('#contact-town').selectOption('Kaunas');
   await bookingPage.locator('#contact-address').fill('Fixture location');
   await bookingPage.locator('[data-step-next]').click();
   for (const [selector, value] of Object.entries({ '#contact-name': 'Consent test', '#contact-phone': '+37060000000', '#contact-email': 'consent@example.invalid' })) await bookingPage.locator(selector).fill(value);
@@ -241,7 +249,7 @@ try {
   assert.equal(await bookingPage.locator('[data-early-service-consent]').count(), 0);
   await bookingPage.locator('[data-contact-form-submit]').click();
   await bookingPage.locator('[data-booking-done]').getByText('COOKIE-TEST', { exact: true }).waitFor();
-  assert.equal(submitted.privacyTextVersion, 'privacy-2026-10-20');
+  assert.equal(submitted.privacyTextVersion, 'privacy-2026-12-24');
   assert.equal(submitted.termsTextVersion, 'terms-2026-10-20.2');
   assert.equal(submitted.earlyServiceConsent, undefined);
   assert.equal(submitted.earlyServiceConsentTextVersion, undefined);

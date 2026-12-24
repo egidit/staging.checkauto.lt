@@ -5,6 +5,8 @@ await assertTranslated('galerija/index.html', 'gallery', ['cases.js', 'case-shee
 const text = value => value.replace(/\s+/g, ' ').trim();
 const shown = page => page.locator('.gallery-tile').evaluateAll(tiles => tiles.filter(tile => !tile.inert).length);
 const status = async page => text(await page.locator('.gallery-tally [role=status]').innerText());
+const title = async page => text(await page.locator('h1').innerText());
+const advisedAgainst = page => page.locator('.gallery-tile').evaluateAll(tiles => tiles.filter(tile => !tile.inert && tile.querySelector('.advice--no')).length);
 
 /* ---------- Filters, counts and languages ---------- */
 async function filters() {
@@ -17,21 +19,35 @@ async function filters() {
   const against = await page.locator('.gallery-tile .advice--no').count();
   await page.locator('[data-v=no]').click();
   assert.equal(await shown(page), against, 'Only the cars we advised against');
+  assert.equal(await title(page), `${against} automobilių patarėme nepirkti`, 'The heading answers the filter');
   await page.selectOption('#f-make', 'Volkswagen');
   const both = await shown(page);
   assert.ok(both > 0 && both < against, 'Two filters work together');
+  assert.equal(await title(page), `${both} Volkswagen patarėme nepirkti`);
   await page.selectOption('#f-cat', 'mileage');
-  assert.ok((await shown(page)) <= both, 'And so does the third');
+  const three = await shown(page);
+  assert.ok(three > 0 && three <= both, 'And so does the third');
 
   await setLanguage(page, 'en');
   await until(page, () => /Showing/.test(document.querySelector('.gallery-tally').textContent));
-  assert.match(text(await page.locator('h1').innerText()), new RegExp(`^Of ${total} inspected cars, we advised against buying ${against}$`));
+  assert.equal(await title(page), `${three} Volkswagen we advised against`);
   assert.equal(text(await page.locator('.gallery-select.has-value span').last().innerText()), 'Mileage', 'The chosen problem stays chosen in the other language');
   await page.locator('[data-k=reset]').click();
   assert.equal(await shown(page), total);
+  assert.equal(await title(page), `Of ${total} inspected cars, we advised against buying ${against}`);
   assert.ok(!/[ąčęėįšųūž]/i.test(await page.locator('.gallery-wall').innerText()), 'No Lithuanian is left on the English cards');
   await setLanguage(page, 'lt');
   assert.equal(await status(page), `Rodoma ${total} iš ${total}`);
+
+  for (const make of await page.$$eval('#f-make option', options => options.map(option => option.value).filter(Boolean))) {
+    await page.selectOption('#f-make', make);
+    const [count, no] = [await shown(page), await advisedAgainst(page)];
+    const single = count % 10 === 1 && count % 100 !== 11;
+    const expected = count === 1 ? `Vienas patikrintas ${make} ${no ? 'patarėme nepirkti' : 'patarėme pirkti'}`
+      : `Iš ${count} ${single ? 'patikrinto' : 'patikrintų'} ${make} ${no ? no + ' patarėme nepirkti' : 'visus patarėme pirkti'}`;
+    assert.equal(await title(page), expected);
+    assert.equal(await page.locator('h1 b').evaluate(element => element.classList.contains('is-good')), no === 0, `${make}: good news is green`);
+  }
   assert.deepEqual(errors, []);
   await context.close();
 }
@@ -79,10 +95,29 @@ async function caseWindow() {
 async function onPhone() {
   const { page, errors, context } = await open('/galerija/', phone);
   await until(page, () => document.querySelectorAll('.gallery-tile').length > 0);
+  const pills = () => page.$$eval('.gallery-pill', items => items.map(item => ({ text: item.querySelector('span').textContent.trim(), fits: item.getBoundingClientRect().left >= 0 && item.getBoundingClientRect().right <= innerWidth })));
+  assert.deepEqual(await pills(), ['Markė', 'Problema', 'Išvada'].map(name => ({ text: name, fits: true })), 'All three filters are in sight');
+  await page.selectOption('#f-v', 'yes');
+  assert.equal(await advisedAgainst(page), 0, 'The verdict is a filter like the others');
+  assert.match(await title(page), /^\d+ automobil\S+ patarėme pirkti$/);
+  await page.selectOption('#f-make', 'Volkswagen');
+  assert.ok((await pills()).every(pill => pill.fits), 'Chosen filters still fit');
+  await page.selectOption('#f-make', '');
+  await page.selectOption('#f-v', '');
   await page.waitForTimeout(700);
   await press(page, page.locator('.gallery-tile').first(), true);
   await until(page, () => document.querySelector('.case-modal.is-open'));
   await page.waitForTimeout(900);
+  const opened = await page.evaluate(() => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    const book = box('.header-book'), sheet = box('.case-sheet'), name = box('.case-sheet h2'), verdict = box('.case-sheet-verdict'), close = box('.case-sheet-close');
+    return {
+      underHeader: sheet.top >= box('.site-header').bottom,
+      bookingInReach: document.elementFromPoint(book.left + book.width / 2, book.top + book.height / 2)?.className.includes('header-book'),
+      verdictBesideName: verdict.top < name.bottom && verdict.left >= name.right && verdict.right <= close.left,
+    };
+  });
+  assert.deepEqual(opened, { underHeader: true, bookingInReach: true, verdictBesideName: true }, 'A case opens under the header and starts with the verdict');
   assert.equal(await page.locator('.case-sheet-count').innerText(), '1 / 4');
   await page.locator('.case-sheet-photos').evaluate(row => row.scrollTo({ left: row.scrollWidth, behavior: 'instant' }));
   await until(page, () => document.querySelector('.case-sheet-count').textContent === '4 / 4');
@@ -124,7 +159,7 @@ async function data() {
 
 /* ---------- A remembered language is there from the first moment, and a failed translation leaves Lithuanian ---------- */
 async function remembered() {
-  const { page, errors, context } = await open('/apie/', { accept: true });
+  const { page, errors, context } = await open('/apie/');
   await setLanguage(page, 'en');
   for (const [url, words] of [['/paslaugos/', 'What we check'], ['/galerija/', 'Of \\d+ inspected cars'], ['/apie/', 'We advised not to buy']]) {
     await page.goto(base + url);
@@ -149,10 +184,11 @@ async function sizes() {
       await page.waitForTimeout(250);
       const layout = await page.evaluate(() => ({
         sideways: document.documentElement.scrollWidth - innerWidth,
+        filtersOut: innerWidth < 700 && [...document.querySelectorAll('.gallery-pill')].some(pill => pill.getBoundingClientRect().right > innerWidth),
         cut: [...document.querySelectorAll('.tile-text b')].filter(title => title.scrollHeight > title.clientHeight + 2).map(title => title.textContent),
         overlap: [...document.querySelectorAll('.gallery-tile')].some((tile, i, all) => i && tile.getBoundingClientRect().top < all[0].getBoundingClientRect().top - 1),
       }));
-      assert.deepEqual(layout, { sideways: 0, cut: [], overlap: false }, `${width}x${height} ${lang}`);
+      assert.deepEqual(layout, { sideways: 0, filtersOut: false, cut: [], overlap: false }, `${width}x${height} ${lang}`);
     }
   }
   assert.deepEqual(errors, []);

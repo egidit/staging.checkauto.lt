@@ -10,12 +10,12 @@
   var bookingLink = {
     href: '/kontaktai/',
     i18n: 'nav.contact',
-    text: 'Užsakyti',
+    text: 'Rezervuoti',
     cta: true
   };
-  var footerProductLinks = [primaryLinks[1], primaryLinks[2], primaryLinks[3], bookingLink, {
-    href: '/duk/', i18n: 'nav.faq', text: 'D.U.K.'
-  }];
+  var faqLink = { href: '/duk/', i18n: 'nav.faq', text: 'D.U.K.' };
+  var footerProductLinks = [primaryLinks[1], primaryLinks[2], primaryLinks[3], bookingLink, faqLink];
+  var phoneIcon = '<svg class="home-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5-2.5l5 2v4a2 2 0 0 1-2 2a16 16 0 0 1-15-15a2 2 0 0 1 2-2"/></svg>';
   var legalLinks = [
     { href: '/privatumo-politika/', i18n: 'nav.privacy', text: 'Privatumo politika' },
     { href: '/taisykles-ir-salygos/', i18n: 'nav.terms', text: 'Taisyklės ir sąlygos' }
@@ -62,9 +62,15 @@
   var desktopItems = primaryLinks.concat([bookingLink]).map(function (link) {
     return '<li>' + linkHTML(link) + '</li>';
   }).join('');
-  var mobileItems = primaryLinks.concat([bookingLink]).map(function (link) {
+  var mobileItems = primaryLinks.concat([faqLink]).map(function (link) {
     return linkHTML(link);
   }).join('');
+
+  /* Phones: one booking button for the whole site, always in the same place (js/main.js shows it whenever
+     the page itself has none on the screen). On the booking page a call button takes its place. */
+  var phoneAction = isActive(bookingLink.href)
+    ? '<a href="tel:+37060945238" class="header-call" aria-label="Skambinti +370 609 45 238" data-i18n-aria="a11y.call">' + phoneIcon + '</a>'
+    : '<a href="' + bookingLink.href + '" class="header-book" data-i18n="nav.contact" data-header-book>' + bookingLink.text + '</a>';
 
   var headerHTML =
     '<header class="site-header" role="banner">' +
@@ -76,6 +82,7 @@
           '<ul>' + desktopItems + '</ul>' +
           languageDropdownHTML('language-toggle-desktop') +
         '</nav>' +
+        phoneAction +
         '<button class="nav-toggle" type="button" aria-label="Atidaryti meniu" ' +
           'data-i18n-aria="a11y.open_menu" aria-expanded="false" aria-controls="mobile-nav">' +
           '<span class="nav-toggle-line"></span>' +
@@ -85,7 +92,13 @@
       '<nav class="nav-mobile" id="mobile-nav" aria-label="Mobilusis meniu" ' +
         'data-i18n-aria="a11y.mobile_navigation" aria-hidden="true" hidden inert>' +
         mobileItems +
-        languageDropdownHTML('language-toggle-mobile') +
+        '<div class="nav-mobile-foot">' +
+          '<a href="tel:+37060945238" class="nav-mobile-call">' + phoneIcon + '<span>+370 609 45 238</span></a>' +
+          '<button type="button" class="nav-mobile-lang" data-language-switch>' +
+            '<span class="flag-icon flag-us" aria-hidden="true"></span><span class="flag-icon flag-lt" aria-hidden="true"></span>' +
+            '<span data-language-name>English</span>' +
+          '</button>' +
+        '</div>' +
       '</nav>' +
     '</header>';
 

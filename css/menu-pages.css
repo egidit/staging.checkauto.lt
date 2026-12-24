@@ -267,6 +267,9 @@ html:has(.case-modal.is-open) {
   font-weight: 500;
   letter-spacing: -0.01em;
 }
+.case-sheet-verdict {
+  display: none;
+}
 .case-sheet-close {
   position: absolute;
   z-index: 3;
@@ -436,17 +439,36 @@ html:has(.case-modal.is-open) {
   }
 }
 @media (max-width: 759px) {
+  /* Under the site's header: its booking button and menu stay at hand while a case is read. */
   .case-modal {
+    inset: var(--header-height) 0 0;
+    z-index: 990;
     place-items: end stretch;
+    overflow: hidden;
   }
   .case-sheet {
     width: 100%;
     max-height: none;
-    height: calc(100dvh - 1.6rem);
+    height: calc(100dvh - var(--header-height) - 0.5rem);
     border-radius: 26px 26px 0 0;
   }
+  /* The name on the left, what we advised beside it. */
   .case-sheet header {
-    padding: 1.25rem 4.2rem 0.85rem 1.15rem;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: 1.3rem 4.4rem 0.8rem 1.15rem;
+  }
+  .case-sheet h2 small {
+    display: block;
+    margin-top: 0.1rem;
+  }
+  .case-sheet header .gallery-tag,
+  .case-sheet-finding > .advice {
+    display: none;
+  }
+  .case-sheet-verdict {
+    display: block;
+    flex: none;
   }
   .case-sheet header::before {
     content: '';
@@ -469,7 +491,7 @@ html:has(.case-modal.is-open) {
   .case-sheet-photos {
     display: flex;
     gap: 0.5rem;
-    height: min(42dvh, 74vw);
+    height: min(36dvh, 62vw);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;

@@ -10,6 +10,9 @@
   font-weight: inherit;
   color: var(--color-danger-text);
 }
+.gallery-head h1 b.is-good {
+  color: var(--color-success-text);
+}
 /* Filters: the site's own pills, always at hand while the list scrolls */
 .gallery-bar {
   position: sticky;
@@ -223,6 +226,44 @@
   }
 }
 @media (max-width: 699px) {
+  .gallery-head h1 {
+    min-height: 3.24em;
+  }
+  /* Three equal filters; only a chosen long name gives way. */
+  .gallery-bar .container {
+    gap: 0.5rem;
+    overflow: visible;
+  }
+  .gallery-pill {
+    flex: 1 0 auto;
+    justify-content: center;
+    gap: 0.3rem;
+    padding-inline: 0.7rem;
+    color: var(--ink);
+    font-size: 0.9rem;
+  }
+  .gallery-pill.has-value {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .gallery-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gallery-pill svg {
+    flex: none;
+  }
+  /* The heading already says it to the eye; a screen reader still hears the count. */
+  .gallery-tally {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .gallery-tally button {
+    display: none;
+  }
   .gallery-tile {
     --in: 0.35rem;
   }
@@ -298,4 +339,13 @@
 }
 .menu-page section.final-cta {
   margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+@media (max-width: 374px) {
+  .gallery-bar .container {
+    gap: 0.35rem;
+  }
+  .gallery-pill {
+    padding-inline: 0.55rem;
+    font-size: 0.86rem;
+  }
 }

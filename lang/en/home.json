@@ -1,14 +1,13 @@
 {
   "home": {
     "hero": {
+      "next_time": "Earliest",
       "title": "The seller knows what the car hides. After our inspection, so will you.",
       "subtitle": "We come to wherever the car is and check the body, mechanics and electronics. You get the findings in a report with photos."
     },
     "cta": {
       "book": "Book an inspection",
-      "book_short": "Book",
-      "call_label": "Call",
-      "call_aria": "Call +370 609 45 238"
+      "call_label": "Call"
     },
     "evidence": {
       "shown_label": "Dashboard showed",
@@ -21,7 +20,8 @@
       "case9_aria": "Volkswagen Passat, 2.0 TDI, 2015: 126,000 km hidden",
       "case3_aria": "Volkswagen Passat, 2.0 TDI, 2015: 104,000 km hidden",
       "case12_aria": "BMW 5, 520d, 2012: 38,000 km hidden",
-      "case_aria": "{car}: {km} km hidden"
+      "case_aria": "{car}: {km} km hidden",
+      "rolled_back": "Hidden {km}"
     },
     "tally": {
       "title_independent": "We don’t work for sellers.",
@@ -47,11 +47,11 @@
       "found": "What we found",
       "image_unavailable": "Photo unavailable",
       "passat_alt": "Volkswagen Passat and the findings photographed during the inspection",
-      "passat_zoom": "Enlarge image: Volkswagen Passat 2.0 TDI, 2016",
+      "passat_zoom": "Open the inspection: Volkswagen Passat 2.0 TDI, 2016",
       "passat_seller": "Flawless condition, used every day.",
       "passat_found": "The control units recorded 538,000 km and heavy overall wear.",
       "bmw_alt": "BMW 520d and the findings photographed during the inspection",
-      "bmw_zoom": "Enlarge image: BMW 520d, 2015",
+      "bmw_zoom": "Open the inspection: BMW 520d, 2015",
       "bmw_seller": "Well maintained, needs no urgent work.",
       "bmw_found": "Worn front brake discs and tyres, but the car is in good overall condition.",
       "not_recommended": "Not recommended",
@@ -59,11 +59,11 @@
       "more_one": "{count} case in the gallery",
       "more_other": "All {count} cases in the gallery",
       "audi_alt": "Audi A7 and the findings photographed during the inspection",
-      "audi_zoom": "Enlarge image: Audi A7, 2012",
+      "audi_zoom": "Open the inspection: Audi A7, 2012",
       "audi_seller": "Good condition, a few body panels repainted.",
       "audi_found": "Filler under the paint, a makeshift taillight repair and wasp nests behind the trim.",
       "honda_alt": "Honda CR-V and the findings photographed during the inspection",
-      "honda_zoom": "Enlarge image: Honda CR-V, 2015",
+      "honda_zoom": "Open the inspection: Honda CR-V, 2015",
       "honda_seller": "Excellent condition, only a couple of panels repainted.",
       "honda_found": "More body flaws than the seller admitted, but very good technical condition.",
       "previous": "Previous case",

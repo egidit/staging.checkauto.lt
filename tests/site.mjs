@@ -1,4 +1,4 @@
-/* Shared by the browser tests of the services, gallery and about pages: a local copy of the site and a browser. */
+/* Shared by the browser tests of several pages: a local copy of the site and a browser. */
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -32,7 +32,7 @@ export const phone = { viewport: { width: 390, height: 844 }, isMobile: true, ha
 export const desktop = { viewport: { width: 1440, height: 900 } };
 
 /* data: a function that changes the published cases before the page gets them. */
-export async function open(url, { data, before, accept, ...options } = {}) {
+export async function open(url, { data, before, ...options } = {}) {
   const context = await browser.newContext({ ...desktop, ...options });
   const page = await context.newPage();
   const errors = [];
@@ -43,9 +43,10 @@ export async function open(url, { data, before, accept, ...options } = {}) {
     const gallery = JSON.parse(await fs.readFile(path.join(root, 'data/gallery.json'), 'utf8'));
     await page.route('**/data/gallery.json*', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(data(gallery)) }));
   }
+  /* The homepage and the booking form ask for free times; nothing reaches the real booking system. */
+  await page.route('**/*.supabase.co/**', route => route.fulfill({ headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, contentType: 'application/json', body: '{"slots":[]}' }));
   if (before) await before(page);
   await page.goto(base + url);
-  await page.locator(accept ? '[data-consent-accept]' : '[data-consent-reject]').click();
   return { context, page, errors };
 }
 

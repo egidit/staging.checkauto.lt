@@ -15,7 +15,7 @@
   var BOOKING_ENDPOINT = 'https://ddhhhieitupjixynjrry.supabase.co/functions/v1/public-booking';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_E-TFw7kuSofnw-xDmBk54w_0Ld0HTyC';
   var TERMS_TEXT_VERSION = 'terms-2026-10-20.2';
-  var PRIVACY_TEXT_VERSION = 'privacy-2026-10-20';
+  var PRIVACY_TEXT_VERSION = 'privacy-2026-12-24';
   var MARKETING_CONSENT_TEXT_VERSION = 'booking-form-2026-07-02';
 
   var MESSAGES = {
@@ -25,11 +25,17 @@
       busyToday: 'Šiandien esame užimti',
       busyTomorrow: 'Rytoj esame užimti',
       busyDay: 'Šią dieną esame užimti',
-      arrangeDirectly: 'Suderinkime laiką tiesiogiai.',
+      arrangeDirectly: 'Paskambinkite arba parašykite, rasime jums tinkamą laiką.',
       timesUnavailable: 'Nepavyko įkelti laikų',
+      noTimes: 'Suderinkime laiką tiesiogiai',
+      carOrLink: 'Skelbimas arba automobilis',
+      carOnly: 'Automobilis',
+      carOrLinkExample: 'autoplius.lt/… arba VW Passat, 2015',
+      carOnlyExample: 'Markė, modelis, metai',
+      linkAdded: 'Skelbimas iš {host}',
+      emailSuggestion: 'Ar turėjote omenyje {email}?',
       hasTimes: 'yra laisvų laikų',
       noService: 'Čia matysite savo pasirinkimus ir kainą.',
-      noTime: 'Laikas dar nepasirinktas',
       serviceLabel: 'Patikros tipas',
       timeLabel: 'Laikas',
       carLabel: 'Automobilis',
@@ -38,6 +44,15 @@
       priceFrom: 'nuo {price}',
       priceAbout: 'apie {price}',
       travelUnknown: 'Kaune ir iki 20 km nuo miesto kelionė nemokama.',
+      withTravel: 'su kelione',
+      full_inspection: 'Išsami patikra',
+      computer_diagnostics: 'Kompiuterinė diagnostika',
+      address: 'Adresas',
+      addressIfKnown: '(jei žinote)',
+      addressExample: 'Gatvė, aikštelė, salonas',
+      townAndAddress: 'Miestas ir adresas',
+      townAndAddressExample: 'Pvz., Jonava, Kauno g. 5',
+      locationRequired: 'Įrašykite, kur stovi automobilis.',
       travelFree: 'Kelionė Kaune nemokama.',
       travelIncluded: 'Su kelione į {town}. Tikslią kainą suderinsime prieš vizitą.',
       travelAgreed: 'Tikslią kainą su kelione suderinsime prieš vizitą.',
@@ -51,16 +66,19 @@
       emailRequired: 'Įveskite el. pašto adresą.',
       emailInvalid: 'Įveskite tinkamą el. pašto adresą.',
       vehicleRequired: 'Įrašykite, kokį automobilį tikrinsime.',
-      locationRequired: 'Įrašykite, kur stovi automobilis.',
-      listingUrlInvalid: 'Patikrinkite nuorodą, pvz., https://autoplius.lt/…',
       townRequired: 'Pasirinkite miestą.',
-      otherTownRequired: 'Įrašykite miestą arba gyvenvietę.',
       availabilityError: 'Laisvų laikų nepavyko įkelti dėl techninės klaidos. Bandykite dar kartą.',
       connectionError: 'Nepavyko susisiekti su rezervacijos sistema. Patikrinkite interneto ryšį ir bandykite dar kartą.',
       slotUnavailable: 'Pasirinktas laikas nebėra prieinamas. Pasirinkite kitą laiką.',
+      lastSlotTaken: 'Pasirinktas laikas nebėra prieinamas.',
       duplicateRequest: 'Šiam laikui rezervacijos užklausa jau pateikta. Patikrinkite el. paštą dėl jos numerio.',
       requestRejected: 'Rezervacijos duomenų nepavyko priimti. Patikrinkite laukus ir bandykite dar kartą.',
       successReference: 'Užklausos numeris',
+      doneHeld: 'Pasirinktą laiką laikinai užrezervavome jums.',
+      doneAnswer: 'Atsakysime el. paštu {when}.',
+      doneAnswered: 'Atsakymą rasite savo el. pašte.',
+      nextReview: 'Peržiūrėsime užklausą ir patvirtinsime ją el. paštu. Tada rezervacija galios.',
+      nextHeld: 'Kol peržiūrime užklausą, laikas rezervuotas jums. Kai patvirtinsime, rezervacija galios.',
       emailWarning: 'Užklausa išsaugota, tačiau patvirtinimo el. laiško pristatyti nepavyko. Jei jo negaunate, susisiekite ir nurodykite užklausos numerį.',
       rateLimited: 'Išsiųsta per daug užklausų. Bandykite dar kartą vėliau.',
       bookingError: 'Rezervacijos užklausos nepavyko išsiųsti dėl techninės klaidos. Bandykite dar kartą arba rašykite info@checkauto.lt.'
@@ -71,11 +89,17 @@
       busyToday: 'We’re busy today',
       busyTomorrow: 'We’re busy tomorrow',
       busyDay: 'We’re busy that day',
-      arrangeDirectly: 'Let’s arrange a time directly.',
+      arrangeDirectly: 'Call or write to us, and we’ll find a time that suits you.',
       timesUnavailable: 'The times could not be loaded',
+      noTimes: 'Let’s arrange a time directly',
+      carOrLink: 'Listing or car',
+      carOnly: 'Car',
+      carOrLinkExample: 'autoplius.lt/… or VW Passat, 2015',
+      carOnlyExample: 'Make, model, year',
+      linkAdded: 'Listing from {host}',
+      emailSuggestion: 'Did you mean {email}?',
       hasTimes: 'times available',
       noService: 'Your choices and the price will appear here.',
-      noTime: 'No time chosen yet',
       serviceLabel: 'Inspection type',
       timeLabel: 'Time',
       carLabel: 'Car',
@@ -84,6 +108,15 @@
       priceFrom: 'from {price}',
       priceAbout: 'about {price}',
       travelUnknown: 'Travel is free in Kaunas and up to 20 km from the city.',
+      withTravel: 'with travel',
+      full_inspection: 'Full inspection',
+      computer_diagnostics: 'Computer diagnostics',
+      address: 'Address',
+      addressIfKnown: '(if you know it)',
+      addressExample: 'Street, car lot, dealership',
+      townAndAddress: 'Town and address',
+      townAndAddressExample: 'E.g. Jonava, Kauno g. 5',
+      locationRequired: 'Enter where the car is.',
       travelFree: 'Travel is free in Kaunas.',
       travelIncluded: 'Includes travel to {town}. We’ll agree the exact price before the visit.',
       travelAgreed: 'We’ll agree the exact price with travel before the visit.',
@@ -97,16 +130,19 @@
       emailRequired: 'Enter your email address.',
       emailInvalid: 'Enter a valid email address.',
       vehicleRequired: 'Enter which car we should inspect.',
-      locationRequired: 'Enter where the car is.',
-      listingUrlInvalid: 'Check the link, e.g. https://autoplius.lt/…',
       townRequired: 'Choose a town.',
-      otherTownRequired: 'Enter the town or village.',
       availabilityError: 'Available times could not be loaded because of a technical error. Please try again.',
       connectionError: 'Could not connect to the booking system. Check your internet connection and try again.',
       slotUnavailable: 'The selected time is no longer available. Please choose another time.',
+      lastSlotTaken: 'The selected time is no longer available.',
       duplicateRequest: 'A booking request for this time has already been submitted. Check your email for its reference.',
       requestRejected: 'The booking details could not be accepted. Review the form and try again.',
       successReference: 'Request reference',
+      doneHeld: 'We’re holding your chosen time for you.',
+      doneAnswer: 'We’ll email our answer {when}.',
+      doneAnswered: 'You’ll find our answer in your email.',
+      nextReview: 'We’ll review your request and confirm it by email. Your booking is valid from then.',
+      nextHeld: 'While we review your request, the time is held for you. Once we confirm it, the booking is valid.',
       emailWarning: 'Your request was saved, but the confirmation email could not be delivered. If it does not arrive, contact us and quote the request reference.',
       rateLimited: 'Too many requests were sent. Please try again later.',
       bookingError: 'The booking request could not be sent because of a technical error. Please try again or email info@checkauto.lt.'
@@ -205,6 +241,20 @@
     return formatFullDay(dayOf(value)) + ', ' + formatTime(value);
   }
 
+  /* A deadline, because the answer can come any time before it: "šiandien iki 12:30", "iki rytojaus 11:20",
+     "iki pirmadienio 11:00", "iki sausio 12 d. 11:00". */
+  function formatDeadline(value) {
+    var day = dayOf(value);
+    var time = formatTime(value);
+    var days = Math.round((dayToDate(day) - dayToDate(dayOf(Date.now()))) / 864e5);
+    var english = getActiveLang() === 'en';
+    if (days < 1) return english ? 'by ' + time + ' today' : 'šiandien iki ' + time;
+    var name = days < 2 ? (english ? 'tomorrow' : 'rytojaus')
+      : days < 7 ? dayText(day, { weekday: 'long' }).replace(/is$/, 'io')
+        : dayText(day, { month: 'long', day: 'numeric' });
+    return english ? 'by ' + name + ', ' + time : 'iki ' + name + ' ' + time;
+  }
+
   function clearElement(element) {
     while (element.firstChild) element.removeChild(element.firstChild);
   }
@@ -224,6 +274,64 @@
     } else {
       control.removeAttribute('aria-describedby');
     }
+  }
+
+  /* A pasted link, alone or inside the text an app shares with it. */
+  var LINK = /https?:\/\/\S+|www\.\S+|(?:[a-z0-9-]+\.)+[a-z]{2,}\/\S+/i;
+  var MAKES = { bmw: 'BMW', vw: 'Volkswagen', mg: 'MG', ds: 'DS', byd: 'BYD', gmc: 'GMC', mini: 'MINI', seat: 'SEAT', skoda: 'Škoda', kia: 'Kia' };
+  var TWO_WORD_MAKES = { 'mercedes benz': 'Mercedes-Benz', 'land rover': 'Land Rover', 'alfa romeo': 'Alfa Romeo', 'aston martin': 'Aston Martin', 'rolls royce': 'Rolls-Royce' };
+  var LISTING_WORDS = /^(m|l|universalas|sedanas|hecbekas|hečbekas|visureigis|krosoveris|vienaturis|kupe|coupe|kabrioletas|limuzinas|pikapas|kombi|dyzelinas|benzinas|elektra|dujos|hibridas|automatas|automatine|mechanine|parduodu|parduodamas|skelbimas|skelbimai)$/;
+
+  /* ".../volkswagen-passat-2-0-l-universalas-2015-dyzelinas-8210507.html" is "Volkswagen Passat 2.0 l, 2015 m.".
+     Without a readable address the answer is empty, and the visitor writes the name. */
+  function carFromLink(link) {
+    var part;
+    try { part = decodeURIComponent(new URL(link).pathname).split('/').filter(Boolean).pop() || ''; } catch (_) { return ''; }
+    var words = part.replace(/\.html?$/i, '').toLowerCase().split(/[-_\s]+/).filter(Boolean);
+    while (words.length && /^\d{5,}$/.test(words[words.length - 1])) words.pop();
+    while (words.length && LISTING_WORDS.test(words[0])) words.shift();
+    if (!words.length || !/^[a-zà-ž]{2,}$/.test(words[0])) return '';
+
+    var pair = words.slice(0, 2).join(' ');
+    var make = TWO_WORD_MAKES[pair] || MAKES[words[0]] || words[0].charAt(0).toUpperCase() + words[0].slice(1);
+    words = words.slice(TWO_WORD_MAKES[pair] ? 2 : 1);
+    var year = '';
+    var engine = '';
+    var model = [];
+    for (var index = 0; index < words.length; index++) {
+      var word = words[index];
+      if (/^(19[89]\d|20[0-4]\d)$/.test(word)) { year = word; continue; }
+      if (/^\d$/.test(word) && /^\d$/.test(words[index + 1] || '') && words[index + 2] === 'l') { engine = word + '.' + words[index + 1] + ' l'; index += 2; continue; }
+      if (year || engine || LISTING_WORDS.test(word)) continue;
+      var shown = word.length <= 3 || /\d/.test(word) ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1);
+      /* "cx-5", "x-trail", "cr-v": a letter or two belong to what follows. */
+      var last = model[model.length - 1];
+      if (last && /^[A-Z]{1,2}$/.test(last)) model[model.length - 1] = last + '-' + shown;
+      else model.push(shown);
+    }
+    if (!model.length) return '';
+    var name = [make].concat(model.slice(0, 4)).join(' ') + (engine ? ' ' + engine : '');
+    return year ? name + ', ' + year + (getActiveLang() === 'en' ? '' : ' m.') : name;
+  }
+
+  var MAILBOXES = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com', 'inbox.lt', 'one.lt', 'mail.lt'];
+
+  /* One letter wrong, missing, extra or swapped. */
+  function isSlip(typed, right) {
+    if (typed === right || Math.abs(typed.length - right.length) > 1) return false;
+    var start = 0;
+    while (start < typed.length && typed[start] === right[start]) start++;
+    var a = typed.slice(start);
+    var b = right.slice(start);
+    return a.slice(1) === b || a === b.slice(1) || a.slice(1) === b.slice(1) || (a[0] === b[1] && a[1] === b[0] && a.slice(2) === b.slice(2));
+  }
+
+  function correctedEmail(email) {
+    var parts = email.trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/);
+    if (!parts || MAILBOXES.indexOf(parts[2]) !== -1) return '';
+    var right = MAILBOXES.find(function (box) { return isSlip(parts[2], box); }) ||
+      (/^(gmail|icloud)(\.[a-z]*)?$/.test(parts[2]) ? parts[2].split('.')[0] + '.com' : '');
+    return right ? parts[1] + '@' + right : '';
   }
 
   function getHeaders() {
@@ -264,14 +372,14 @@
     else if (visit.kind === 'about') {
       note = message('travelIncluded').replace('{town}', getActiveLang() === 'en' ? town : TOWNS_TO_LT[town] || town);
     }
-    return { text: (key ? message(key) : '{price}'), amount: formatMoney(visit.amount), isFrom: visit.kind === 'from', note: note };
+    return { text: (key ? message(key) : '{price}'), amount: formatMoney(visit.amount), isFrom: visit.kind === 'from', withTravel: visit.kind === 'about', note: note };
   }
 
   /* "nuo 100 €" sets its "nuo" smaller than the amount; "apie 195 €" reads as one figure. */
-  function renderPrice(element, price) {
+  function renderPrice(element, price, isOnCard) {
     clearElement(element);
     if (!price) return;
-    if (!price.isFrom) {
+    if (!price.isFrom && !(isOnCard && price.withTravel)) {
       element.textContent = price.text.replace('{price}', price.amount);
       return;
     }
@@ -279,6 +387,11 @@
     prefix.className = 'booking-price-prefix';
     prefix.textContent = price.text.replace('{price}', '').trim();
     element.append(prefix, ' ' + price.amount);
+    /* On the cards the town changes the price before one's eyes, so they say what is in it. */
+    if (!price.withTravel) return;
+    var travel = prefix.cloneNode();
+    travel.textContent = message('withTravel');
+    element.append(' ', travel);
   }
 
   /* The dark summary card, beside the form and on the final page. Rows without a value are left out. */
@@ -361,9 +474,12 @@
     var nearestButton = find('[data-nearest]');
     var retryButton = find('[data-booking-slot-retry]');
     var linkInput = document.getElementById('contact-listing-url');
+    var linkLine = find('[data-link]');
+    var emailInput = document.getElementById('contact-email');
+    var phoneInput = document.getElementById('contact-phone');
+    var emailSuggestion = find('[data-email-suggest]');
     var vehicleInput = document.getElementById('contact-vehicle');
     var townSelect = find('[data-booking-town]');
-    var otherTownInput = find('[data-booking-other-town]');
     var addressInput = find('[data-booking-address]');
     var locationInput = find('[data-booking-location]');
     var noteInput = document.getElementById('contact-message');
@@ -377,7 +493,8 @@
     var stepsEl = find('[data-steps]');
     var steps = Array.prototype.slice.call(form.querySelectorAll('[data-step]'));
     var stepControls = {
-      3: [linkInput, vehicleInput, townSelect, otherTownInput, addressInput],
+      1: [townSelect],
+      3: [vehicleInput, addressInput],
       4: ['contact-name', 'contact-phone', 'contact-email'].map(function (id) { return document.getElementById(id); }).concat(termsConsent)
     };
 
@@ -387,12 +504,23 @@
     var submitted = null;
     var settleTimer = 0;
     /* What the calendar shows. status: idle, loading, ready, availabilityError or connectionError. */
-    var view = { status: 'idle', slots: [], day: '', month: '', notice: '' };
+    var view = { status: 'idle', slots: [], day: '', notice: '', loadedAt: 0 };
+    var compact = window.matchMedia('(max-width: 559px)');
+    /* What this browser tab remembers of the visit (js/visit.js). */
+    var visit = window.checkautoVisit || { get: function () {}, set: function () {} };
+    var draft = visit.get('booking') || {};
+    var isRestoring = true;
+    /* The same page again: a reload, Back, or a tab the browser had put away. */
+    var arrival = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+    var isReturn = arrival === 'reload' || arrival === 'back_forward' || Boolean(document.wasDiscarded);
 
     try {
-      var requestedService = new URL(window.location.href).searchParams.get('service');
+      /* A link may name the service, but on a return the visitor's own later choice counts. */
+      var requestedService = isReturn && draft.service ? '' : new URL(window.location.href).searchParams.get('service');
       if (requestedService === 'full_inspection' || requestedService === 'computer_diagnostics') {
         serviceSelect.value = requestedService;
+      } else if (draft.service) {
+        serviceSelect.value = draft.service;
       }
     } catch (_) {
       // Keep the default selection when the current URL cannot be parsed.
@@ -411,7 +539,7 @@
     }
 
     function town() {
-      return townSelect.value === 'other' ? otherTownInput.value.trim() : townSelect.value;
+      return townSelect.value === 'other' ? '' : townSelect.value;
     }
 
     function place() {
@@ -442,11 +570,13 @@
         return false;
       }
 
+      if (control === phoneInput && String(control.value).replace(/\D/g, '').length < 8) return false;
+      if (control === emailInput && !/@[^@\s]+\.[^@\s.]{2,}$/.test(control.value.trim())) return false;
       return control.validity.valid;
     }
 
     function isStepDone(step) {
-      if (step === 1) return Boolean(serviceSelect.value);
+      if (step === 1) return Boolean(serviceSelect.value) && isControlValid(townSelect);
       if (step === 2) return Boolean(selectedSlotInput.value);
       return stepControls[step].every(isControlValid);
     }
@@ -455,13 +585,33 @@
       return [1, 2, 3].find(function (step) { return !isStepDone(step); }) || 4;
     }
 
+    /* ---------- Moving the page ---------- */
+
+    /* Where the page is gliding to. A move that starts before it has arrived continues from there, not from halfway. */
+    var headingTo = null;
+    var headingTimer = 0;
+
+    function moveBy(distance) {
+      headingTo = Math.max(0, (headingTo === null ? window.scrollY : headingTo) + distance);
+      window.scrollTo({ top: headingTo, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      window.clearTimeout(headingTimer);
+      headingTimer = window.setTimeout(function () { headingTo = null; }, 800);
+    }
+
+    /* An element's place on the screen once the page has arrived. */
+    function placeOf(element) {
+      var box = element.getBoundingClientRect();
+      var ahead = headingTo === null ? 0 : headingTo - window.scrollY;
+      return { top: box.top - ahead, bottom: box.bottom - ahead };
+    }
+
     /* ---------- Steps ---------- */
 
     function renderSteps() {
       var booking = currentBooking();
       var answers = {
-        1: [serviceTitle(booking.serviceCode)],
-        2: [booking.startAt ? formatVisit(booking.startAt) : ''],
+        1: [booking.serviceCode ? message(booking.serviceCode) : '', townSelect.value ? townSelect.options[townSelect.selectedIndex].text : ''],
+        2: [!booking.startAt ? '' : compact.matches ? formatDay(dayOf(booking.startAt)) + ', ' + formatTime(booking.startAt) : formatVisit(booking.startAt)],
         3: [booking.vehicle, booking.place],
         4: ['']
       };
@@ -484,12 +634,9 @@
 
       serviceButtons.forEach(function (button) {
         button.setAttribute('aria-pressed', String(button.dataset.value === serviceSelect.value));
-        renderPrice(button.querySelector('[data-service-price]'), {
-          text: message('priceFrom'),
-          amount: formatMoney(pricing.base(button.dataset.value)),
-          isFrom: true
-        });
+        renderPrice(button.querySelector('[data-service-price]'), describePrice(button.dataset.value, townSelect.value), true);
       });
+      stepsEl.classList.toggle('is-closed', view.status === 'ready' && !view.slots.length && !selectedSlotInput.value);
       renderChoices();
     }
 
@@ -499,10 +646,10 @@
       var price = describePrice(booking.serviceCode, booking.town);
       booking.service = serviceTitle(booking.serviceCode);
       renderSummary(find('[data-booking-summary]'), booking);
-      find('[data-bar-service]').textContent = booking.service;
+      find('[data-bar-service]').textContent = booking.serviceCode ? message(booking.serviceCode) : '';
       find('[data-bar-time]').textContent = booking.startAt
         ? formatDay(dayOf(booking.startAt)) + ', ' + formatTime(booking.startAt)
-        : message('noTime');
+        : booking.town && booking.town !== 'other' ? booking.town : '';
       renderPrice(find('[data-bar-price]'), price);
       renderBar();
     }
@@ -517,41 +664,116 @@
 
     /* Open a step, and bring it to the top of the screen unless all of it already shows. The other steps fold
        at the same time, so the final position is measured first with the animation switched off. */
-    function goToStep(step) {
+    function goToStep(step, isFromHistory) {
+      /* Every step is a place in the browser's history, so Back returns to the previous one. */
+      var entry = history.state || {};
+      if (!isFromHistory && entry.bookingStep !== step) {
+        try { history.pushState({ bookingStep: step, depth: (entry.depth || 0) + 1 }, ''); } catch (_) {}
+      }
       var before = steps.map(function (element) { return element.className; });
       var target = steps[step - 1];
       openStep = step;
       renderSteps();
+      saveDraft();
       var after = steps.map(function (element) { return element.className; });
       var setClasses = function (names) {
         steps.forEach(function (element, index) { element.className = names[index]; });
         void stepsEl.offsetHeight;
       };
-      var gap = document.querySelector('.site-header').offsetHeight + 18;
-      var scrollBy = function (distance) {
-        window.scrollTo({ top: Math.max(0, window.scrollY + distance), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-      };
+      var gap = document.querySelector('.site-header').offsetHeight + (compact.matches ? 8 : 18);
 
       stepsEl.classList.add('is-measuring');
       void stepsEl.offsetHeight;
-      var top = target.getBoundingClientRect().top;
-      var bottom = target.getBoundingClientRect().bottom;
+      var place = placeOf(target);
+      var visible = window.innerHeight - bar.offsetHeight - gap;
+      var rest = step === 2 && compact.matches ? Math.min(Math.max(0, place.bottom - place.top - visible), placeOf(calendar).top - place.top - 4) : 0;
       setClasses(before);
       stepsEl.classList.remove('is-measuring');
       void stepsEl.offsetHeight;
       setClasses(after);
 
       target.querySelector('h2').focus({ preventScroll: true });
-      if (top < gap - 18 || bottom > window.innerHeight - bar.offsetHeight) scrollBy(top - gap);
+      if (place.top < gap - 8 || place.bottom > window.innerHeight - bar.offsetHeight) moveBy(place.top - gap + rest);
 
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(function () {
         if (openStep !== step || formView.hidden) return;
+        /* On a busy phone the folding may still be on its way. It is finished here, so that everything has its place. */
+        stepsEl.classList.add('is-measuring');
+        void stepsEl.offsetHeight;
+        stepsEl.classList.remove('is-measuring');
         /* Shadows may leave the fold only once it has stopped moving. */
         target.classList.add('is-settled');
-        var settledTop = target.getBoundingClientRect().top;
-        if (settledTop < gap - 4 && target.contains(document.activeElement)) scrollBy(settledTop - gap);
+        var settledTop = placeOf(target).top;
+        if (settledTop < gap - rest - 4 && target.contains(document.activeElement)) moveBy(settledTop - gap + rest);
+        showTimes();
       }, 460);
+    }
+
+    /* ---------- What has been entered stays for the visit: after a reload, the rules page or another app ---------- */
+
+    function saveDraft() {
+      if (isRestoring || submitted) return;
+      var slot = selectedSlotInput.value ? selectedSlot() : null;
+      visit.set('booking', {
+        service: serviceSelect.value,
+        slot: slot || null,
+        vehicle: vehicleInput.value,
+        link: linkInput.value,
+        town: townSelect.value,
+        address: addressInput.value,
+        note: noteInput.value,
+        name: document.getElementById('contact-name').value,
+        phone: phoneInput.value,
+        email: emailInput.value,
+        step: openStep
+      });
+      visit.set('town', townSelect.value === 'other' ? '' : townSelect.value);
+    }
+
+    function restoreDraft() {
+      var put = function (control, value) { if (value && !control.value) control.value = value; };
+      put(vehicleInput, draft.vehicle);
+      put(linkInput, draft.link);
+      /* The town may have been changed on another page since; then the address belongs to the former one. */
+      put(townSelect, visit.get('town') || draft.town);
+      if (townSelect.value === draft.town) put(addressInput, draft.address);
+      put(noteInput, draft.note);
+      put(document.getElementById('contact-name'), draft.name);
+      put(phoneInput, draft.phone);
+      put(emailInput, draft.email);
+      if (noteInput.value) showNote();
+      syncPlace();
+      renderLink();
+    }
+
+    /* ---------- A request whose reply was lost ---------- */
+
+    /* The booking system may have saved it. Until that is known nothing may lead to a second request:
+       sent again with the same answers it is recognised by this record, and its own time only looks taken. */
+    function unansweredRequest() {
+      try { return (JSON.parse(sessionStorage.getItem('checkauto-booking-operation') || 'null') || {}).id || ''; } catch (_) { return ''; }
+    }
+
+    /* Asks whether it has arrived after all, and then shows the final page. */
+    async function recoverRequest() {
+      var id = unansweredRequest();
+      if (!id) return;
+      try {
+        var response = await fetch(BOOKING_ENDPOINT + '?operationId=' + encodeURIComponent(id), { headers: getHeaders(), cache: 'no-store' });
+        var result = await response.json();
+        if (submitted || isSubmitting || !response.ok || !result.booking || !result.booking.reference) return;
+        showDone(result.booking);
+        sessionStorage.removeItem('checkauto-booking-operation');
+      } catch (_) { /* The record stays, so that a later attempt can still find the request. */ }
+    }
+
+    /* The record is a version 4 UUID, also where the browser cannot make one by itself (iOS before 15.4). */
+    function newRequestId() {
+      if (crypto.randomUUID) return crypto.randomUUID();
+      return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (digit) {
+        return (digit ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (digit / 4)))).toString(16);
+      });
     }
 
     /* ---------- Calendar ---------- */
@@ -583,29 +805,52 @@
       return label + ' (' + (offset && offset.value || '') + ')';
     }
 
-    function renderDays(today) {
+    function mondayOf(day) {
+      return addDays(day, -((dayToDate(day).getUTCDay() + 6) % 7));
+    }
+
+    /* The weeks of a month that are not over yet. Days of the neighbouring months complete the first and the last week,
+       and a month that is almost over still shows two weeks. */
+    function weeksOf(month, today) {
+      var first = mondayOf(month + '-01');
+      if (first < mondayOf(today)) first = mondayOf(today);
+      var last = addDays(mondayOf(addDays(addMonths(month, 1) + '-01', -1)), 6);
+      return { first: first, last: last > addDays(first, 13) ? last : addDays(first, 13) };
+    }
+
+    /* The tab is the chosen day's month, so a tap on a paler day of the next month turns to that month. */
+    function renderDays(today, lastMonth) {
       var isReady = view.status === 'ready';
+      var month = view.day.slice(0, 7);
+      var weeks = weeksOf(month, today);
       var free = {};
       view.slots.forEach(function (slot) { free[dayOf(slot.start_at)] = true; });
-      var first = view.month + '-01';
-      var firstColumn = (dayToDate(first).getUTCDay() + 6) % 7 + 1;
       var hadFocus = daysEl.contains(document.activeElement);
 
       clearElement(daysEl);
-      for (var day = first; day.slice(0, 7) === view.month; day = addDays(day, 1)) {
+      for (var day = weeks.first; day <= weeks.last; day = addDays(day, 1)) {
         var button = document.createElement('button');
         var isSelected = isReady && day === view.day;
         button.type = 'button';
         button.dataset.day = day;
         button.textContent = Number(day.slice(8));
-        button.className = 'booking-day' + (free[day] ? ' has-times' : '') + (day === today ? ' is-today' : '');
-        button.disabled = !isReady || (day < today && !free[day]);
+        button.className = 'booking-day' + (free[day] ? ' has-times' : '') + (day === today ? ' is-today' : '') +
+          (day.slice(0, 7) === month ? '' : ' is-other-month');
+        button.disabled = !isReady || (day < today && !free[day]) || day.slice(0, 7) > lastMonth;
         button.tabIndex = isSelected ? 0 : -1;
         button.setAttribute('aria-pressed', String(isSelected));
         button.setAttribute('aria-label', (day === today ? message('today') + ', ' : '') + formatFullDay(day) + (free[day] ? ', ' + message('hasTimes') : ''));
-        if (day === first) button.style.gridColumnStart = firstColumn;
         daysEl.append(button);
         if (isSelected && hadFocus) button.focus({ preventScroll: true });
+      }
+
+      /* The month slides in from the side it lies on. */
+      var before = daysEl.dataset.month;
+      daysEl.dataset.month = month;
+      daysEl.classList.remove('is-next', 'is-previous');
+      if (isReady && before && before !== month && calendar.getAttribute('aria-busy') !== 'true') {
+        void daysEl.offsetWidth;
+        daysEl.classList.add(month > before ? 'is-next' : 'is-previous');
       }
     }
 
@@ -619,8 +864,12 @@
 
       clearElement(slotOptionsEl);
       slotOptionsEl.classList.toggle('is-loading', view.status === 'loading');
-      noticeEl.hidden = !view.notice;
-      noticeEl.textContent = view.notice ? message(view.notice) : '';
+      slotOptionsEl.dataset.columns = view.status === 'loading' || slots.length === 4 || slots.length > 6 ? 4 : slots.length < 3 ? 2 : 3;
+      /* With nothing left to choose from, the notice only says what happened. */
+      var notice = view.notice;
+      if (view.status === 'ready' && !view.slots.length) notice = notice === 'slotUnavailable' ? 'lastSlotTaken' : '';
+      noticeEl.hidden = !notice;
+      noticeEl.textContent = notice ? message(notice) : '';
 
       if (view.status === 'loading') {
         title.textContent = '';
@@ -642,7 +891,7 @@
           slotOptionsEl.append(button);
         });
       } else if (view.status === 'ready') {
-        title.textContent = message(view.day === today ? 'busyToday' : view.day === addDays(today, 1) ? 'busyTomorrow' : 'busyDay');
+        title.textContent = message(!view.slots.length ? 'noTimes' : view.day === today ? 'busyToday' : view.day === addDays(today, 1) ? 'busyTomorrow' : 'busyDay');
         text.textContent = nearest ? formatFullDay(view.day) : message('arrangeDirectly');
       } else {
         title.textContent = '';
@@ -658,6 +907,8 @@
       }
 
       direct.hidden = !(hasFailed || (view.status === 'ready' && !slots.length && !nearest));
+      /* Without any times the calendar has nothing to say, and only the ways to reach us are left. */
+      calendar.classList.toggle('is-empty', !direct.hidden);
       retryButton.hidden = !hasFailed;
       find('[data-direct-phone]').hidden = hasFailed;
     }
@@ -666,17 +917,15 @@
       var today = dayOf(Date.now());
       var days = view.slots.map(function (slot) { return dayOf(slot.start_at); });
       if (!view.day || (view.day < today && !slotsOn(view.day).length)) view.day = days[0] || today;
-      if (!view.month) view.month = view.day.slice(0, 7);
 
-      var firstMonth = [today].concat(days).sort()[0].slice(0, 7);
-      var lastMonth = [addMonths(today.slice(0, 7), 2)].concat(days.map(function (day) { return day.slice(0, 7); })).sort().pop();
-      var title = find('[data-month-title]');
+      var month = view.day.slice(0, 7);
+      var thisMonth = today.slice(0, 7);
+      var lastMonth = [addMonths(thisMonth, 1)].concat(days.map(function (day) { return day.slice(0, 7); })).sort().pop();
       var year = document.createElement('span');
-      year.textContent = view.month.slice(0, 4);
-      clearElement(title);
-      title.append(capitalize(dayText(view.month + '-01', { month: 'long' })) + ' ', year);
-      previousMonth.disabled = view.status !== 'ready' || view.month <= firstMonth;
-      nextMonth.disabled = view.status !== 'ready' || view.month >= lastMonth;
+      year.textContent = month.slice(0, 4);
+      find('[data-month-title]').replaceChildren(capitalize(dayText(month + '-01', { month: 'long' })) + ' ', year);
+      previousMonth.disabled = view.status !== 'ready' || month <= thisMonth;
+      nextMonth.disabled = view.status !== 'ready' || month >= lastMonth;
 
       var weekdays = find('[data-weekdays]');
       clearElement(weekdays);
@@ -687,9 +936,20 @@
         weekdays.append(weekday);
       }
 
+      renderDays(today, lastMonth);
       calendar.setAttribute('aria-busy', String(view.status === 'loading'));
-      renderDays(today);
       renderTimes(today);
+    }
+
+    /* On phones a long month pushes the times down. The page follows, as far as the month's name stays in sight.
+       While the steps are still folding nothing has its place yet; the step asks again once it has settled. */
+    function showTimes() {
+      if (!compact.matches || openStep !== 2 || view.status !== 'ready' || !steps[1].classList.contains('is-settled') || calendar.classList.contains('is-empty')) return;
+      var place = placeOf(calendar);
+      var hidden = place.bottom + 6 - (window.innerHeight - bar.offsetHeight);
+      var room = place.top - document.querySelector('.site-header').offsetHeight - 4;
+      var distance = Math.min(hidden, room);
+      if (distance > 3) moveBy(distance);
     }
 
     /* Choosing another day also clears the time, so the summary never shows a time from a day that is not on screen. */
@@ -699,15 +959,16 @@
         renderChoices();
       }
       view.day = day;
-      view.month = day.slice(0, 7);
       view.notice = '';
+      saveDraft();
       renderCalendar();
       if (shouldFocus) daysEl.querySelector('[data-day="' + day + '"]').focus({ preventScroll: true });
+      showTimes();
     }
 
     function showMonth(change) {
       var today = dayOf(Date.now());
-      var month = addMonths(view.month, change);
+      var month = addMonths(view.day.slice(0, 7), change);
       var freeDay = view.slots.map(function (slot) { return dayOf(slot.start_at); })
         .find(function (day) { return day.slice(0, 7) === month; });
       showDay(freeDay || (month === today.slice(0, 7) ? today : month + '-01'));
@@ -715,10 +976,15 @@
       (button.disabled ? (change > 0 ? previousMonth : nextMonth) : button).focus({ preventScroll: true });
     }
 
-    async function loadAvailability() {
+    /* A refresh asks the same again quietly: what is on the screen stays until the answer, and without one. */
+    async function loadAvailability(chosen, isRefresh) {
       var serviceCode = serviceSelect.value;
-      selectedSlotInput.value = '';
-      view.slots = [];
+      var isLost = false;
+      if (!isRefresh) {
+        selectedSlotInput.value = chosen ? chosen.slot_id : '';
+        view.slots = chosen ? [chosen] : [];
+        if (chosen) view.day = dayOf(chosen.start_at);
+      }
       if (availabilityController) availabilityController.abort();
 
       if (!serviceCode) {
@@ -730,9 +996,11 @@
 
       var controller = new AbortController();
       availabilityController = controller;
-      view.status = 'loading';
-      renderCalendar();
-      renderSteps();
+      if (!isRefresh) {
+        view.status = 'loading';
+        renderCalendar();
+        renderSteps();
+      }
 
       try {
         var response = await fetch(BOOKING_ENDPOINT + '?service=' + encodeURIComponent(serviceCode), {
@@ -745,46 +1013,97 @@
 
         var data = await response.json();
         if (!data || !Array.isArray(data.slots)) throw new Error('availabilityError');
+        if (isRefresh) chosen = selectedSlot();
         view.slots = uniqueAvailabilityTimes(data.slots);
         view.status = 'ready';
-        /* Stay on the day the visitor was looking at while it still has times. */
-        if (!slotsOn(view.day).length) {
-          view.day = '';
-          view.month = '';
+        view.loadedAt = Date.now();
+        if (chosen) {
+          var same = view.slots.find(function (slot) { return slot.start_at === chosen.start_at; });
+          if (!same && (isSubmitting || unansweredRequest())) {
+            same = chosen;
+            view.slots = uniqueAvailabilityTimes(view.slots.concat(chosen));
+          }
+          selectedSlotInput.value = same ? same.slot_id : '';
+          isLost = !same;
         }
+        /* Stay on the day the visitor was looking at while it still has times. */
+        if (!slotsOn(view.day).length) view.day = '';
       } catch (error) {
-        if (error && error.name === 'AbortError') return;
+        if (isRefresh || (error && error.name === 'AbortError')) return;
         view.status = error instanceof Error && error.message === 'availabilityError'
           ? 'availabilityError'
           : 'connectionError';
       }
       if (availabilityController !== controller) return;
+      if (isLost) view.notice = 'slotUnavailable';
       renderCalendar();
+      renderSteps();
+      if (!isRefresh) showTimes();
+      if (isLost && openStep > 2) goToStep(2);
     }
 
     /* ---------- Fields ---------- */
 
-    /* People paste links without the scheme; the booking system expects the whole address. */
-    function completeLink() {
-      var link = linkInput.value.trim();
-      if (link && !/^[a-z][a-z0-9+.-]*:/i.test(link) && /^[^\s/.]+(\.[^\s/.]+)+(\/|$|\?|#)/.test(link)) link = 'https://' + link;
-      if (link !== linkInput.value) linkInput.value = link;
+    /* A link goes to the listing's own (hidden) field, and the car's name takes its place where it can be read
+       from the address. The name can still be changed by hand. */
+    function takeLink() {
+      var text = vehicleInput.value;
+      var found = text.match(LINK);
+      if (!found) {
+        /* The field has room for a link; a name is as long as the booking system takes it. */
+        if (text.length > 180) vehicleInput.value = text.slice(0, 180);
+        return;
+      }
+      var link = found[0].replace(/[),.;]+$/, '');
+      if (!/^https?:/i.test(link)) link = 'https://' + link;
+      var rest = text.replace(found[0], ' ').replace(/\s+/g, ' ').replace(/^\s*(žiūrėk|žiūrėkite|skelbimas|nuoroda|link)?\s*[:–-]?\s*/i, '').trim();
+      linkInput.value = link.slice(0, 500);
+      vehicleInput.value = (carFromLink(link) || (/[a-zà-ž]{2,}/i.test(rest) ? rest : '')).slice(0, 180);
+      renderLink();
+      renderChoices();
+      saveDraft();
+      showAction();
+    }
+
+    /* The line about the listing makes the step taller; the page follows, so its button does not slip under the bar. */
+    function showAction() {
+      var action = steps[openStep - 1].querySelector('.booking-submit');
+      if (!action) return;
+      var hidden = placeOf(action).bottom + 14 - (window.innerHeight - bar.offsetHeight);
+      if (hidden > 0 && hidden < 120) moveBy(hidden);
+    }
+
+    function renderLink() {
+      var host = '';
+      try { host = linkInput.value ? new URL(linkInput.value).hostname.replace(/^(www|m)\./, '') : ''; } catch (_) { linkInput.value = ''; }
+      linkLine.hidden = !host;
+      find('[data-link-text]').textContent = host ? message('linkAdded').replace('{host}', host) : '';
+      find('[data-car-label]').textContent = message(host ? 'carOnly' : 'carOrLink');
+      vehicleInput.placeholder = message(host ? 'carOnlyExample' : 'carOrLinkExample');
+    }
+
+    function suggestEmail() {
+      var better = correctedEmail(emailInput.value);
+      emailSuggestion.hidden = !better;
+      emailSuggestion.dataset.email = better;
+      emailSuggestion.textContent = better ? message('emailSuggestion').replace('{email}', better) : '';
     }
 
     function syncPlace() {
       var isOther = townSelect.value === 'other';
-      otherTownInput.disabled = !isOther;
-      find('[data-other-town-field]').hidden = !isOther;
-      find('[data-address-field]').classList.toggle('booking-field--wide', isOther);
+      /* In a listed town the address can wait; anywhere else we have to know the place. */
+      addressInput.required = isOther;
+      find('[data-address-label]').textContent = message(isOther ? 'townAndAddress' : 'address');
+      find('[data-address-hint]').textContent = isOther ? '*' : message('addressIfKnown');
+      find('[data-address-hint]').className = isOther ? 'required-mark' : 'booking-field-hint';
+      addressInput.placeholder = message(isOther ? 'townAndAddressExample' : 'addressExample');
       locationInput.value = place();
     }
 
     function controlErrorKey(control) {
       var isEmpty = !String(control.value || '').trim();
-      if (control === linkInput) return 'listingUrlInvalid';
       if (control === vehicleInput) return 'vehicleRequired';
       if (control === townSelect) return 'townRequired';
-      if (control === otherTownInput) return 'otherTownRequired';
       if (control === addressInput) return 'locationRequired';
       if (control === termsConsent) return 'chooseLegal';
       if (control.id === 'contact-phone') return isEmpty ? 'phoneRequired' : 'phoneInvalid';
@@ -805,7 +1124,7 @@
 
     /* Show what is missing in a step and move to the first such field. */
     function validateStep(step) {
-      if (step === 3) completeLink();
+      if (step === 3) takeLink();
       var invalid = stepControls[step].filter(function (control) { return !setControlError(control, true); });
       if (!invalid.length) return true;
       invalid[0].focus({ preventScroll: true });
@@ -838,6 +1157,21 @@
       var hasWarning = Boolean(submitted.emailDelivery && submitted.emailDelivery.warning);
       submitted.booking.service = serviceTitle(submitted.booking.serviceCode);
       renderSummary(find('[data-booking-done-summary]'), submitted.booking);
+
+      /* The booking system answers with the time by which the request is reviewed. It counts the answer time and
+         the working hours set in the admin panel, and an unanswered request expires at that very moment. */
+      var intro = find('[data-done-intro]');
+      var isWaiting = Boolean(submitted.answerBy) && new Date(submitted.answerBy) > Date.now();
+      clearElement(intro);
+      if (isWaiting) {
+        var when = document.createElement('strong');
+        var parts = message('doneAnswer').split('{when}');
+        when.textContent = formatDeadline(submitted.answerBy) + parts[1];
+        intro.append(parts[0], when);
+      } else {
+        intro.textContent = message(submitted.answerBy ? 'doneAnswered' : 'doneHeld');
+      }
+      find('[data-done-review]').textContent = message(isWaiting ? 'nextHeld' : 'nextReview');
       warning.hidden = !hasWarning;
       warning.textContent = hasWarning ? message('emailWarning') : '';
     }
@@ -846,11 +1180,25 @@
     function showDone(data, booking) {
       submitted = {
         emailDelivery: data.emailDelivery,
+        answerBy: data.pendingExpiresAt || '',
         booking: Object.assign({}, booking, {
           startAt: data.requestedStartAt || (booking && booking.startAt) || '',
           reference: String(data.reference)
         })
       };
+      visit.set('booking', '');
+      visit.set('booked', {
+        data: {
+          reference: data.reference,
+          requestedStartAt: data.requestedStartAt,
+          pendingExpiresAt: data.pendingExpiresAt,
+          emailDelivery: { warning: Boolean(data.emailDelivery && data.emailDelivery.warning) }
+        },
+        booking: booking || null
+      });
+      /* Back from here leaves the page instead of walking through the finished steps. */
+      var depth = (history.state || {}).depth || 0;
+      if (depth) { try { history.go(-depth); } catch (_) {} }
       renderDone();
       formView.hidden = true;
       doneView.hidden = false;
@@ -875,23 +1223,35 @@
           observedServiceValue = serviceSelect.value;
           view.notice = '';
           view.day = '';
-          view.month = '';
           loadAvailability();
+        }
+        /* Without a town there is no price yet: the list opens, and the choice then leads on. */
+        if (!setControlError(townSelect, true)) {
+          renderSteps();
+          townSelect.focus({ preventScroll: true });
+          try { townSelect.showPicker(); } catch (_) {}
+          return;
         }
         goToStep(nextStep());
       });
     });
 
     steps.forEach(function (element) {
-      element.querySelector('[data-step-edit]').addEventListener('click', function () {
-        goToStep(Number(element.dataset.step));
+      /* The whole finished row opens the step again; "Keisti" in it is its button. */
+      element.querySelector('.booking-step-head').addEventListener('click', function () {
+        if (element.classList.contains('is-done')) goToStep(Number(element.dataset.step));
       });
     });
 
     previousMonth.addEventListener('click', function () { showMonth(-1); });
     nextMonth.addEventListener('click', function () { showMonth(1); });
-    nearestButton.addEventListener('click', function () { showDay(nearestButton.dataset.day, true); });
-    retryButton.addEventListener('click', function () { loadAvailability(); });
+    /* The button names a day and a time, so it books exactly that. */
+    nearestButton.addEventListener('click', function () {
+      var slot = slotsOn(nearestButton.dataset.day)[0];
+      showDay(nearestButton.dataset.day);
+      chooseTime(String(slot.slot_id));
+    });
+    retryButton.addEventListener('click', function () { loadAvailability(selectedSlot()); });
 
     daysEl.addEventListener('click', function (event) {
       var button = event.target.closest('[data-day]');
@@ -905,29 +1265,123 @@
       var day = addDays(event.target.dataset.day, change);
       var month = day.slice(0, 7);
       if (day < dayOf(Date.now()) && !slotsOn(day).length) return;
-      if ((month < view.month && previousMonth.disabled) || (month > view.month && nextMonth.disabled)) return;
+      if ((month < view.day.slice(0, 7) && previousMonth.disabled) || (month > view.day.slice(0, 7) && nextMonth.disabled)) return;
       showDay(day, true);
     });
 
     slotOptionsEl.addEventListener('click', function (event) {
       var button = event.target.closest('[data-slot-id]');
-      if (!button) return;
-      selectedSlotInput.value = button.dataset.slotId;
+      if (button) chooseTime(button.dataset.slotId);
+    });
+
+    function chooseTime(id) {
+      selectedSlotInput.value = id;
       view.notice = '';
       noticeEl.hidden = true;
       slotOptionsEl.querySelectorAll('[data-slot-id]').forEach(function (item) {
-        item.setAttribute('aria-pressed', String(item === button));
+        item.setAttribute('aria-pressed', String(item.dataset.slotId === id));
       });
       renderChoices();
+      saveDraft();
       window.setTimeout(function () {
         if (openStep === 2 && selectedSlotInput.value) goToStep(nextStep());
       }, reduceMotion.matches ? 0 : 220);
+    }
+
+    /* What appears when a field is left moves the page down, so it waits until the tap that left the field has landed.
+       Someone who is back in the field by then is still writing. */
+    function whenLeft(field, action) {
+      field.addEventListener('blur', function () {
+        window.setTimeout(function () { if (document.activeElement !== field) action(); }, 300);
+      });
+    }
+
+    /* Pasted, also from a phone keyboard's clipboard, which only looks like fast typing: read at once.
+       Typed: read when the field is left, or half an address would be taken. */
+    vehicleInput.addEventListener('input', function (event) {
+      var type = event.inputType || '';
+      if (/^insert(FromPaste|FromDrop|ReplacementText)$/.test(type) || (type === 'insertText' && (event.data || '').length > 8)) takeLink();
+    });
+    whenLeft(vehicleInput, takeLink);
+    find('[data-link-remove]').addEventListener('click', function () {
+      linkInput.value = '';
+      renderLink();
+      saveDraft();
+      vehicleInput.focus();
     });
 
-    linkInput.addEventListener('blur', completeLink);
+    /* Numbers copied from contacts and web pages can carry invisible marks, special spaces and dashes. */
+    phoneInput.addEventListener('input', function () {
+      var plain = phoneInput.value
+        .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')
+        .replace(/[\u00A0\u2000-\u200A\u202F]/g, ' ')
+        .replace(/[\u2010-\u2015\u2212]/g, '-');
+      if (plain !== phoneInput.value) phoneInput.value = plain;
+    });
+
+    whenLeft(emailInput, suggestEmail);
+    emailInput.addEventListener('input', function () { emailSuggestion.hidden = true; });
+    emailSuggestion.addEventListener('click', function (event) {
+      emailInput.value = emailSuggestion.dataset.email;
+      /* With the keyboard the focus needs a place; after a tap it would only open the phone's keyboard again. */
+      if (event.detail === 0) emailInput.focus();
+      emailSuggestion.hidden = true;
+      setControlError(emailInput, true);
+      saveDraft();
+    });
+
+    /* "Next" on the keyboard goes to the next empty field. On the last one it continues, but on a phone the last step's
+       keyboard only closes, because it covers the consents that are still to be read. */
+    form.addEventListener('keydown', function (event) {
+      var field = event.target;
+      if (event.key !== 'Enter' || field.tagName !== 'INPUT' || field.type === 'checkbox') return;
+      if (field === vehicleInput) takeLink();
+      var fields = stepControls[openStep].filter(function (item) {
+        return item && item.type !== 'checkbox' && !item.disabled;
+      });
+      var next = fields.slice(fields.indexOf(field) + 1).find(function (item) { return !item.value || item === addressInput; });
+      if (next) {
+        event.preventDefault();
+        next.focus();
+      } else if (openStep === 4 && window.matchMedia('(pointer: coarse)').matches) {
+        event.preventDefault();
+        field.blur();
+      }
+    });
+
+    /* A swipe over the days turns the month, like in the phone's own calendar. */
+    var swipeStart = null;
+    calendar.querySelector('.booking-month').addEventListener('touchstart', function (event) {
+      swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    calendar.querySelector('.booking-month').addEventListener('touchend', function (event) {
+      if (!swipeStart) return;
+      var x = event.changedTouches[0].clientX - swipeStart.clientX;
+      var y = event.changedTouches[0].clientY - swipeStart.clientY;
+      swipeStart = null;
+      if (Math.abs(x) < 48 || Math.abs(x) < Math.abs(y) * 1.5) return;
+      var button = x < 0 ? nextMonth : previousMonth;
+      if (!button.disabled) button.click();
+    });
+    if (compact.addEventListener) compact.addEventListener('change', renderSteps);
+
+    window.addEventListener('popstate', function (event) {
+      if (submitted || !event.state || !event.state.bookingStep) return;
+      goToStep(Math.min(event.state.bookingStep, nextStep()), true);
+    });
+    /* Arrow keys change a closed list at every press, so with the keyboard the step waits for its button. */
+    var isByKeyboard = false;
+    townSelect.addEventListener('keydown', function () { isByKeyboard = true; });
+    townSelect.addEventListener('pointerdown', function () { isByKeyboard = false; });
     townSelect.addEventListener('change', function () {
+      /* An address belongs to its town. */
+      addressInput.value = '';
       syncPlace();
-      if (townSelect.value === 'other') otherTownInput.focus();
+      setControlError(townSelect, true);
+      renderSteps();
+      if (openStep === 1 && isStepDone(1) && !isByKeyboard) {
+        window.setTimeout(function () { if (openStep === 1) goToStep(nextStep()); }, reduceMotion.matches ? 0 : 450);
+      }
     });
 
     find('[data-note-toggle]').addEventListener('click', function () {
@@ -946,6 +1400,7 @@
         if (event.target.hasAttribute('aria-invalid')) setControlError(event.target, true);
         if (statusEl.dataset.messageKey) setFormStatus('');
         renderChoices();
+        saveDraft();
       });
     });
 
@@ -999,7 +1454,7 @@
         var fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload)))),function(byte){return byte.toString(16).padStart(2,'0');}).join('');
         var operation=null;
         try {operation=JSON.parse(sessionStorage.getItem('checkauto-booking-operation') || 'null');} catch(_) {}
-        if(!operation || operation.fingerprint!==fingerprint) operation={id:crypto.randomUUID(),fingerprint:fingerprint};
+        if(!operation || operation.fingerprint!==fingerprint) operation={id:newRequestId(),fingerprint:fingerprint};
         payload.operationId=operation.id;
         try {sessionStorage.setItem('checkauto-booking-operation',JSON.stringify(operation));} catch(_) {}
 
@@ -1081,6 +1536,17 @@
     }
 
     window.addEventListener('pageshow', adoptRestoredValues);
+
+    /* Phones keep tabs open for days. Someone who comes back sees the times that are free now,
+       and the answer's "today" and "tomorrow" on the final page stay true. */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      if (submitted) renderDone();
+      else if (!isSubmitting && view.status === 'ready' && Date.now() - view.loadedAt > 3e5) {
+        if (unansweredRequest()) recoverRequest();
+        loadAvailability(null, true);
+      }
+    });
     [100, 500, 1500].forEach(function (delay) { setTimeout(adoptRestoredValues, delay); });
 
     function refreshTexts() {
@@ -1091,7 +1557,12 @@
       if (submitted) renderDone();
     }
 
-    window.addEventListener('checkauto:languagechange', refreshTexts);
+    window.addEventListener('checkauto:languagechange', function () {
+      renderLink();
+      syncPlace();
+      if (!emailSuggestion.hidden) suggestEmail();
+      refreshTexts();
+    });
     window.addEventListener('checkauto:pricechange', refreshTexts);
 
     var watchedBanner = null;
@@ -1109,23 +1580,30 @@
 
     /* A service in the link skips the first question. The page opens in that state, without animating. */
     stepsEl.classList.add('is-measuring');
-    if (serviceSelect.value) openStep = 2;
-    syncPlace();
-    loadAvailability();
+    restoreDraft();
+    var savedSlot = draft.slot && draft.service === serviceSelect.value ? draft.slot : null;
+    isRestoring = false;
+    loadAvailability(savedSlot);
+    /* On a return the same step is open; someone who comes from elsewhere goes on with the first unfinished one. */
+    openStep = isReturn && draft.step ? Math.min(draft.step, nextStep()) : nextStep();
+    renderSteps();
+    try { history.replaceState({ bookingStep: openStep, depth: (history.state || {}).depth || 0 }, ''); } catch (_) {}
+    var booked = visit.get('booked');
+    if (booked && isReturn) showDone(booked.data, booked.booking);
+    else visit.set('booked', '');
     steps[openStep - 1].classList.add('is-settled');
     window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () { stepsEl.classList.remove('is-measuring'); });
+      window.requestAnimationFrame(function () {
+        stepsEl.classList.remove('is-measuring');
+        /* A booking that goes on from a later step starts there when all of it does not fit under the finished ones. */
+        var box = steps[openStep - 1].getBoundingClientRect();
+        if (openStep > 1 && !submitted && window.scrollY < 80 && box.bottom > window.innerHeight - bar.offsetHeight) {
+          window.scrollTo({ top: box.top + window.scrollY - document.querySelector('.site-header').offsetHeight - 8, behavior: 'instant' });
+        }
+      });
     });
 
-    (async function(){
-      try {
-        var operation=JSON.parse(sessionStorage.getItem('checkauto-booking-operation') || 'null');
-        if(!operation?.id) return;
-        var response=await fetch(BOOKING_ENDPOINT+'?operationId='+encodeURIComponent(operation.id),{headers:getHeaders(),cache:'no-store'});
-        var result=await response.json();
-        if(response.ok && result.booking?.reference){showDone(result.booking);sessionStorage.removeItem('checkauto-booking-operation');}
-      } catch(_) { /* Keep the capability so a later retry can recover the saved request. */ }
-    })();
+    recoverRequest();
   }
 
   if (document.readyState === 'loading') {

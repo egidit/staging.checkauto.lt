@@ -3,7 +3,7 @@
    
    Lithuanian (lt) is the default language, hardcoded in HTML.
    English translations are loaded from /lang/en/common.json + per-page JSON.
-   Language preference is stored only with optional-storage consent.
+   js/cookie-consent.js decides how long the chosen language is remembered.
    
    No dependencies. No build step. Pure vanilla JS.
    ========================================================================== */
@@ -243,7 +243,7 @@
     const timeout = controller
       ? window.setTimeout(function () { controller.abort(); }, TRANSLATION_TIMEOUT_MS)
       : 0;
-    return fetch('/lang/' + lang + '/' + name + '.json?v=20261223-1', controller ? { signal: controller.signal } : undefined)
+    return fetch('/lang/' + lang + '/' + name + '.json?v=20261224-1', controller ? { signal: controller.signal } : undefined)
       .then(function (res) {
         if (!res.ok) throw new Error('Translation request failed: ' + res.status);
         return res.json();
@@ -279,7 +279,7 @@
   }
 
   /**
-   * Set the active language, remember it only with consent, and re-render text.
+   * Set the active language, remember it, and re-render text.
    * Lithuanian is restored from the original DOM snapshot (no JSON needed).
    * Other languages are fetched from /lang/{lang}/ JSON files.
    */

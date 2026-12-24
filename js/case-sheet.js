@@ -89,7 +89,7 @@ checkautoPage.sheet = (function () {
       first = dir ? 0 : o.part || 0,
       order = [first, ...[0, 1, 2, 3].filter(k => k !== first)];
     sh.classList.toggle('gallery-card--recommended', c.yes);
-    sh.innerHTML = `<header><h2 id="ct" tabindex="-1">${esc(name)} <small>${esc(rest.join(', '))}</small></h2><span class="gallery-tag gallery-tag--${c.cat}">${esc(c.tag)}</span></header><button type="button" class="case-sheet-close" aria-label="${esc(t('cases.close', 'Uždaryti'))}">${icon('<path d="m6 6 12 12M18 6 6 18"/>', 20)}</button>
+    sh.innerHTML = `<header><h2 id="ct" tabindex="-1">${esc(name)} <small>${esc(rest.join(', '))}</small></h2><span class="gallery-tag gallery-tag--${c.cat}">${esc(c.tag)}</span><span class="case-sheet-verdict">${verdict(c.yes, c.yes ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'))}</span></header><button type="button" class="case-sheet-close" aria-label="${esc(t('cases.close', 'Uždaryti'))}">${icon('<path d="m6 6 12 12M18 6 6 18"/>', 20)}</button>
     <div class="case-sheet-body"><div class="case-sheet-count" aria-hidden="true">1 / 4</div><div class="case-sheet-photos" role="group" aria-label="${esc(t('cases.photos', 'Nuotraukos'))}">${order.map((k, n) => `<button type="button" data-p="${k}"${n ? '' : ' class="is-front"'} aria-label="${esc(k ? t('cases.photo_detail', 'Detalės nuotrauka {n} iš 3', { n: k }) : t('cases.photo_car', 'Automobilio nuotrauka'))}">${photo(c, k)}</button>`).join('')}</div>
     <div class="case-sheet-text"><div class="case-sheet-claim"><div class="case-said"><span class="case-avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"/></svg></span><div class="case-bubble"><p class="gallery-detail-label">${esc(t('cases.seller_said', 'Pardavėjas sakė'))}</p><blockquote class="case-quote"><p>${esc(c.seller)}</p></blockquote></div></div>${c.odo ? `<div class="odo-card"><div>${c.odo.shown ? `<span><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span></span>` : ''}<span><small>${esc(c.odo.shown ? t('cases.actual', 'Tikroji rida') : t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is></span></span></div></div>` : ''}</div>
     <div class="case-sheet-finding"><div class="case-note"><p class="gallery-detail-label">${esc(t('cases.we_found', 'Ką radome'))}</p><h3>${esc(nb(c.headline))}</h3><p class="case-found">${esc(nb(c.found))}</p></div>${verdict(c.yes, c.verdict)}</div></div></div>
@@ -165,6 +165,7 @@ checkautoPage.sheet = (function () {
     fade.set(calm ? 1 : 0);
     document.documentElement.style.setProperty('--scrollbar', innerWidth - document.documentElement.clientWidth + 'px');
     box.classList.add('is-open');
+    document.body.classList.add('case-open');
     sh.style.transform = 'none';
     const big = $('.is-front', sh),
       to = rect(big);
@@ -199,6 +200,7 @@ checkautoPage.sheet = (function () {
     pushed = false;
     const end = () => {
       box.classList.remove('is-open');
+      document.body.classList.remove('case-open');
       sh.innerHTML = '';
       dispatchEvent(new Event('checkauto:caseclosed'));
       const h = home || (src && src.closest('button,a'));

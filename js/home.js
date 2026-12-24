@@ -104,25 +104,10 @@
       image.hidden = true;
       image.dataset.unavailable = 'true';
       image.parentElement.querySelector('.home-case-unavailable').hidden = false;
-      var zoom = image.parentElement.querySelector('[data-case-zoom]');
-      if (zoom) zoom.remove();
     }
 
     image.addEventListener('error', hideUnavailableImage);
     if (image.complete && image.naturalWidth === 0) hideUnavailableImage();
-  });
-
-  /* Case photos open in the same lightbox as the gallery. */
-  document.querySelectorAll('[data-case-image]').forEach(function (media) {
-    var image = media.querySelector('img');
-    var zoom = media.querySelector('[data-case-zoom]');
-    if (!window.checkautoLightbox) {
-      zoom.remove();
-      return;
-    }
-    zoom.addEventListener('click', function () {
-      window.checkautoLightbox.open(zoom, image, image.alt);
-    });
   });
 
   /* Cases on phones: arrows and dots for the row that swipes sideways. */
@@ -192,6 +177,7 @@
       caseButtons.forEach(function (other) {
         other.setAttribute('aria-pressed', String(other === button));
       });
+      renderButtonLabels();
       caseDetails.forEach(function (detail) {
         detail.hidden = detail.dataset.evidenceCase !== button.dataset.case;
       });
@@ -213,7 +199,11 @@
 
     var renderButtonLabels = function () {
       caseButtons.forEach(function (button) {
-        button.textContent = '+' + formatNumber(Number(button.dataset.actual) - Number(button.dataset.shown));
+        /* The chosen one says what the number is; the others follow from it. */
+        var hidden = formatNumber(Number(button.dataset.actual) - Number(button.dataset.shown));
+        button.textContent = button.getAttribute('aria-pressed') === 'true'
+          ? translate('home.evidence.rolled_back', 'Atsukta {km}').replace('{km}', hidden)
+          : '+' + hidden;
       });
     };
 
@@ -378,7 +368,13 @@
       priceInput.style.setProperty('--fill', ((value - min) / (max - min) * 100) + '%');
     };
 
-    priceTown.addEventListener('change', renderPrice);
+    /* The town goes along to the booking form and to the services page. */
+    var visit = window.checkautoVisit;
+    if (visit && visit.get('town') && priceTown.querySelector('option[value="' + visit.get('town') + '"]')) priceTown.value = visit.get('town');
+    priceTown.addEventListener('change', function () {
+      if (visit) visit.set('town', priceTown.value);
+      renderPrice();
+    });
     priceInput.addEventListener('input', renderPrice);
     window.addEventListener('checkauto:languagechange', renderPrice);
     window.addEventListener('checkauto:pricechange', renderPrice);
@@ -412,15 +408,11 @@
       return Boolean(element && element.closest && element.closest(INSIDE_SELECTOR));
     };
 
-    /* The mobile booking bar and the cookie banner sit fixed over the bottom of the screen. */
+    /* The cookie window, when it is switched on, sits fixed over the bottom of the screen. */
     var coveredFromBelow = function () {
-      var bottom = window.innerHeight;
-      document.querySelectorAll('[data-sticky-cta].is-visible, .cookie-banner:not([hidden])').forEach(function (element) {
-        if (getComputedStyle(element).position !== 'fixed') return;
-        var top = element.getBoundingClientRect().top;
-        if (top > 0) bottom = Math.min(bottom, top);
-      });
-      return bottom;
+      var banner = document.querySelector('.cookie-banner:not([hidden])');
+      var top = banner && getComputedStyle(banner).position === 'fixed' ? banner.getBoundingClientRect().top : 0;
+      return top > 0 ? Math.min(window.innerHeight, top) : window.innerHeight;
     };
 
     var overlaps = function (a, b) {
@@ -675,51 +667,6 @@
     else window.addEventListener('resize', layout);
     layout();
     pictures.forEach(function (picture) { picture.addEventListener('load', layout); });
-  }
-
-  /* Mobile booking bar: visible between the hero actions and the final call to action. */
-  var sticky = document.querySelector('[data-sticky-cta]');
-  var heroActions = document.querySelector('[data-hero-actions]');
-  var finalCta = document.querySelector('[data-final-cta]');
-  if (sticky && heroActions && finalCta) {
-    var stickyFrame = 0;
-    var watchedBanner = null;
-    var bannerObserver = new MutationObserver(function () { requestSticky(); });
-
-    var cookieBannerOpen = function () {
-      var banner = document.querySelector('.cookie-banner');
-      return Boolean(banner && !banner.hidden);
-    };
-
-    var updateSticky = function () {
-      stickyFrame = 0;
-      var pastHero = heroActions.getBoundingClientRect().bottom < 0;
-      var beforeFinal = finalCta.getBoundingClientRect().top > window.innerHeight;
-      var blocked = cookieBannerOpen() || document.body.classList.contains('nav-open');
-      sticky.classList.toggle('is-visible', pastHero && beforeFinal && !blocked);
-    };
-
-    var requestSticky = function () {
-      if (!stickyFrame) stickyFrame = window.requestAnimationFrame(updateSticky);
-    };
-
-    var watchBanner = function () {
-      var banner = document.querySelector('.cookie-banner');
-      if (banner && banner !== watchedBanner) {
-        watchedBanner = banner;
-        bannerObserver.observe(banner, { attributes: true, attributeFilter: ['hidden'] });
-      }
-    };
-
-    new MutationObserver(function () {
-      watchBanner();
-      requestSticky();
-    }).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
-
-    window.addEventListener('scroll', requestSticky, { passive: true });
-    window.addEventListener('resize', requestSticky);
-    watchBanner();
-    requestSticky();
   }
 
   /* Gallery figures: counts and odometer rollbacks computed from the published cases.
