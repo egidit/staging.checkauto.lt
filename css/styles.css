@@ -3555,12 +3555,7 @@ p {
     clip-path: inset(50%);
   }
 
-  .home-evidence-buttons {
-    flex-wrap: nowrap;
-  }
-
   .home-evidence-buttons button {
-    padding-inline: clamp(0.55rem, 5.2vw - 0.5rem, 0.85rem);
     white-space: nowrap;
   }
 
@@ -3587,11 +3582,25 @@ p {
 
 }
 
-@media (max-width: 349px) {
+/* The three buttons share one row exactly. Should the numbers ever grow too long for it, one moves to a second row. */
+@media (min-width: 350px) and (max-width: 429px) {
   .home-evidence-buttons {
-    flex-wrap: wrap;
+    gap: 0.35rem;
   }
 
+  .home-evidence-buttons button {
+    flex: 1 1 auto;
+    padding-inline: 0.45rem;
+  }
+}
+
+@media (max-width: 374px) {
+  .home-evidence {
+    padding-inline: 1rem;
+  }
+}
+
+@media (max-width: 349px) {
   .home-next {
     right: 0;
   }

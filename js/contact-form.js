@@ -255,6 +255,11 @@
     return english ? 'by ' + name + ', ' + time : 'iki ' + name + ' ' + time;
   }
 
+  /* "2015 m." and "2.0 l" stay on one line. */
+  function keepUnits(text) {
+    return String(text || '').replace(/(\d) (m\.|l)(?=[\s,]|$)/g, '$1\u00a0$2');
+  }
+
   function clearElement(element) {
     while (element.firstChild) element.removeChild(element.firstChild);
   }
@@ -406,7 +411,7 @@
     [
       ['serviceLabel', booking.service],
       ['timeLabel', booking.startAt ? formatVisit(booking.startAt) : ''],
-      ['carLabel', booking.vehicle],
+      ['carLabel', keepUnits(booking.vehicle)],
       ['placeLabel', booking.place]
     ].forEach(function (item) {
       if (!item[1]) return;
@@ -612,7 +617,7 @@
       var answers = {
         1: [booking.serviceCode ? message(booking.serviceCode) : '', townSelect.value ? townSelect.options[townSelect.selectedIndex].text : ''],
         2: [!booking.startAt ? '' : compact.matches ? formatDay(dayOf(booking.startAt)) + ', ' + formatTime(booking.startAt) : formatVisit(booking.startAt)],
-        3: [booking.vehicle, booking.place],
+        3: [keepUnits(booking.vehicle), booking.place],
         4: ['']
       };
 

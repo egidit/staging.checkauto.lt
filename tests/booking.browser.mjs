@@ -42,8 +42,9 @@ async function open({ query = '', lang = 'lt', replies = [], slots = freeTimes, 
   const requests = [];
   page.setDefaultTimeout(8000);
   page.on('pageerror', error => errors.push(error.message));
-  /* The fake clock also hides how the page was opened (a link, a reload, Back), and the page needs to know that. */
-  await page.addInitScript(() => { window.openedBy = performance.getEntriesByType('navigation'); });
+  /* The fake clock also hides how the page was opened (a link, a reload, Back), and the page needs to know that.
+     This early Safari knows it only by the older name. */
+  await context.addInitScript(() => { window.openedBy = [{ type: ['navigate', 'reload', 'back_forward'][performance.navigation.type] }]; });
   await page.clock.setFixedTime(new Date(now));
   await page.addInitScript(() => { performance.getEntriesByType = () => window.openedBy; });
   await page.route('**/*.supabase.co/**', async route => {
@@ -75,8 +76,16 @@ async function open({ query = '', lang = 'lt', replies = [], slots = freeTimes, 
   };
   const flow = {
     chooseService: async (code, town = 'Kaunas') => {
-      await page.selectOption('#contact-town', town);
-      await page.locator(`[data-service-option][data-value="${code}"]`).click();
+      const card = page.locator(`[data-service-option][data-value="${code}"]`);
+      const isTown = await page.inputValue('#contact-town') === town;
+      /* Once there is a service, the town leads on by itself. */
+      if (!isTown && await page.locator('[data-service-option][aria-pressed="true"]').count()) {
+        await card.click();
+        await page.selectOption('#contact-town', town);
+      } else {
+        if (!isTown) await page.selectOption('#contact-town', town);
+        await card.click();
+      }
       await step(2);
     },
     chooseTime: async (day, index = 0) => {
@@ -850,6 +859,7 @@ const tests = {
       await openStepShows(4);
       await check('contact details');
       await send();
+      await rest(page);
       await check('errors');
       await introduce();
       await check('filled in');

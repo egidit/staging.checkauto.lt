@@ -57,16 +57,23 @@ export const setLanguage = async (page, lang) => {
   await until(page, lang => document.documentElement.lang === lang, lang);
 };
 
-/* Clicks a place on the screen once it stands still, as a hand would, without scrolling the page first. */
-export async function press(page, locator, touch) {
+/* The place of something once it stands still, counted in drawn frames, because a busy computer draws few of them. */
+export async function still(page, locator) {
   let box = await locator.boundingBox();
   for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(60);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const next = await locator.boundingBox();
-    const still = box && next && Math.abs(box.x - next.x) + Math.abs(box.y - next.y) < 0.5;
+    const isStill = box && next && Math.abs(box.x - next.x) + Math.abs(box.y - next.y) < 0.5;
     box = next;
-    if (still) break;
+    if (isStill) break;
   }
+  return box;
+}
+
+/* Clicks a place on the screen once it stands still, as a hand would, without scrolling the page first. */
+export async function press(page, locator, touch) {
+  const box = await still(page, locator);
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
   if (touch) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);

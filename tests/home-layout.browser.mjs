@@ -329,12 +329,15 @@ try {
   assert.equal(await isOpen(), true, 'Tapping inside the popover keeps it open');
   await touch.page.locator('#home-spot-mechanics').tap();
   assert.equal(await isOpen(), true, 'Tapping the open hotspot again keeps the popover open');
+  /* A tap may bring the page into motion, so the popover is measured again once it stands still. */
+  await touch.page.waitForTimeout(600);
+  const pressBox = await touchTip.boundingBox();
   const cdp = await touch.context.newCDPSession(touch.page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: tipBox.x + 20, y: tipBox.y + 20 }] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 4, y: tipBox.y + 20 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pressBox.x + 20, y: pressBox.y + 20 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 4, y: pressBox.y + 20 }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   assert.equal(await isOpen(), true, 'Pressing inside and releasing outside keeps the popover open');
-  await touch.page.touchscreen.tap(4, tipBox.y + tipBox.height + 40);
+  await touch.page.touchscreen.tap(4, pressBox.y + pressBox.height + 40);
   assert.equal(await isOpen(), false, 'Tapping outside closes the popover');
   for (const block of ['start', 'end']) {
     await touch.page.locator('.home-scope-stage').evaluate((stage, block) => stage.scrollIntoView({ block, behavior: 'instant' }), block);
@@ -395,6 +398,23 @@ try {
     await mobile.page.setViewportSize({ width, height: 740 });
     const spilling = await mobile.page.$$eval('.home-case .case-bubble, .home-case .case-note, .home-case .case-verdict', items => items.filter(item => item.scrollWidth > item.clientWidth + 1).map(item => item.textContent.trim()));
     assert.deepEqual(spilling, [], `${width}px: case text stays inside its card`);
+  }
+  /* The odometer card keeps its margins on every phone, whichever car is chosen: its buttons never push it wider. */
+  for (const lang of ['lt', 'en']) {
+    await mobile.page.evaluate(lang => window.checkautoI18n.setLanguage(lang), lang);
+    await mobile.page.waitForFunction(lang => document.documentElement.lang === lang && !document.documentElement.classList.contains('i18n-loading'), lang);
+    for (const width of [320, 350, 360, 375, 390, 412, 430, 600]) {
+      await mobile.page.setViewportSize({ width, height: 740 });
+      for (const index of [0, 1, 2]) {
+        const card = await mobile.page.evaluate(index => {
+          const buttons = [...document.querySelectorAll('.home-evidence-buttons button')];
+          buttons[index].click();
+          const box = document.querySelector('[data-evidence]').getBoundingClientRect();
+          return { uneven: Math.abs(box.left - (innerWidth - box.right)) > 1, cut: buttons.some(button => button.getBoundingClientRect().right > box.right - 8 || button.scrollWidth > button.clientWidth + 1) };
+        }, index);
+        assert.deepEqual(card, { uneven: false, cut: false }, `${width}px/${lang}: the odometer card with car ${index + 1}`);
+      }
+    }
   }
   assert.deepEqual(mobile.errors, []);
   await mobile.context.close();

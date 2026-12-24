@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { assertTranslated, base, finish, open, phone, press, setLanguage, until } from './site.mjs';
+import { assertTranslated, base, finish, open, phone, press, setLanguage, still, swipe, until } from './site.mjs';
 
 await assertTranslated('galerija/index.html', 'gallery', ['cases.js', 'case-sheet.js', 'gallery.js']);
 const text = value => value.replace(/\s+/g, ' ').trim();
@@ -121,12 +121,8 @@ async function onPhone() {
   assert.equal(await page.locator('.case-sheet-count').innerText(), '1 / 4');
   await page.locator('.case-sheet-photos').evaluate(row => row.scrollTo({ left: row.scrollWidth, behavior: 'instant' }));
   await until(page, () => document.querySelector('.case-sheet-count').textContent === '4 / 4');
-  const top = await page.locator('.case-sheet header').boundingBox();
-  await page.mouse.move(120, top.y + 20);
-  await page.mouse.down();
-  await page.mouse.move(120, top.y + 120, { steps: 4 });
-  await page.mouse.move(120, top.y + 280, { steps: 4 });
-  await page.mouse.up();
+  const top = await still(page, page.locator('.case-sheet header'));
+  await swipe(page, [120, top.y + 20], [120, top.y + 300]);
   await until(page, () => !document.querySelector('.case-modal.is-open'));
   assert.deepEqual(errors, []);
   await context.close();
