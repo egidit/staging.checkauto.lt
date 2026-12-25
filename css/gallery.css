@@ -47,11 +47,6 @@
     background 0.2s,
     border-color 0.2s;
 }
-.gallery-pill small {
-  font-size: 0.86em;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.75;
-}
 .gallery-pill.is-active {
   border-color: var(--color-accent);
   background: var(--color-accent);
@@ -93,9 +88,6 @@
   gap: 1rem;
   margin-left: auto;
   font-size: var(--font-size-sm);
-}
-.gallery-tally p {
-  white-space: nowrap;
 }
 .gallery-tally button {
   min-height: 44px;

@@ -45,7 +45,8 @@ window.checkautoPage = (function () {
   const nb = t =>
     String(t)
       .replace(/(\d)[ \u00a0](?=\d{3}(?!\d))/g, '$1\u00a0')
-      .replace(/(\d) (?=(km|µm|mm|V|€)(?![a-zą-ž]))/gi, '$1\u00a0');
+      .replace(/(\d) (?=(km|µm|mm|V|€)(?![a-zą-ž]))/gi, '$1\u00a0')
+      .replace(/ (?=[–—] )/g, '\u00a0');
   const num = n => new Intl.NumberFormat(locale()).format(n).replace(/\s/g, '\u00a0');
   const money = (n, digits = 0) =>
     new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR', minimumFractionDigits: digits, maximumFractionDigits: digits })
@@ -550,16 +551,18 @@ window.checkautoPage = (function () {
   /* The site's own verdict label */
   const verdict = (yes, text) =>
     `<span class="advice ${yes ? 'advice--yes' : 'advice--no'}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="${yes ? 'm8.5 12.5 2.5 2.5 4.5-5' : 'm9 9 6 6m0-6-6 6'}"/></svg>${esc(text)}</span>`;
-  /* The conversation: the seller's words from the left, our answer from the right. Styled by .case-chat in css/styles.css. */
-  const message = (picture, label, body, ours) =>
-    `<div class="case-said${ours ? ' case-said--ours' : ''}"><span class="case-avatar" aria-hidden="true">${picture}</span><div class="case-bubble"><p class="gallery-detail-label">${esc(label)}</p>${body}</div></div>`;
+  /* The conversation: the seller from the left, we from the right. A message is only its words; who speaks stands above it.
+     Styled by .case-chat in css/styles.css. */
+  const message = (who, picture, body, ours) =>
+    `<div class="case-said${ours ? ' case-said--ours' : ''}"><p class="case-name">${who}</p><span class="case-avatar" aria-hidden="true">${picture}</span><div class="case-bubble">${body}</div></div>`;
   const said = text =>
     message(
+      esc(t('cases.seller', 'Pardavėjas')),
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"/></svg>',
-      t('cases.seller_said', 'Pardavėjas sakė'),
-      `<blockquote class="case-quote"><p>${esc(text)}</p></blockquote>`
+      `<blockquote><p>${esc(text)}</p></blockquote>`
     );
-  const answered = body => message('', t('cases.we_found', 'Ką radome'), body, true);
+  /* figures: the odometer, if there is one; it comes first, like a picture with its caption. advice: verdict(), the last line */
+  const answered = (text, figures, advice) => message('checkauto.lt', '', `${figures}<p>${esc(nb(text))}</p>${advice}`, true);
 
   return {
     $,

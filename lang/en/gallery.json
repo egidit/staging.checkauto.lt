@@ -29,8 +29,7 @@
   "cases": {
     "buy": "Buy",
     "no_buy": "Don’t buy",
-    "seller_said": "Seller said",
-    "we_found": "What we found",
+    "seller": "Seller",
     "shown": "On the dashboard",
     "actual": "Real mileage",
     "actual_units": "Real mileage in the control units",

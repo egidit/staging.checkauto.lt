@@ -32,9 +32,10 @@
   const chip = yes => verdict(yes, yes ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'));
 
   /* ---------- Listing and inspection: plays once by itself, then waits for your hand ---------- */
+  /* The biggest rollback we have published, with the reading on the dashboard known. */
+  const biggest = all => all.filter(x => x.odo && x.odo.gap && x.image).sort((a, b) => b.odo.gap - a.odo.gap)[0];
   function listing(all, again) {
-    /* The biggest rollback we have published, with the reading on the dashboard known. */
-    const c = all.filter(x => x.odo && x.odo.gap && x.image).sort((a, b) => b.odo.gap - a.odo.gap)[0],
+    const c = biggest(all),
       ad = $('#ad');
     $('.about-listing').hidden = !c;
     if (!c) return;
@@ -45,8 +46,7 @@
         [1, 62, 66.5]
       ];
     ad.innerHTML = `<div class="listing-photo"><div class="listing-before">${photo(c, 0)}</div><div class="listing-after">${photo(c, 0)}</div><span class="listing-label is-left">${esc(t('about.listing.ad', 'Skelbimas'))}</span><span class="listing-label is-right">${esc(t('about.listing.inspection', 'Patikra'))}</span>${spots.map(([i, x, y]) => `<div class="listing-detail" style="left:${x}%;top:${y}%"><div class="photo-frame photo-natural">${photo(c, i)}</div></div>`).join('')}<span class="listing-edge"></span><input type="range" min="0" max="100" value="100" aria-label="${esc(t('about.listing.slider', 'Riba tarp skelbimo ir patikros'))}"></div>
-  <div class="listing-text"><h3>${esc(name)} <small>${esc(rest.join(', '))}</small></h3><div class="case-chat">${said(c.seller)}${answered(`<p class="listing-headline">${esc(nb(c.headline))}</p><div class="odo-card"><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span><small>${esc(t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is></span></div>`)}${verdict(c.yes, c.verdict)}</div></div>`;
-    ad.classList.toggle('gallery-card--recommended', c.yes);
+  <div class="listing-text"><h3>${esc(name)} <small>${esc(rest.join(', '))}</small></h3><div class="case-chat">${said(c.seller)}${answered(c.found, `<div class="odo-card"><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span><small>${esc(t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is></span></div>`, verdict(c.yes, c.verdict))}</div></div>`;
     cutPhotos(ad);
     const pic = $('.listing-photo', ad),
       inp = $('input', ad),
@@ -289,9 +289,11 @@
 
   /* ---------- Judgement: photo, finding and verdict change together, in one place ---------- */
   function judge(all) {
-    const pick = y => {
-        const a = all.filter(c => c.yes === y && c.featured);
-        return (a.length ? a : all.filter(c => c.yes === y)).slice(0, 3);
+    /* The car of the comparison above is not shown twice. */
+    const others = all.filter(c => c !== biggest(all)),
+      pick = y => {
+        const a = others.filter(c => c.yes === y && c.featured);
+        return (a.length ? a : others.filter(c => c.yes === y)).slice(0, 3);
       },
       a = pick(true),
       b = pick(false),

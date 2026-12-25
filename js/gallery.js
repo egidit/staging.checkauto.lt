@@ -102,7 +102,8 @@
     wall.style.height = Math.max(0, y - gap) + 'px';
   }
   const hit = (c, g) => (!g.v || c.yes === (g.v === 'yes')) && (!g.make || c.make === g.make) && (!g.cat || c.cat === g.cat);
-  /* Every number beside a filter tells how many cases that choice would leave, given the other filters. */
+  /* Every number in a list of choices tells how many cases that choice would leave, given the other filters. How many there are now
+     is what the heading says; screen readers hear it here. */
   function filters() {
     const n = g => all.filter(c => hit(c, { ...f, ...g })).length;
     const name = (key, value) =>
@@ -136,7 +137,7 @@
           ]
             .map(
               ([v, t]) =>
-                `<button type="button" class="gallery-pill${f.v === v ? ' is-active' : ''}" data-k="v${v}" data-v="${v}" aria-pressed="${f.v === v}">${t} <small>${n({ v })}</small></button>`
+                `<button type="button" class="gallery-pill${f.v === v ? ' is-active' : ''}" data-k="v${v}" data-v="${v}" aria-pressed="${f.v === v}">${t}</button>`
             )
             .join('') + '<hr>') +
       [
@@ -149,7 +150,7 @@
             `<label class="gallery-pill gallery-select${f[k] ? ' has-value' : ''}"><span>${esc(name(k, f[k]) || t)}</span>${icon(DOWN, 16)}<select id="f-${k}" aria-label="${esc(t)}">${opts(k, a)}</select></label>`
         )
         .join('') +
-      `<div class="gallery-tally"><p role="status">${esc(say('gallery.showing', 'Rodoma {shown} iš {total}', { shown: list.length, total: all.length }))}</p><button type="button" data-k="reset"${f.v || f.make || f.cat ? '' : ' hidden'}>${esc(say('gallery.clear', 'Išvalyti'))}</button></div>`;
+      `<div class="gallery-tally"><p class="visually-hidden" role="status">${esc(say('gallery.showing', 'Rodoma {shown} iš {total}', { shown: list.length, total: all.length }))}</p><button type="button" data-k="reset"${f.v || f.make || f.cat ? '' : ' hidden'}>${esc(say('gallery.clear', 'Išvalyti'))}</button></div>`;
     bar.scrollLeft = x;
     if (focus)
       (document.getElementById(focus) || $(`[data-k="${focus}"]:not([hidden])`, bar) || $('.gallery-pill', bar)).focus({

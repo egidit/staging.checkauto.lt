@@ -54,7 +54,7 @@
       townAndAddressExample: 'Pvz., Jonava, Kauno g. 5',
       locationRequired: 'Įrašykite, kur stovi automobilis.',
       travelFree: 'Kelionė Kaune nemokama.',
-      travelIncluded: 'Su kelione į {town}. Tikslią kainą suderinsime prieš vizitą.',
+      travelIncluded: 'Su kelione. Tikslią kainą suderinsime prieš vizitą.',
       travelAgreed: 'Tikslią kainą su kelione suderinsime prieš vizitą.',
       sending: 'Rezervuojama...',
       loadingSlots: 'Kraunami galimi laikai...',
@@ -118,7 +118,7 @@
       townAndAddressExample: 'E.g. Jonava, Kauno g. 5',
       locationRequired: 'Enter where the car is.',
       travelFree: 'Travel is free in Kaunas.',
-      travelIncluded: 'Includes travel to {town}. We’ll agree the exact price before the visit.',
+      travelIncluded: 'Includes travel. We’ll agree the exact price before the visit.',
       travelAgreed: 'We’ll agree the exact price with travel before the visit.',
       sending: 'Reserving...',
       loadingSlots: 'Loading available times...',
@@ -147,16 +147,6 @@
       rateLimited: 'Too many requests were sent. Please try again later.',
       bookingError: 'The booking request could not be sent because of a technical error. Please try again or email info@checkauto.lt.'
     }
-  };
-
-  /* "Su kelione į Vilnių": Lithuanian needs the accusative of the listed towns. */
-  var TOWNS_TO_LT = {
-    'Vilnius': 'Vilnių',
-    'Klaipėda': 'Klaipėdą',
-    'Šiauliai': 'Šiaulius',
-    'Panevėžys': 'Panevėžį',
-    'Alytus': 'Alytų',
-    'Marijampolė': 'Marijampolę'
   };
 
   var pricing = window.checkautoPricing;
@@ -258,6 +248,11 @@
   /* "2015 m." and "2.0 l" stay on one line. */
   function keepUnits(text) {
     return String(text || '').replace(/(\d) (m\.|l)(?=[\s,]|$)/g, '$1\u00a0$2');
+  }
+
+  /* "Savanorių pr. 5": the number never stands alone on the next line. */
+  function keepNumber(address) {
+    return address.replace(/ (?=\d)/g, '\u00a0').replace(/ ((?:g|pr|al|pl)\.)/g, '\u00a0$1');
   }
 
   function clearElement(element) {
@@ -374,9 +369,7 @@
     var note = message('travelFree');
     if (!town) note = message('travelUnknown');
     else if (visit.kind === 'from') note = message('travelAgreed');
-    else if (visit.kind === 'about') {
-      note = message('travelIncluded').replace('{town}', getActiveLang() === 'en' ? town : TOWNS_TO_LT[town] || town);
-    }
+    else if (visit.kind === 'about') note = message('travelIncluded');
     return { text: (key ? message(key) : '{price}'), amount: formatMoney(visit.amount), isFrom: visit.kind === 'from', withTravel: visit.kind === 'about', note: note };
   }
 
@@ -511,6 +504,8 @@
     /* What the calendar shows. status: idle, loading, ready, availabilityError or connectionError. */
     var view = { status: 'idle', slots: [], day: '', notice: '', loadedAt: 0 };
     var compact = window.matchMedia('(max-width: 559px)');
+    /* From here up "Your booking" stands beside the steps and holds every answer. */
+    var hasCard = window.matchMedia('(min-width: 940px)');
     /* What this browser tab remembers of the visit (js/visit.js). */
     var visit = window.checkautoVisit || { get: function () {}, set: function () {} };
     var draft = visit.get('booking') || {};
@@ -617,7 +612,7 @@
       var answers = {
         1: [booking.serviceCode ? message(booking.serviceCode) : '', townSelect.value ? townSelect.options[townSelect.selectedIndex].text : ''],
         2: [!booking.startAt ? '' : compact.matches ? formatDay(dayOf(booking.startAt)) + ', ' + formatTime(booking.startAt) : formatVisit(booking.startAt)],
-        3: [keepUnits(booking.vehicle), booking.place],
+        3: [keepUnits(booking.vehicle), keepNumber(addressInput.value.trim())],
         4: ['']
       };
 
@@ -630,8 +625,8 @@
         element.classList.toggle('is-waiting', !isOpen && !isDone);
         if (!isOpen) element.classList.remove('is-settled');
         element.querySelector('[data-step-fold]').inert = !isOpen;
-        element.querySelector('h2').hidden = isDone;
-        element.querySelector('[data-step-answer]').hidden = !isDone;
+        element.querySelector('h2').hidden = isDone && !hasCard.matches;
+        element.querySelector('[data-step-answer]').hidden = !isDone || hasCard.matches;
         element.querySelector('[data-step-edit]').hidden = !isDone;
         element.querySelector('[data-step-value]').textContent = answers[step][0];
         element.querySelector('[data-step-detail]').textContent = answers[step][1] || '';
@@ -645,16 +640,13 @@
       renderChoices();
     }
 
-    /* The summary beside the form, and the bar that stands in for it on phones. */
+    /* The summary beside the form, and on phones, where the steps hold the answers, the bar with the price. */
     function renderChoices() {
       var booking = currentBooking();
       var price = describePrice(booking.serviceCode, booking.town);
       booking.service = serviceTitle(booking.serviceCode);
       renderSummary(find('[data-booking-summary]'), booking);
-      find('[data-bar-service]').textContent = booking.serviceCode ? message(booking.serviceCode) : '';
-      find('[data-bar-time]').textContent = booking.startAt
-        ? formatDay(dayOf(booking.startAt)) + ', ' + formatTime(booking.startAt)
-        : booking.town && booking.town !== 'other' ? booking.town : '';
+      find('[data-bar-label]').textContent = message('priceLabel') + (price && price.withTravel ? ' ' + message('withTravel') : '');
       renderPrice(find('[data-bar-price]'), price);
       renderBar();
     }
@@ -1368,7 +1360,9 @@
       var button = x < 0 ? nextMonth : previousMonth;
       if (!button.disabled) button.click();
     });
-    if (compact.addEventListener) compact.addEventListener('change', renderSteps);
+    [compact, hasCard].forEach(function (query) {
+      if (query.addEventListener) query.addEventListener('change', renderSteps);
+    });
 
     window.addEventListener('popstate', function (event) {
       if (submitted || !event.state || !event.state.bookingStep) return;

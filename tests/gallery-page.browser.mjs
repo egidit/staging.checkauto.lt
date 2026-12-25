@@ -5,6 +5,7 @@ import { assertTranslated, base, finish, open, phone, press, setLanguage, still,
 await assertTranslated('galerija/index.html', 'gallery', ['cases.js', 'case-sheet.js', 'gallery.js']);
 const text = value => value.replace(/\s+/g, ' ').trim();
 const shown = page => page.locator('.gallery-tile').evaluateAll(tiles => tiles.filter(tile => !tile.inert).length);
+/* How many there are is said by the heading; the status is for screen readers. */
 const status = async page => text(await page.locator('.gallery-tally [role=status]').innerText());
 const title = async page => text(await page.locator('h1').innerText());
 const advisedAgainst = page => page.locator('.gallery-tile').evaluateAll(tiles => tiles.filter(tile => !tile.inert && tile.querySelector('.advice--no')).length);

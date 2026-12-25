@@ -60,6 +60,11 @@ for (const [index, item] of data.items.entries()) {
     if (item.category !== 'mileage') errors.push(`${name}: "odometer" belongs only on "mileage" cases`);
     if (!Object.hasOwn(odometer, 'shown')) errors.push(`${name}: "odometer.shown" is missing; write "shown": null if the dashboard reading is unknown`);
     else if (odometer.shown !== null && !isKilometres(odometer.shown)) errors.push(`${name}: "odometer.shown" must be a whole number of km without quotes or spaces, or null`);
+    /* The odometer stands right above our message. */
+    for (const lang of ['lt', 'en']) for (const reading of [odometer.shown, odometer.actual].filter(isKilometres)) {
+      const number = reading.toLocaleString('en').replaceAll(',', lang === 'lt' ? ' ' : ',');
+      if (item[lang]?.found?.replaceAll('\u00a0', ' ').includes(number)) errors.push(`${name}: "${lang}.found" repeats ${number}, which the odometer shows already`);
+    }
     if (!isKilometres(odometer.actual)) errors.push(`${name}: "odometer.actual" must be a whole number of km without quotes or spaces`);
     if (isKilometres(odometer.shown) && isKilometres(odometer.actual) && odometer.actual <= odometer.shown) {
       errors.push(`${name}: "odometer.actual" (${odometer.actual}) must be larger than "odometer.shown" (${odometer.shown})`);

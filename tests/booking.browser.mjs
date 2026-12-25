@@ -184,7 +184,7 @@ const tests = {
     assert.equal(await operation(page), null, 'A finished booking leaves nothing to recover');
     assert.equal(await stored(page, 'booking'), undefined, 'and no unfinished form');
     assert.equal(await page.locator('[data-done-intro]').innerText(), 'Atsakysime el. paštu šiandien iki 12:30.');
-    assert.equal(await summary(page, 'booking-done-summary'), 'Patikros tipas | Išsami patikra prieš pirkimą | Laikas | Sausio 5 d., antradienis, 10:00 | Automobilis | Volkswagen Passat, 2016 | Vieta | Vilnius, Ukmergės g. 1 | Kaina | apie 195 € | Su kelione į Vilnių. Tikslią kainą suderinsime prieš vizitą. | Užklausos numeris | REF-1');
+    assert.equal(await summary(page, 'booking-done-summary'), 'Patikros tipas | Išsami patikra prieš pirkimą | Laikas | Sausio 5 d., antradienis, 10:00 | Automobilis | Volkswagen Passat, 2016 | Vieta | Vilnius, Ukmergės g. 1 | Kaina | apie 195 € | Su kelione. Tikslią kainą suderinsime prieš vizitą. | Užklausos numeris | REF-1');
     assert.equal(await page.locator('[data-booking-done-warning]').isVisible(), true, 'A failed confirmation email is mentioned');
     assert.equal(await page.locator('[data-booking-form-view]').isVisible(), false);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'booking-done-title');
@@ -519,6 +519,29 @@ const tests = {
     await close();
   },
 
+  async 'nothing is said twice'() {
+    /* On a computer the card beside the steps holds the answers, on a phone the steps do; the line at the bottom has only the price. */
+    const seen = page => page.evaluate(() => {
+      const words = document.querySelector('.booking-page').innerText.replace(/\u00a0/g, ' ');
+      return Object.fromEntries(['Išsami patikra', 'Sausio 5 d.', 'Audi A4', 'Vilnius', 'Savanorių pr. 5', '195 €'].map(word => [word, words.split(word).length - 1]));
+    });
+    const once = { 'Išsami patikra': 1, 'Sausio 5 d.': 1, 'Audi A4': 1, 'Vilnius': 1, 'Savanorių pr. 5': 1, '195 €': 1 };
+    for (const options of [{}, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]) {
+      const { page, chooseService, chooseTime, describeCar, step, close } = await open(options);
+      await chooseService('full_inspection', 'Vilnius');
+      await chooseTime(0);
+      await describeCar();
+      await step(4);
+      assert.deepEqual(await seen(page), once, options.isMobile ? 'phone' : 'computer');
+      if (!options.isMobile) {
+        await page.setViewportSize({ width: 800, height: 900 });
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('.booking-side')).display === 'none' && document.querySelector('[data-step="1"] [data-step-answer]').offsetParent);
+        assert.deepEqual(await seen(page), once, 'a narrower window');
+      }
+      await close();
+    }
+  },
+
   async 'a listing link names the car'() {
     const { page, chooseService, chooseTime, step, close } = await open();
     await chooseService('full_inspection');
@@ -777,7 +800,7 @@ const tests = {
     const { page, fill, close } = await open();
     await fill({ town: 'Vilnius' });
     await page.evaluate(() => window.checkautoI18n.setLanguage('en'));
-    assert.match(await summary(page), /^Inspection type \| Full pre-purchase car inspection \| Time \| Tuesday, 5 January, 10:00 \| Car \| Audi A4 \| Place \| Vilnius, Savanorių pr\. 5 \| Price \| about €195 \| Includes travel to Vilnius/);
+    assert.match(await summary(page), /^Inspection type \| Full pre-purchase car inspection \| Time \| Tuesday, 5 January, 10:00 \| Car \| Audi A4 \| Place \| Vilnius, Savanorių pr\. 5 \| Price \| about €195 \| Includes travel/);
     assert.equal(await page.locator('[data-booking-slot-id]').inputValue(), 'full_inspection-a');
     assert.doesNotMatch(await page.locator('main').innerText(), /[ąčęėįšųūž](?!.*(pr\.|Klaip|Šiaul|Panev|Marij))/i, 'No Lithuanian is left in the English page');
     await page.evaluate(() => window.checkautoI18n.setLanguage('lt'));
@@ -862,6 +885,7 @@ const tests = {
       await rest(page);
       await check('errors');
       await introduce();
+      await rest(page);
       await check('filled in');
       await send();
       await page.locator('[data-booking-done]').waitFor();

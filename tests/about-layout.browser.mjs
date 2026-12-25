@@ -49,14 +49,17 @@ async function listing() {
   await until(page, () => document.querySelector('.listing').classList.contains('is-known'), undefined, 9000);
   await until(page, () => getComputedStyle(document.querySelector('.listing-typing')).opacity === '0');
   assert.deepEqual(await answer(), { typing: false, shown: true, height: before.height }, 'The answer takes the place kept for it');
-  assert.match(text(await page.locator('.listing .case-said--ours .case-bubble').innerText()), /^ką radome Rida atsukta 126 000 km Prietaisų skydelyje/i);
+  assert.match(text(await page.locator('.listing .case-said--ours .case-bubble p').innerText()), /^Rida atsukta 126 000 km/);
   await assertConversation(page, '.listing', '.listing-photo', 'The same conversation as in the case window');
   await page.locator('.listing-photo input').focus();
   await page.keyboard.press('End');
   await until(page, () => !document.querySelector('.listing').classList.contains('is-known'));
   await setLanguage(page, 'en');
-  await until(page, () => /Mileage rolled back by 126,000 km/.test(document.querySelector('.listing').textContent.replace(/\u00a0/g, ' ')));
+  await until(page, () => /rolled back by 126,000 km/.test(document.querySelector('.listing').textContent.replace(/\u00a0/g, ' ')));
 
+  /* the car of the comparison is not in the list below it once more */
+  assert.ok(await page.locator('.judge-line').count() >= 6);
+  assert.deepEqual((await page.locator('.judge-line b').allInnerTexts()).filter(line => /rolled back/.test(line)), []);
   /* the row under the mouse is shown, and opens its case */
   await to(page, '.about-judge');
   await page.waitForTimeout(300);

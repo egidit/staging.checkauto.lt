@@ -25,8 +25,8 @@
       "full": {
         "s1": {
           "title": "Body and interior",
-          "i1": "Body, paint thickness and corrosion",
-          "i2": "The interior and its features"
+          "i1": "Paint thickness and corrosion",
+          "i2": "Interior condition and features"
         },
         "s2": {
           "title": "Mechanics",
@@ -95,8 +95,7 @@
   "cases": {
     "buy": "Buy",
     "no_buy": "Don’t buy",
-    "seller_said": "Seller said",
-    "we_found": "What we found",
+    "seller": "Seller",
     "shown": "On the dashboard",
     "actual": "Real mileage",
     "actual_units": "Real mileage in the control units",

@@ -35,12 +35,14 @@
     "    \"tag\"     – kategorijos žyma šalia pavadinimo (pvz.: \"Kėbulas\" / \"Body\").",
     "    \"title\"   – automobilio pavadinimas ir metai (pvz.: \"BMW 520d, 2017\").",
     "                Rašykite: markė ir modelis, variklis, metai. Tekstas iki pirmo kablelio rodomas paryškintas, likęs – pilkas.",
-    "    \"headline\" – NEPRIVALOMA: trumpas radinio pavadinimas kortelėje (pvz.: \"Glaistas po dažais\").",
+    "    \"headline\" – NEPRIVALOMA: trumpas radinio pavadinimas galerijos sąraše (pvz.: \"Glaistas po dažais\").",
     "                Nenurodžius, sudaromas iš \"found\" pirmo sakinio arba iš atsuktos ridos.",
     "    \"report\"  – NEPRIVALOMA: ataskaitos pavyzdys puslapyje „Paslaugos“ – eilutės [nuotrauka, \"antraštė\", \"tekstas\"].",
     "    \"seller\"  – ką pardavėjas teigė, pardavėjo žodžiais, be įžangos „Pardavėjas teigė, kad…“",
-    "                (pvz.: \"Nepriekaištingos būklės, naudojamas kasdien.\"). Antraštė virš teksto rodoma automatiškai.",
-    "    \"found\"   – ką rado patikros specialistas.",
+    "                (pvz.: \"Nepriekaištingos būklės, naudojamas kasdien.\"). Rodoma kaip pardavėjo žinutė.",
+    "    \"found\"   – ką radome. Rodoma kaip mūsų žinutė, todėl rašykite taip, kaip rašytumėte klientui: 1–3 trumpi sakiniai.",
+    "                Nekartokite to, kas ir taip matyti: ridos skaičių (juos rodo skaitiklis) ir verdikto (jis rodomas po žinute).",
+    "                Kai rida atsukta, pradėkite sakiniu „Rida atsukta 126 000 km.“",
     "    \"verdict\" – trumpas verdiktas (pvz.: \"Sukta rida\" / \"Tampered mileage\").",
     "",
     "KAIP PRIDĖTI NAUJĄ KORTELĘ:",
@@ -86,7 +88,7 @@
         "title": "Audi A7, 3.0 TDI, 2012",
         "headline": "Glaistas po dažais ir širšių lizdai kėbule",
         "seller": "Geros būklės, dažytos kelios kėbulo detalės.",
-        "found": "Patikros metu nustatyti dideli automobilio trūkumai bei akivaizdi priežiūros stoka. Kėbulo dažų matuoklis užfiksavo glaisto sluoksnį, o įvairūs gedimai bei kėbulo elementai, tokie kaip galinis žibintas, buvo tvarkyti ūkiškais metodais. Be to, ilgą transporto priemonės stovėjimą išduoda po kėbulo apdailomis rasti širšių lizdai.",
+        "found": "Automobilis turi didelių trūkumų, akivaizdi ir priežiūros stoka. Kėbulo dažų matuoklis užfiksavo glaisto sluoksnį, o įvairūs gedimai ir kėbulo elementai, tokie kaip galinis žibintas, buvo tvarkyti ūkiškais metodais. Ilgą stovėjimą išduoda po kėbulo apdaila rasti širšių lizdai.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -94,7 +96,7 @@
         "title": "Audi A7, 3.0 TDI, 2012",
         "headline": "Filler under the paint and wasp nests in the body",
         "seller": "Good condition, a few body panels repainted.",
-        "found": "The inspection revealed significant defects in the vehicle and a clear lack of maintenance. A paint thickness gauge detected a layer of body filler, and various defects and body components, such as the taillight, had been repaired using makeshift methods. In addition, wasp nests found under the body trim indicate that the vehicle has been parked for a long time.",
+        "found": "The car has significant defects and has clearly lacked care. The paint gauge found a layer of body filler, and various faults and body parts, such as the tail light, had been repaired by makeshift methods. Wasp nests under the body trim show that it stood unused for a long time.",
         "verdict": "Not recommended"
       }
     },
@@ -109,17 +111,17 @@
       "lt": {
         "tag": "Rida",
         "title": "Volkswagen Passat, 2.0 TDI, 2016",
-        "headline": "Tikroji rida – 538 000 km",
+        "headline": "Atsukta rida ir stiprus nusidėvėjimas",
         "seller": "Nepriekaištingos būklės, naudojamas kasdien.",
-        "found": "Patikros metu paaiškėjo, kad automobilio rida yra akivaizdžiai atsukta – prisijungus prie valdymo blokų užfiksuota reali, net 538 000 km siekianti rida. Taip pat nustatytas stiprus bendras transporto priemonės nusidėvėjimas.",
+        "found": "Prisijungus prie valdymo blokų paaiškėjo, kad automobilio rida akivaizdžiai atsukta. Taip pat nustatėme stiprų bendrą transporto priemonės nusidėvėjimą.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
         "tag": "Mileage",
         "title": "Volkswagen Passat, 2.0 TDI, 2016",
-        "headline": "Real mileage: 538,000 km",
+        "headline": "Rolled-back mileage and heavy wear",
         "seller": "Flawless condition, used every day.",
-        "found": "During the inspection, it became apparent that the car’s odometer had clearly been tampered with—after connecting to the control units, the actual mileage was recorded as high as 538,000 km. Significant overall wear and tear on the vehicle was also noted.",
+        "found": "Once we connected to the control units, it was clear that the odometer had been tampered with. We also noted significant overall wear and tear.",
         "verdict": "Not recommended"
       }
     },
@@ -135,14 +137,14 @@
         "tag": "Rida",
         "title": "Volkswagen Passat, 2.0 TDI, 2015",
         "seller": "Standartiškai pasidėvėjęs.",
-        "found": "Patikros metu nustatyta akivaizdžiai atsukta rida: prietaisų skydelyje rodoma 215 000 km, tačiau kompiuterinė diagnostika valdymo blokuose užfiksavo realią, 319 000 km siekiančią ridą.",
+        "found": "Rida akivaizdžiai atsukta 104 000 km. Prietaisų skydelis to neišduoda, bet kompiuterinė diagnostika tikrąją ridą užfiksavo valdymo blokuose.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
         "tag": "Mileage",
         "title": "Volkswagen Passat, 2.0 TDI, 2015",
         "seller": "Normal wear and tear.",
-        "found": "During the inspection, it was found that the odometer had clearly been tampered with: the dashboard displayed 215,000 km, but computer diagnostics on the control units revealed the actual mileage to be 319,000 km.",
+        "found": "The odometer has clearly been rolled back by 104,000 km. The dashboard gives nothing away, but computer diagnostics found the real mileage in the control units.",
         "verdict": "Not recommended"
       }
     },
@@ -159,7 +161,7 @@
         "title": "BMW X6, xDrive35i, 2009",
         "headline": "Po JAV avarijos suremontuotas gana kokybiškai",
         "seller": "Importuotas iš JAV po eismo įvykio.",
-        "found": "Patikros metu nustatyti nežymūs automobilio trūkumai, tokie kaip įskilęs priekinio žibinto stiklas. Kėbulo dažų matuoklis užfiksavo glaisto sluoksnį, tačiau pats kėbulo remontas atliktas gana kokybiškai, vizualiai defektai nekrenta į akis.",
+        "found": "Kėbulo dažų matuoklis užfiksavo glaisto sluoksnį, tačiau pats kėbulo remontas atliktas gana kokybiškai, vizualiai defektai į akis nekrenta. Kiti trūkumai nežymūs, pavyzdžiui, įskilęs priekinio žibinto stiklas.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -167,7 +169,7 @@
         "title": "BMW X6, xDrive35i, 2009",
         "headline": "Repaired fairly well after a crash in the US",
         "seller": "Imported from the US after an accident.",
-        "found": "During the inspection, minor defects were found on the car, such as a cracked headlight lens. The paint thickness gauge detected a layer of body filler, but the bodywork itself was repaired to a fairly high standard, and there are no visible defects.",
+        "found": "The paint gauge found a layer of body filler, but the bodywork was repaired to a fairly high standard and no defects catch the eye. The other flaws are minor, such as a cracked headlight lens.",
         "verdict": "Recommended"
       }
     },
@@ -183,7 +185,7 @@
         "title": "Honda CR-V, 1.6 i-DTEC, 2015",
         "headline": "Kėbulo trūkumų daugiau, nei sakyta, bet technika labai gera",
         "seller": "Puikios būklės, dažytos tik pora kėbulo detalių.",
-        "found": "Patikros metu nustatyti šiek tiek didesni kėbulo trūkumai, nei pardavėjas teigė. Techninė būklė, atsižvelgiant į bendrą nusidėvėjimą, yra labai gera.",
+        "found": "Kėbulo trūkumai šiek tiek didesni, nei teigė pardavėjas. Techninė būklė, atsižvelgiant į bendrą nusidėvėjimą, yra labai gera.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -191,7 +193,7 @@
         "title": "Honda CR-V, 1.6 i-DTEC, 2015",
         "headline": "More body damage than described, but mechanically very good",
         "seller": "Excellent condition, only a couple of body panels painted.",
-        "found": "The inspection revealed slightly more significant body damage than the seller had claimed. Considering the overall wear and tear, the vehicle is in very good condition.",
+        "found": "The body flaws are slightly bigger than the seller claimed. Considering its overall wear, the car is in very good technical condition.",
         "verdict": "Recommended"
       }
     },
@@ -207,7 +209,7 @@
         "title": "BMW 6 GT, 630d, 2017",
         "headline": "Alyva ties alsuokliu ir smulkios klaidos",
         "seller": "Nepriekaištingos būklės ir puikiai išlaikytas.",
-        "found": "Patikros metu pastebėta alyva ties alsuokliu bei užfiksuotos diagnostikos klaidos, susijusios su sėdynių šildymu ir išsekusiomis padangų slėgio jutiklių baterijomis.",
+        "found": "Ties alsuokliu pastebėjome alyvos. Diagnostika taip pat užfiksavo klaidas, susijusias su sėdynių šildymu ir išsekusiomis padangų slėgio jutiklių baterijomis.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -215,7 +217,7 @@
         "title": "BMW 6 GT, 630d, 2017",
         "headline": "Oil near the breather and minor fault codes",
         "seller": "Immaculate and well kept.",
-        "found": "During the inspection, oil was noticed near the air intake, and diagnostic errors were recorded related to the seat heating system and dead tire pressure sensor batteries.",
+        "found": "We noticed oil near the breather. Diagnostics also recorded faults related to the seat heating and to flat batteries in the tyre pressure sensors.",
         "verdict": "Recommended"
       }
     },
@@ -231,7 +233,7 @@
         "title": "BMW X1, xDrive20d, 2018",
         "headline": "Kėbulo defektai ir parkavimo funkcijos klaida",
         "seller": "Geros techninės būklės, visapusiškai tvarkingas.",
-        "found": "Patikros metu pastebėti kėbulo defektai. Diagnostika užfiksavo klaidą dėl parkavimo funkcijos aktyvavimo signalo. Nepaisant to, techninė būklė yra gera.",
+        "found": "Pastebėjome kėbulo defektų, o diagnostika užfiksavo klaidą dėl parkavimo funkcijos aktyvavimo signalo. Nepaisant to, techninė automobilio būklė yra gera.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -239,7 +241,7 @@
         "title": "BMW X1, xDrive20d, 2018",
         "headline": "Body defects and a parking function fault",
         "seller": "Mechanically sound, all in order.",
-        "found": "Body defects were noted during the inspection. The diagnostic system detected an error related to the parking function activation signal. Nevertheless, the vehicle is in good technical condition.",
+        "found": "We noticed some body defects, and diagnostics recorded a fault in the activation signal of the parking function. Even so, the car is in good technical condition.",
         "verdict": "Recommended"
       }
     },
@@ -256,7 +258,7 @@
         "title": "Volkswagen Passat CC, 2.0 TDI, 2010",
         "headline": "Gausi korozija ir vanduo bagažinėje",
         "seller": "Geros būklės, tik minimalūs kėbulo defektai.",
-        "found": "Patikros metu rasta gausi korozija ant kėbulo detalių. Taip pat aptiktas didelis kiekis vandens bagažinės skyriuje, atsarginio rato nišoje. Dėl šių defektų automobilio būklė vertinama neigiamai.",
+        "found": "Ant kėbulo detalių radome gausią koroziją. Taip pat aptikome didelį kiekį vandens bagažinės skyriuje, atsarginio rato nišoje.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -264,7 +266,7 @@
         "title": "Volkswagen Passat CC, 2.0 TDI, 2010",
         "headline": "Extensive corrosion and water in the boot",
         "seller": "Good condition, only minor body flaws.",
-        "found": "During the inspection, extensive corrosion was found on the body parts. A large amount of water was also found in the spare tyre well. Due to these defects, the vehicle’s condition is rated as poor.",
+        "found": "We found extensive corrosion on the body parts. There’s also a large amount of water in the boot, in the spare wheel well.",
         "verdict": "Not recommended"
       }
     },
@@ -282,14 +284,14 @@
         "tag": "Rida",
         "title": "Volkswagen Passat, 2.0 TDI, 2015",
         "seller": "Tvarkingas, prižiūrėtas, rida originali.",
-        "found": "Patikros metu nustatytas akivaizdus ridos atsukimas – prietaisų skydelyje rodoma tik 202 000 km, tačiau kompiuterinė diagnostika kituose valdymo blokuose užfiksavo realią, net 328 000 km siekiančią ridą. Be to, apžiūros metu variklio skyriuje aptikti žymūs alyvos nuotėkiai.",
+        "found": "Rida atsukta 126 000 km – tai atskleidė kompiuterinė diagnostika. Be to, apžiūros metu variklio skyriuje aptikome žymių alyvos nuotėkių.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
         "tag": "Mileage",
         "title": "Volkswagen Passat, 2.0 TDI, 2015",
         "seller": "Tidy, well maintained, genuine mileage.",
-        "found": "During the inspection, a clear case of odometer tampering was detected—the dashboard displayed only 202,000 km, but computer diagnostics on other control units revealed the actual mileage to be as high as 328,000 km. In addition, significant oil leaks were detected in the engine compartment during the inspection.",
+        "found": "The odometer has been rolled back by 126,000 km, as computer diagnostics revealed. We also found significant oil leaks in the engine compartment.",
         "verdict": "Not recommended"
       }
     },
@@ -307,7 +309,7 @@
         "title": "BMW 5, 520d, 2015",
         "headline": "Nusidėvėję stabdžių diskai ir padangos",
         "seller": "Prižiūrėtas, skubių investicijų nereikia, paruoštas važiuoti.",
-        "found": "Patikros metu nustatytas didelis priekinių stabdžių diskų nusidėvėjimas bei nudilusios padangos, tačiau bendra automobilio būklė gera, todėl jį rekomenduojama pirkti.",
+        "found": "Nustatėme didelį priekinių stabdžių diskų nusidėvėjimą ir nudilusias padangas, tačiau bendra automobilio būklė gera.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -315,7 +317,7 @@
         "title": "BMW 5, 520d, 2015",
         "headline": "Worn brake discs and tyres",
         "seller": "Well maintained, needs no urgent work, ready to drive.",
-        "found": "The inspection revealed significant wear on the front brake discs and worn tyres, but the overall condition of the car is good, so it is recommended for purchase.",
+        "found": "We found significant wear on the front brake discs and worn tyres, but the car is in good overall condition.",
         "verdict": "Recommended"
       }
     },
@@ -333,7 +335,7 @@
         "title": "Volkswagen Passat, 2.0 TDI, 2017",
         "headline": "Perdažytos kelios detalės, silpnas akumuliatorius",
         "seller": "Visiškai gamyklinis dažymas, ideali techninė būklė, pilna serviso istorija.",
-        "found": "Patikros metu nustatytas didelis stabdžių diskų nusidėvėjimas bei nusilpęs automobilio akumuliatorius (11.3V). Taip pat kėbulo dažų matuokliu užfiksuotas kelių detalių kosmetinis perdažymas, tačiau glaisto žymių nerasta.",
+        "found": "Nustatėme didelį stabdžių diskų nusidėvėjimą ir nusilpusį akumuliatorių (11,3 V). Kėbulo dažų matuoklis taip pat užfiksavo kelių detalių kosmetinį perdažymą, tačiau glaisto žymių neradome.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -341,7 +343,7 @@
         "title": "Volkswagen Passat, 2.0 TDI, 2017",
         "headline": "Several repainted panels and a weak battery",
         "seller": "All original paint, perfect mechanically, full service history.",
-        "found": "During the inspection, significant wear on the brake discs (edges) and a low car battery (11.3V) were noted. A paint thickness gauge also revealed that several parts had been repainted for cosmetic reasons, but no signs of body filler were found.",
+        "found": "We found significant wear on the brake discs and a weak battery (11.3 V). The paint gauge also showed that several parts had been repainted for cosmetic reasons, but we found no signs of filler.",
         "verdict": "Recommended"
       }
     },
@@ -357,14 +359,14 @@
         "tag": "Rida",
         "title": "BMW 5, 520d, 2012",
         "seller": "Ideali techninė būklė, visapusiškai tvarkingas, rida originali.",
-        "found": "Patikros metu nustatytas ridos atsukimas: prietaisų skydelyje rodoma 277 000 km, tačiau kompiuterinė diagnostika užfiksavo realią, 315 000 km siekiančią ridą. Taip pat elektronikos patikros metu aptikti pakaitinimo žvakių bei jų valdymo bloko (relės) gedimai.",
+        "found": "Rida atsukta 38 000 km – tai atskleidė kompiuterinė diagnostika. Tikrindami elektroniką taip pat aptikome pakaitinimo žvakių ir jų valdymo bloko (relės) gedimų.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
         "tag": "Mileage",
         "title": "BMW 5, 520d, 2012",
         "seller": "Perfect mechanically, fully serviced, original mileage.",
-        "found": "During the inspection, it was determined that the odometer had been tampered with: the dashboard displayed 277,000 km, but computer diagnostics revealed the actual mileage to be 315,000 km. In addition, the electronic inspection revealed malfunctions in the glow plugs and their control unit.",
+        "found": "The odometer has been rolled back by 38,000 km, as computer diagnostics revealed. While checking the electronics we also found faults in the glow plugs and their control unit (relay).",
         "verdict": "Not recommended"
       }
     },
@@ -382,7 +384,7 @@
         "headline": "Juodas dumblas po alyvos įpylimo kamščiu",
         "report": [[2, "Variklis", "Po alyvos įpylimo kamščiu matomas tirštas juodas dumblas. Alyva nebuvo keičiama laiku."], [1, "Kėbulas", "Dažų matuoklis užfiksavo glaisto sluoksnį."], [3, "Salonas", "Bagažinės plastikas subraižytas ir stipriai nusidėvėjęs."]],
         "seller": "Idealiai prižiūrėtas.",
-        "found": "Patikros metu nustatytas kritinis variklio priežiūros trūkumas – po alyvos įpylimo kamščiu matomas tirštas juodas dumblas, rodantis stipriai ignoruojamus alyvos keitimo intervalus. Kėbulo dažų matuoklis taip pat užfiksavo glaisto sluoksnį, o bagažinės skyriuje matomi stiprūs plastiko apdailos nusidėvėjimai bei subraižymai.",
+        "found": "Nustatėme kritinį variklio priežiūros trūkumą: po alyvos įpylimo kamščiu matyti tirštas juodas dumblas, rodantis, kad alyvos keitimo intervalų buvo stipriai nepaisoma. Kėbulo dažų matuoklis taip pat užfiksavo glaisto sluoksnį, o bagažinės plastiko apdaila stipriai nusidėvėjusi ir subraižyta.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -391,7 +393,7 @@
         "headline": "Black sludge under the oil filler cap",
         "report": [[2, "Engine", "Thick black sludge is visible under the oil filler cap. The oil was not changed on time."], [1, "Body", "The paint gauge detected a layer of filler."], [3, "Interior", "The boot trim is scratched and heavily worn."]],
         "seller": "Perfectly maintained.",
-        "found": "A critical engine maintenance issue was identified during the inspection: thick black sludge was visible through the oil filler cap, indicating that oil change intervals had been severely neglected. The body paint gauge also detected a layer of filler, and the trunk compartment showed significant wear and scratches on the plastic trim.",
+        "found": "We found a critical lapse in engine maintenance: thick black sludge under the oil filler cap shows that oil change intervals were badly neglected. The paint gauge also found a layer of filler, and the plastic trim in the boot is heavily worn and scratched.",
         "verdict": "Not recommended"
       }
     },
@@ -407,7 +409,7 @@
         "title": "Mercedes-Benz C 180, 1.5 Mild Hybrid, 2022",
         "headline": "Reikia kalibruoti radarą ir kamerą",
         "seller": "Puikios būklės, jokių paslėptų defektų, idealiai paruoštas naudojimui.",
-        "found": "Patikros metu nustatyti tik smulkūs trūkumai: užfiksuotos klaidos radaro ir kameros blokuose. Automobiliui reikalinga „Distronic“ bei saugumo sistemų asistentų kalibracija, tačiau rimtų techninių ar kėbulo defektų nerasta, todėl transporto priemonė rekomenduojama pirkimui.",
+        "found": "Radome tik smulkių trūkumų: užfiksuotos klaidos radaro ir kameros blokuose. Automobiliui reikalinga „Distronic“ ir saugumo sistemų asistentų kalibracija, tačiau rimtų techninių ar kėbulo defektų neradome.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -415,7 +417,7 @@
         "title": "Mercedes-Benz C 180, 1.5 Mild Hybrid, 2022",
         "headline": "Radar and camera need calibration",
         "seller": "Excellent condition, no hidden defects, in perfect working order.",
-        "found": "Only minor issues were identified during the inspection. There were errors in the radar and camera units. The vehicle requires calibration of the Distronic and safety assistance systems, but no serious technical or body defects were found; therefore, the vehicle is recommended for purchase.",
+        "found": "We found only minor issues: faults were recorded in the radar and camera units. The car needs its Distronic and safety assistance systems calibrated, but we found no serious technical or body defects.",
         "verdict": "Recommended"
       }
     },
@@ -431,7 +433,7 @@
         "title": "Mercedes-Benz E-Class, 2.0 Petrol/Hybrid, 2018",
         "headline": "Perkaitę stabdžiai ir aktyvios variklio klaidos",
         "seller": "Prižiūrėtas autorizuotame servise, jokių techninių trūkumų, visi agregatai veikia nepriekaištingai.",
-        "found": "Patikros metu nustatytas stiprus priekinių stabdžių diskų nusidėvėjimas ir perkaitimo žymės. Atlikus kompiuterinę diagnostiką užfiksuotos aktyvios variklio klaidos dėl nesandarumo įsiurbimo sistemoje bei alyvos siurblio vožtuvo gedimas. Taip pat aptikta papildomų elektronikos gedimų, pavyzdžiui, „Keyless-Go“ durelių rankenėlėje.",
+        "found": "Nustatėme stiprų priekinių stabdžių diskų nusidėvėjimą ir perkaitimo žymes. Kompiuterinė diagnostika užfiksavo aktyvias variklio klaidas dėl nesandarumo įsiurbimo sistemoje ir alyvos siurblio vožtuvo gedimo. Taip pat aptikome kitų elektronikos gedimų, pavyzdžiui, „Keyless-Go“ durelių rankenėlėje.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -439,7 +441,7 @@
         "title": "Mercedes-Benz E-Class, 2.0 Petrol/Hybrid, 2018",
         "headline": "Overheated brakes and active engine faults",
         "seller": "Serviced at an authorised dealer, no technical issues, everything works perfectly.",
-        "found": "During the inspection, severe wear on the front brake discs and signs of overheating were detected. Computer diagnostics revealed active engine error codes indicating a leak in the intake system and a malfunction in the oil pump valve. Additional electronic faults were also detected, such as issues with the Keyless-Go door handle.",
+        "found": "We found severe wear on the front brake discs and signs of overheating. Computer diagnostics recorded active engine faults caused by a leak in the intake system and a faulty oil pump valve. We also found other electronic faults, for example in the Keyless-Go door handle.",
         "verdict": "Not recommended"
       }
     },
@@ -456,7 +458,7 @@
         "title": "Skoda Superb, 2.0 TDI, 2016",
         "headline": "Alyva sunkiasi ties vožtuvų dangteliu",
         "seller": "Puikiai prižiūrėtas, paslėptų defektų nėra.",
-        "found": "Patikros metu nustatyta, kad bendra automobilio būklė yra tvarkinga, tačiau variklio skyriuje aptikti alyvos nuotėkiai. Užfiksuotas nesandarumas ties vožtuvų dangteliu, o pratekanti alyva jau matoma ir ant apatinės variklio apsaugos. Rimtesnių defektų neaptikta.",
+        "found": "Bendra automobilio būklė tvarkinga, tačiau variklio skyriuje aptikome alyvos nuotėkį. Nesandarumas yra ties vožtuvų dangteliu, o pratekanti alyva jau matyti ir ant apatinės variklio apsaugos. Rimtesnių defektų neradome.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -464,7 +466,7 @@
         "title": "Skoda Superb, 2.0 TDI, 2016",
         "headline": "Oil seeping at the valve cover",
         "seller": "Well maintained, no hidden defects.",
-        "found": "The inspection revealed that the overall condition of the vehicle is good, but oil leaks were found in the engine compartment. A leak was detected near the valve cover, and oil is already visible on the lower engine guard. No major defects were found.",
+        "found": "The car is in good overall order, but we found an oil leak in the engine compartment. It comes from the valve cover, and the oil is already visible on the lower engine guard. We found no major defects.",
         "verdict": "Recommended"
       }
     },
@@ -480,7 +482,7 @@
         "title": "Honda HR-V, 1.6 i-DTEC, 2016",
         "headline": "Įlenkta skarda ir pageltę žibintai",
         "seller": "Puikios būklės, jokių defektų.",
-        "found": "Patikros metu nustatyti kosmetiniai kėbulo defektai: užfiksuotas kėbulo skardos įlenkimas bei subraižyta plastikinė sparno apdaila. Taip pat matomi stipriai pageltę, matiniai priekiniai žibintai, kuriems reikalingas poliravimas. Rimtesnių kėbulo struktūros pažeidimų nerasta.",
+        "found": "Radome kosmetinių kėbulo defektų: įlenkta skarda ir subraižyta plastikinė sparno apdaila. Priekiniai žibintai stipriai pageltę ir matiniai, juos reikia poliruoti. Rimtesnių kėbulo struktūros pažeidimų neradome.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -488,7 +490,7 @@
         "title": "Honda HR-V, 1.6 i-DTEC, 2016",
         "headline": "Dented panel and yellowed headlights",
         "seller": "Excellent condition, no defects.",
-        "found": "During the inspection, cosmetic body defects were identified: a dent in the body panel and a scratched plastic fender trim were recorded. Heavily yellowed, cloudy headlights requiring polishing were also noted. No severe structural body damage was found.",
+        "found": "We found cosmetic body defects: a dented panel and a scratched plastic wing trim. The headlights are heavily yellowed and cloudy, so they need polishing. We found no severe structural damage to the body.",
         "verdict": "Recommended"
       }
     },
@@ -504,7 +506,7 @@
         "title": "Volkswagen T-Roc, 1.5 TSI, 2019",
         "headline": "Alyvos nuotėkis ir aušinimo siurblio klaida",
         "seller": "Puikios techninės ir vizualinės būklės, be paslėptų defektų.",
-        "found": "Patikros metu nustatyti keli kosmetiniai bei techniniai trūkumai: kėbulo elemento paviršiuje užfiksuoti gilesni dažų dangos įbrėžimai, o variklio skyriuje matomas alyvos nuotėkis. Taip pat atlikus kompiuterinę diagnostiką aptikta aktyvi aušinimo skysčio siurblio valdymo grandinės klaida.",
+        "found": "Nustatėme kelis kosmetinius ir techninius trūkumus. Kėbulo elemento paviršiuje yra gilesnių dažų dangos įbrėžimų, o variklio skyriuje matyti alyvos nuotėkis. Kompiuterinė diagnostika taip pat aptiko aktyvią aušinimo skysčio siurblio valdymo grandinės klaidą.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -512,7 +514,7 @@
         "title": "Volkswagen T-Roc, 1.5 TSI, 2019",
         "headline": "Oil leak and a coolant pump fault",
         "seller": "Excellent inside and out, no hidden defects.",
-        "found": "During the inspection, several cosmetic and technical defects were identified: deeper scratches in the paintwork were recorded on a body panel, and oil sweating was visible in the engine compartment. Additionally, computer diagnostics revealed an active coolant pump control circuit fault.",
+        "found": "We found several cosmetic and technical defects. There are deeper scratches in the paintwork of a body panel, and an oil leak is visible in the engine compartment. Computer diagnostics also revealed an active fault in the coolant pump control circuit.",
         "verdict": "Not recommended"
       }
     },
@@ -529,7 +531,7 @@
         "title": "Volkswagen Passat, 2.0 TDI, 2017",
         "headline": "Iki 1850 µm glaisto",
         "seller": "Tvarkingas, be eismo įvykių, jokių gedimų.",
-        "found": "Patikros metu nustatytas labai didelis kėbulo glaisto sluoksnis: matuoklis užfiksavo net iki 1850 µm siekiantį storį, o kai kuriose vietose glaisto sluoksnis yra toks storas, kad prietaisas viršija matavimo ribas. Taip pat prietaisų skydelyje dega pranešimas „Front Assist not available“, rodantis priekinio radaro / avarinio stabdymo sistemos gedimą.",
+        "found": "Kėbule nustatėme labai didelį glaisto sluoksnį: matuoklis užfiksavo net iki 1850 µm, o kai kuriose vietose jis toks storas, kad prietaisas viršija matavimo ribas. Prietaisų skydelyje taip pat dega pranešimas „Front Assist not available“, rodantis priekinio radaro arba avarinio stabdymo sistemos gedimą.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -537,7 +539,7 @@
         "title": "Volkswagen Passat, 2.0 TDI, 2017",
         "headline": "Up to 1,850 µm of body filler",
         "seller": "Tidy, accident-free, no faults.",
-        "found": "During the inspection, a very heavy layer of body filler was identified: the paint depth gauge recorded readings up to 1850 µm, and in certain spots, the filler layer was so thick that the device exceeded its measuring range. Additionally, the instrument cluster displayed a 'Front Assist not available' message, indicating a malfunction or required calibration of the front radar / emergency braking system.",
+        "found": "We found a very heavy layer of body filler: the gauge recorded up to 1,850 µm, and in some places the filler is so thick that the reading goes beyond the gauge’s limits. The dashboard also shows “Front Assist not available”, which points to a fault in the front radar or the emergency braking system.",
         "verdict": "Not recommended"
       }
     },
@@ -553,7 +555,7 @@
         "title": "Skoda Kodiaq, 2.0 TDI, 2018",
         "headline": "Durų elektronikos klaidos ir nudaužytas ratlankis",
         "seller": "Puikios būklės, visa elektronika veikia be priekaištų.",
-        "found": "Patikros metu nustatyti tik smulkūs techniniai ir kosmetiniai trūkumai: atlikus diagnostiką užfiksuotos vairuotojo durų elektronikos bei centrinio užrakto valdymo bloko klaidos. Taip pat aptiktas nudaužytas ratlankio kraštas bei pažeista sėdynės apdaila. Nustatyti defektai nėra kritiniai.",
+        "found": "Radome tik smulkių techninių ir kosmetinių trūkumų. Diagnostika užfiksavo vairuotojo durų elektronikos ir centrinio užrakto valdymo bloko klaidas, taip pat aptikome nudaužytą ratlankio kraštą ir pažeistą sėdynės apdailą. Nė vienas šių defektų nėra kritinis.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -561,7 +563,7 @@
         "title": "Skoda Kodiaq, 2.0 TDI, 2018",
         "headline": "Door electronics faults and a chipped rim",
         "seller": "Excellent condition, all the electronics work flawlessly.",
-        "found": "During the inspection, only minor technical and cosmetic defects were identified: diagnostics revealed faults in the driver's door electronics and central locking control module. Additionally, a chipped alloy rim edge and damaged seat upholstery were noted. The identified defects are not critical.",
+        "found": "We found only minor technical and cosmetic flaws. Diagnostics recorded faults in the driver’s door electronics and the central locking control unit, and we also noted a chipped rim edge and damaged seat upholstery. None of these defects is critical.",
         "verdict": "Recommended"
       }
     },
@@ -577,7 +579,7 @@
         "title": "BMW X5, 3.0d, 2011",
         "headline": "Įskilusi žarna ir variklio bloko klaidos",
         "seller": "Prižiūrėtas, geros būklės, jokių rimtų variklio ar elektronikos gedimų.",
-        "found": "Patikros metu atlikus kompiuterinę diagnostiką DDE valdymo bloke užfiksuota DDE maitinimo valdymo klaida, kuro filtro šildymo grandinės sutrikimas bei BSD duomenų sąsajos gedimas (trūkstamas alyvos būklės jutiklio signalas). Taip pat variklio skyriuje aptiktas pradurtas / įskilęs žarnos vamzdis bei alyvos pratekėjimas ties sąvarža.",
+        "found": "Variklio valdymo bloke (DDE) diagnostika užfiksavo maitinimo valdymo klaidą, kuro filtro šildymo grandinės sutrikimą ir BSD duomenų sąsajos gedimą – trūksta alyvos būklės jutiklio signalo. Variklio skyriuje taip pat aptikome įskilusį žarnos vamzdį ir alyvos pratekėjimą ties sąvarža.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -585,7 +587,7 @@
         "title": "BMW X5, 3.0d, 2011",
         "headline": "Cracked hose and engine control unit faults",
         "seller": "Well maintained, good condition, no serious engine or electrical faults.",
-        "found": "During inspection, computer diagnostics on the DDE control unit revealed power management errors, a fuel filter heating circuit fault, and a BSD data interface failure (missing oil condition sensor signal). Additionally, a cracked/punctured intake pipe and oil leaks around hose clamps were identified in the engine bay.",
+        "found": "In the engine control unit (DDE), diagnostics recorded a power management fault, a failure in the fuel filter heating circuit and a BSD data interface fault: the oil condition sensor signal is missing. In the engine bay we also found a cracked hose and oil seeping at a clamp.",
         "verdict": "Not recommended"
       }
     },
@@ -601,7 +603,7 @@
         "title": "Peugeot 508, 2.0 BlueHDi, 2019",
         "headline": "Prancūzijoje dirbo taksi",
         "seller": "Pirktas iš Prancūzijos, naudotas asmeniniams tikslams, puikios būklės.",
-        "found": "Patikros metu nustatyta nuslėpta transporto priemonės praeitis – dokumentuose užfiksuota, jog Prancūzijoje automobilis buvo eksploatuojamas kaip komercinis taksi („Armance Taxi Services“). Taip pat aptikti atšokę kėbulo elementai ties sparnu, buferio nesutapimai bei stipresnis porankio ir salono dėvėjimasis.",
+        "found": "Automobilio praeitis buvo nuslėpta: dokumentuose užfiksuota, kad Prancūzijoje jis eksploatuotas kaip komercinis taksi („Armance Taxi Services“). Taip pat aptikome atšokusius kėbulo elementus ties sparnu, buferio nesutapimų ir stipresnį porankio bei salono dėvėjimąsi.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -609,7 +611,7 @@
         "title": "Peugeot 508, 2.0 BlueHDi, 2019",
         "headline": "Used as a taxi in France",
         "seller": "Bought from France, used privately, excellent condition.",
-        "found": "The inspection uncovered hidden vehicle history—official documentation confirmed it was previously operated as a commercial taxi in France ('Armance Taxi Services'). Popped body trim gaps near the fender, bumper misalignment, and heavy wear on the armrest and interior trim were also noted.",
+        "found": "The car’s past had been hidden: the documents show that it was operated as a commercial taxi in France (“Armance Taxi Services”). We also found body trim that has come loose near the wing, a misaligned bumper, and heavier wear on the armrest and interior.",
         "verdict": "Not recommended"
       }
     },
@@ -625,7 +627,7 @@
         "title": "BMW 5, 520d (G30), 2020",
         "headline": "Purkštuko klaida ir susidėvėjęs akumuliatorius",
         "seller": "Ideali techninė būklė, pilnai aptarnautas, investicijų nereikia.",
-        "found": "Atlikus diagnostiką užfiksuota DDE aktyvi 2 cilindro purkštuko užterštumo / adatos jutiklio klaida (315C00), nustatyta akumuliatoriaus nusidėvėjimo bei žemos įtampos klaidos DSC bloke, bei išsekusios padangų slėgio jutiklių (RDCI) baterijos. Taip pat ant automobilio sumontuotos pigios biudžetinės gumbuotos kiniškos padangos.",
+        "found": "Diagnostika užfiksavo aktyvią 2 cilindro purkštuko užterštumo arba adatos jutiklio klaidą (315C00). Akumuliatorius nusidėvėjęs, DSC bloke yra žemos įtampos klaidų, o padangų slėgio jutiklių baterijos išsekusios. Be to, automobilyje sumontuotos pigios kiniškos padangos, jos jau gumbuotos.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -633,7 +635,7 @@
         "title": "BMW 5, 520d (G30), 2020",
         "headline": "Injector fault and a worn battery",
         "seller": "Perfect mechanically, fully serviced, needs nothing.",
-        "found": "Diagnostics revealed an active DDE error code for cylinder 2 injector contamination / needle sensor fault (315C00), battery aging/undervoltage codes in the DSC system, and depleted tire pressure sensor (RDCI) batteries. Cheap budget Chinese tires were also mounted on the vehicle.",
+        "found": "Diagnostics recorded an active fault on the cylinder 2 injector, either contamination or its needle sensor (315C00). The battery is worn, there are low-voltage faults in the DSC unit, and the tyre pressure sensor batteries are flat. The car is also fitted with cheap Chinese tyres that already have bulges.",
         "verdict": "Not recommended"
       }
     },
@@ -651,7 +653,7 @@
         "title": "Audi Q8, 55 TFSI e, 2019",
         "headline": "Keistina hibridinė baterija",
         "seller": "Rimtų techninių trūkumų nėra, paruoštas važiuoti, tik smulkūs kosmetiniai defektai.",
-        "found": "Patikros metu nustatyti kritiniai hibridinės sistemos bei variklio aušinimo defektai: kompiuterinė diagnostika užfiksavo aukštos įtampos baterijos gedimą su nurodymu ją pakeisti („Replace Hybrid/EV Battery Pack“), prietaisų skydelyje dega įspėjimas dėl aušinimo skysčio trūkumo / perkaistamo pavojus, o kėbulo sparnas turi gilius įbrėžimus.",
+        "found": "Nustatėme kritinių hibridinės sistemos ir variklio aušinimo defektų. Diagnostika užfiksavo aukštos įtampos baterijos gedimą ir nurodo ją pakeisti („Replace Hybrid/EV Battery Pack“), o prietaisų skydelyje dega įspėjimas dėl aušinimo skysčio trūkumo ir perkaitimo pavojaus. Ant sparno yra gilių įbrėžimų.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -659,7 +661,7 @@
         "title": "Audi Q8, 55 TFSI e, 2019",
         "headline": "Hybrid battery needs replacing",
         "seller": "No serious technical issues, ready to drive, only minor cosmetic flaws.",
-        "found": "Inspection revealed critical hybrid system and engine cooling defects: diagnostics recorded high-voltage battery failure requiring complete battery pack replacement ('Replace Hybrid/EV Battery Pack'), a low coolant warning appeared on the dashboard, and deep paint scrapes were present on the fender.",
+        "found": "We found critical defects in the hybrid system and the engine cooling. Diagnostics recorded a high-voltage battery failure and say the battery must be replaced (“Replace Hybrid/EV Battery Pack”), and a dashboard warning points to low coolant and a risk of overheating. The wing also has deep scratches.",
         "verdict": "Not recommended"
       }
     },
@@ -675,7 +677,7 @@
         "title": "Mercedes-Benz C-Class, 2.2 CDI, 2012",
         "headline": "Slystanti pavarų dėžė",
         "seller": "Tvarkingas, pavarų dėžė ir variklis veikia be priekaištų.",
-        "found": "Patikros metu atlikus kompiuterinę diagnostiką užfiksuotos kritinės pavarų dėžės valdymo bloko (TCM) klaidos (P0894, P0733), rodančios pavarų dėžės slydimą bei trečios pavaros gedimą. Taip pat aptikti priekinio parkavimo daviklio (PTS) ir variklio dangčio jutiklio (SAMF) gedimai, o ant kėbulo detalių matomi gilesni dažų dangos įbrėžimai.",
+        "found": "Kompiuterinė diagnostika užfiksavo kritines pavarų dėžės valdymo bloko (TCM) klaidas P0894 ir P0733: pavarų dėžė slysta, o trečia pavara sugedusi. Taip pat aptikome priekinio parkavimo daviklio (PTS) ir variklio dangčio jutiklio (SAMF) gedimus, o ant kėbulo detalių matyti gilesnių dažų dangos įbrėžimų.",
         "verdict": "Nerekomenduota pirkti"
       },
       "en": {
@@ -683,7 +685,7 @@
         "title": "Mercedes-Benz C-Class, 2.2 CDI, 2012",
         "headline": "Slipping gearbox",
         "seller": "Tidy, gearbox and engine work flawlessly.",
-        "found": "During the inspection, computer diagnostics revealed critical transmission control unit (TCM) error codes (P0894, P0733) indicating transmission slipping and an implausible third gear. Faults with the front parking sensor (PTS) and engine hood sensor (SAMF) were also detected, along with deeper paint scratches on the body panels.",
+        "found": "Computer diagnostics recorded critical gearbox control unit (TCM) faults P0894 and P0733: the gearbox slips and third gear is faulty. We also found faults in the front parking sensor (PTS) and the bonnet sensor (SAMF), and there are deeper scratches in the paintwork.",
         "verdict": "Not recommended"
       }
     },
@@ -699,7 +701,7 @@
         "title": "Toyota Corolla, 1.8 Hybrid, 2022",
         "headline": "Įskilęs žibintas ir pažeista padanga",
         "seller": "Puikios būklės, jokių defektų, papildomų investicijų nereikia.",
-        "found": "Patikros metu nustatyti tik smulkūs išorės trūkumai: pastebėti nežymūs kėbulo detalių tarpų nesutapimai ties sparnu ir buferiu, įskilęs galinio žibinto kampas bei pažeista padangos šoninė sienelė. Rimtų techninių ar struktūrinių pažeidimų neaptikta, todėl bendra automobilio būklė yra gera.",
+        "found": "Radome tik smulkių išorės trūkumų: ties sparnu ir buferiu nežymiai nesutampa kėbulo detalių tarpai, įskilęs galinio žibinto kampas, pažeista padangos šoninė sienelė. Rimtų techninių ar struktūrinių pažeidimų neaptikome, bendra automobilio būklė gera.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -707,7 +709,7 @@
         "title": "Toyota Corolla, 1.8 Hybrid, 2022",
         "headline": "Cracked tail light and a damaged tyre",
         "seller": "Excellent condition, no defects, needs no further spending.",
-        "found": "During the inspection, only minor exterior flaws were identified: slight panel gap misalignments near the fender and bumper, a chipped corner on the taillight lens, and damage to the tire sidewall were noted. No serious mechanical or structural issues were found, leaving the vehicle in good overall condition.",
+        "found": "We found only minor exterior flaws: slightly uneven panel gaps near the wing and bumper, a cracked corner of the tail light and a damaged tyre sidewall. We found no serious technical or structural damage, and the car is in good overall condition.",
         "verdict": "Recommended"
       }
     },
@@ -723,7 +725,7 @@
         "title": "Skoda Rapid, 1.6 TDI, 2015",
         "headline": "Glaistas po dažais, bet technika gera",
         "seller": "Tvarkingas, geros techninės būklės, tik smulkus kosmetinis remontas.",
-        "found": "Patikros metu kėbulo dažų storio matuoklis užfiksavo glaisto sluoksnį (1.15 mm / 1150 µm), ant sparno krašto aptikti smulkūs įbrėžimai. Nepaisant kėbulo remonto pėdsakų, techninė automobilio būklė yra gera.",
+        "found": "Kėbulo dažų storio matuoklis užfiksavo 1,15 mm glaisto sluoksnį, o ant sparno krašto aptikome smulkių įbrėžimų. Nepaisant kėbulo remonto pėdsakų, techninė automobilio būklė yra gera.",
         "verdict": "Rekomenduota pirkti"
       },
       "en": {
@@ -731,7 +733,7 @@
         "title": "Skoda Rapid, 1.6 TDI, 2015",
         "headline": "Filler under the paint, but mechanically good",
         "seller": "Tidy, mechanically sound, only minor cosmetic repairs.",
-        "found": "During the inspection, a paint thickness gauge detected a layer of body filler (1.15 mm / 1150 µm), minor scratches were noted along the fender edge. Despite signs of previous bodywork repair, the vehicle is in good mechanical condition.",
+        "found": "The paint gauge found a 1.15 mm layer of body filler, and there are small scratches on the edge of the wing. Despite the signs of body repair, the car is in good technical condition.",
         "verdict": "Recommended"
       }
     }

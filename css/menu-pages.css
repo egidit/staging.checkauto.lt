@@ -343,23 +343,11 @@ body.case-open {
 .case-sheet-text {
   padding: 1.1rem 0.75rem 0;
 }
-/* Our answer carries the figures like an attached picture. */
-.case-bubble h3 {
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
-}
-.case-bubble h3 + .case-found {
-  margin-top: 0.3rem;
-}
+/* The figures come with our message like an attached picture. */
 .case-bubble .odo-card {
-  margin: 0.6rem -0.45rem 0;
+  margin: -0.2rem calc(0.45rem - var(--chat-inset)) 0.65rem;
   padding: 0.75rem 0.85rem 0.85rem;
   border-radius: 14px;
-}
-.case-bubble .odo-card + .case-found {
-  margin-top: 0.7rem;
 }
 .case-bubble .odo-card > div {
   display: flex;
@@ -447,9 +435,16 @@ body.case-open {
   }
   .case-sheet-text {
     min-height: 0;
-    padding: 0 1.1rem 1rem 1.1rem;
+    padding: 0 1.1rem;
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  /* In the middle beside the photos; one that is longer than them starts at the top and scrolls */
+  .case-sheet-text > :first-child {
+    margin-top: auto;
+  }
+  .case-sheet-text > :last-child {
+    margin-bottom: auto;
   }
 }
 @media (max-width: 759px) {
@@ -482,8 +477,7 @@ body.case-open {
     display: block;
     margin-top: 0.1rem;
   }
-  .case-sheet header .gallery-tag,
-  .case-sheet-text > .advice {
+  .case-sheet-text .case-bubble > .advice {
     display: none;
   }
   .case-sheet-verdict {

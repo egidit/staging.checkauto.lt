@@ -47,7 +47,7 @@
       "marketing_consent": "I agree to receive checkauto.lt news, tips, and offers by email. I understand that I can withdraw this consent at any time.",
       "optional": "(Optional)",
       "submit": "Reserve time",
-      "confirmation_note": "Nothing to pay now. The booking is valid once we confirm it by email.",
+      "confirmation_note": "Nothing to pay now. The booking is valid once we confirm it.",
       "name_placeholder": "John Smith",
       "email_placeholder": "name@example.com",
       "car_label": "Listing or car",
