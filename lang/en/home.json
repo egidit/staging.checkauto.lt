@@ -3,7 +3,8 @@
     "hero": {
       "next_time": "Earliest",
       "title": "The seller knows what the car hides. After our inspection, so will you.",
-      "subtitle": "We come to wherever the car is and check the body, mechanics and electronics. You get the findings in a report with photos."
+      "subtitle": "We come to wherever the car is and check the body, mechanics and electronics. You get the findings in a report with photos.",
+      "art_alt": "A specialist inspects a car before it is bought"
     },
     "cta": {
       "book": "Book an inspection",

@@ -322,9 +322,9 @@ window.checkautoPage = (function () {
     );
   }
   /* HTML for one photo of a case: 0 is the car, 1-3 the details. It always fills its box. */
-  function photo(c, i, attrs = '') {
+  function photo(c, i, attrs = '', alt = '') {
     if (!c.image) return `<span class="photo-missing">${esc(t('cases.image_unavailable', 'Nuotrauka nepasiekiama'))}</span>`;
-    if (c.photos[i]) return `<img src="${esc(c.photos[i])}" alt="" decoding="async" draggable="false" ${attrs}>`;
+    if (c.photos[i]) return `<img src="${esc(c.photos[i])}" alt="${esc(alt)}" decoding="async" draggable="false" ${attrs}>`;
     return `<span class="photo-cut" data-cut="${esc(c.image)}" data-part="${i}"><img src="${esc(c.image)}" alt="" decoding="async" draggable="false" ${attrs}></span>`;
   }
   /* Attributes for photo(c, 0) where the car is shown small: the browser then takes the lighter picture. */

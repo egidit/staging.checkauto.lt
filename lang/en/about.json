@@ -2,7 +2,8 @@
   "about": {
     "hero": {
       "title": "We assess the car, not the seller’s interests",
-      "text": "We come to wherever the car for sale is parked. You can join us, ask questions and see everything for yourself."
+      "text": "We come to wherever the car for sale is parked. You can join us, ask questions and see everything for yourself.",
+      "art_alt": "A specialist and a buyer look over a car for sale together"
     },
     "listing": {
       "title": "The listing shows the car. The inspection shows its condition.",

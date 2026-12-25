@@ -1,7 +1,8 @@
 {
   "services": {
     "hero": {
-      "title": "Check the whole car. Or just its electronics."
+      "title": "Check the whole car. Or just its electronics.",
+      "art_alt": "A car we inspect before it is bought"
     },
     "choice": "Service",
     "s1": {

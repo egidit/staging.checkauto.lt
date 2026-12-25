@@ -24,7 +24,8 @@
     "of_such_make": "Of {n} such {make} cars,",
     "of_such": "Of {n} such cars,",
     "of_make": "Of {n} {make} cars,",
-    "all_good": "we recommended every one"
+    "all_good": "we recommended every one",
+    "photo_alt": "Inspected car: {car}"
   },
   "cases": {
     "buy": "Buy",

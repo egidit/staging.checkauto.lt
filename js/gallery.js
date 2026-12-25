@@ -20,8 +20,10 @@
     T.clear();
     wall.innerHTML = all
       .map(
-        c =>
-          `<button type="button" class="gallery-tile" data-id="${c.id}" style="opacity:0"><span class="tile-media"><span class="photo-frame">${photo(c, 0, lazy + lighter(c, '(max-width: 699px) 50vw, 370px'))}${hover ? photo(c, c.key, lazy) : ''}</span>${c.odo ? `<span class="tile-odo">${c.odo.shown ? `<span class="tile-odo-shown"><small>${esc(say('gallery.dashboard', 'Skydelis'))}</small><span data-was></span></span>` : ''}<span><small>${esc(say('cases.actual', 'Tikroji rida'))}</small><span data-is></span></span></span>` : ''}</span><span class="tile-text"><small>${esc(c.name)}</small><b>${esc(nb(c.headline))}</b>${verdict(c.yes, short(c.yes))}</span></button>`
+        /* The first photos are on the screen at once, so they do not wait. The button's text names the car, so the photo's words are
+           only for search engines, and so are the messages: a tap on the card shows them. */
+        (c, i) =>
+          `<button type="button" class="gallery-tile" data-id="${c.id}" style="opacity:0"><span class="tile-media"><span class="photo-frame" aria-hidden="true">${photo(c, 0, (i < 4 ? 'fetchpriority="high"' : lazy) + lighter(c, '(max-width: 699px) 50vw, 370px'), say('gallery.photo_alt', 'Patikrintas automobilis: {car}', { car: c.title }))}${hover ? photo(c, c.key, lazy) : ''}</span>${c.odo ? `<span class="tile-odo">${c.odo.shown ? `<span class="tile-odo-shown"><small>${esc(say('gallery.dashboard', 'Skydelis'))}</small><span data-was></span></span>` : ''}<span><small>${esc(say('cases.actual', 'Tikroji rida'))}</small><span data-is></span></span></span>` : ''}</span><span class="tile-text"><small>${esc(c.name)}</small><b>${esc(nb(c.headline))}</b>${verdict(c.yes, short(c.yes))}</span><span hidden>${esc(c.seller)} ${esc(c.found)} ${esc(c.verdict)}</span></button>`
       )
       .join('');
     for (const c of all) {

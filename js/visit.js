@@ -24,4 +24,12 @@
       try { sessionStorage.setItem(KEY, JSON.stringify(all)); } catch (_) {}
     }
   };
+
+  /* The staging copy asks search engines to leave it out. The real address never gets this. */
+  if (/^staging\./.test(location.hostname)) {
+    var robots = document.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex';
+    document.head.appendChild(robots);
+  }
 })();

@@ -60,6 +60,7 @@
     "  Trys didžiausi ridos atsukimo atvejai rodomi pirmoje pagrindinio puslapio kortelėje.",
     "  Galerijos antraštė ir puslapio „Apie“ skaičiai (kiek kartų patarėme nepirkti ir kiek – pirkti) taip pat skaičiuojami automatiškai.",
     "  Programuotojui: node tests/gallery-data.mjs patikrina šį failą ir atsarginius skaičius index.html, galerija/index.html bei apie/index.html failuose.",
+    "  Pridėjus ar pakeitus atvejį, node tests/search.mjs --write atnaujina paieškos sistemoms skirtą atvejų sąrašą ir sitemap.xml.",
     "  data/gallery-photos.json – koliažai, kuriems paruoštos atskiros lengvesnės nuotraukos. Naujam atvejui jo pildyti nereikia.",
     "",
     "KAIP IŠTRINTI KORTELĘ:",

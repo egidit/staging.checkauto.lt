@@ -1,0 +1,5 @@
+# checkauto.lt
+User-agent: *
+Allow: /
+
+Sitemap: https://checkauto.lt/sitemap.xml
