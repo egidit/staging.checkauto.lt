@@ -357,20 +357,6 @@ body.case-open {
 .case-sheet-count {
   display: none;
 }
-/* Pictures changed by AI say so (Article 50 of the EU's AI Act). */
-.case-sheet-ai {
-  position: absolute;
-  z-index: 4;
-  margin: 0.7rem 0 0 0.7rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 99px;
-  background: rgb(17 17 19/0.62);
-  color: #fff;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: 1.5;
-  pointer-events: none;
-}
 .case-sheet-text {
   padding: 1.1rem 0.75rem 0;
 }
@@ -542,9 +528,6 @@ body.case-open {
     width: calc(100% - 1.5rem);
     scroll-snap-align: start;
     border-radius: 1.25rem;
-  }
-  .case-sheet-ai {
-    margin-left: 1.15rem;
   }
   .case-sheet-count {
     position: absolute;

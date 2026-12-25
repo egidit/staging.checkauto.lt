@@ -30,7 +30,6 @@ Change the files on the right, never the made ones: they are written over. In th
 - The words next to the tick for beginning within 14 days are kept in `data/legal-consents.json`, version by version, as evidence.
 - `sutarties-atsisakymas/` is the page for withdrawing from a contract (Civil Code, Article 6.228-10). It sends the statement to the
   function `contract-withdrawal` of the booking system; while that does not answer, it prepares an email instead.
-- Photos changed by AI carry `"ai": true` in `data/gallery.json`, which shows a note on them (AI Act, Article 50).
 
 ## After a new version is on checkauto.lt
 
