@@ -550,9 +550,17 @@ window.checkautoPage = (function () {
   /* The site's own verdict label */
   const verdict = (yes, text) =>
     `<span class="advice ${yes ? 'advice--yes' : 'advice--no'}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="${yes ? 'm8.5 12.5 2.5 2.5 4.5-5' : 'm9 9 6 6m0-6-6 6'}"/></svg>${esc(text)}</span>`;
-  /* The seller's words, in a bubble beside their picture. Styled by .case-words in css/menu-pages.css. */
+  /* The conversation: the seller's words from the left, our answer from the right. Styled by .case-chat in css/styles.css. */
+  const message = (picture, label, body, ours) =>
+    `<div class="case-said${ours ? ' case-said--ours' : ''}"><span class="case-avatar" aria-hidden="true">${picture}</span><div class="case-bubble"><p class="gallery-detail-label">${esc(label)}</p>${body}</div></div>`;
   const said = text =>
-    `<div class="case-said"><span class="case-avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"/></svg></span><div class="case-bubble"><p class="gallery-detail-label">${esc(t('cases.seller_said', 'Pardavėjas sakė'))}</p><blockquote class="case-quote"><p>${esc(text)}</p></blockquote></div></div>`;
+    message(
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"/></svg>',
+      t('cases.seller_said', 'Pardavėjas sakė'),
+      `<blockquote class="case-quote"><p>${esc(text)}</p></blockquote>`
+    );
+  const answered = body => message('', t('cases.we_found', 'Ką radome'), body, true);
+
   return {
     $,
     $$,
@@ -563,6 +571,7 @@ window.checkautoPage = (function () {
     speak,
     verdict,
     said,
+    answered,
     clamp,
     mix,
     smooth,

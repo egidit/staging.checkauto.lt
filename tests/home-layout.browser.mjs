@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { assertConversation } from './conversation.mjs';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -145,6 +146,14 @@ try {
   }));
   assert.deepEqual(caseMedia, [1.6, 1.6], 'Case photos use the gallery 8:5 frame');
   assert.equal(await page.locator('.home-case--phone:visible, [data-cases-nav]:visible').count(), 0, 'The extra cases and swipe controls are for phones only');
+  for (const card of [1, 2]) await assertConversation(page, `.home-case:nth-child(${card})`, '.case-media', `Desktop: the conversation of card ${card} stands beside its photo`);
+  const size = page.viewportSize();
+  for (const width of [960, 1000]) {
+    await page.setViewportSize({ width, height: 800 });
+    const spare = await page.$$eval('.home-case:not(.home-case--phone)', cards => cards.map(card => Math.round(card.offsetHeight - card.querySelector('.case-media').offsetHeight)));
+    assert.deepEqual(spare, [16, 16], `${width}px: the photo fills its side of the card, however long the conversation is`);
+  }
+  await page.setViewportSize(size);
   const cardLinks = await page.$$eval('.home-case', cards => cards.map(card => ({ href: card.querySelector('.home-case-open').getAttribute('href'), car: card.querySelector('.home-case-open').getAttribute('aria-label').split(': ')[1] })));
   const published = JSON.parse(await fs.readFile(path.join(root, 'data/gallery.json'), 'utf8')).items;
   for (const { href, car } of cardLinks) {
@@ -387,6 +396,7 @@ try {
   await mobile.page.locator('[data-cases-nav]').scrollIntoViewIfNeeded();
   assert.deepEqual(await swipe(), { shown: 0, peeking: true, dot: 0, photosClear: true }, 'Phones: the next case peeks in and the arrows stay off the photos');
   assert.equal(await mobile.page.locator('[data-cases-prev]').isDisabled(), true);
+  for (const card of [1, 2, 3, 4]) await assertConversation(mobile.page, `.home-case:nth-child(${card})`, '.case-media', `Phone: the conversation of card ${card} stands under its photo`);
   for (const index of [1, 2, 3]) {
     await mobile.page.locator('[data-cases-next]').click();
     await mobile.page.waitForTimeout(800);
@@ -396,7 +406,7 @@ try {
   assert.equal(await mobile.page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Swiping cases never scrolls the page sideways');
   for (const width of [320, 360, 375]) {
     await mobile.page.setViewportSize({ width, height: 740 });
-    const spilling = await mobile.page.$$eval('.home-case .case-bubble, .home-case .case-note, .home-case .case-verdict', items => items.filter(item => item.scrollWidth > item.clientWidth + 1).map(item => item.textContent.trim()));
+    const spilling = await mobile.page.$$eval('.home-case .case-bubble, .home-case .case-verdict', items => items.filter(item => item.scrollWidth > item.clientWidth + 1).map(item => item.textContent.trim()));
     assert.deepEqual(spilling, [], `${width}px: case text stays inside its card`);
   }
   /* The odometer card keeps its margins on every phone, whichever car is chosen: its buttons never push it wider. */

@@ -340,60 +340,35 @@ body.case-open {
 .case-sheet-count {
   display: none;
 }
-/* The seller's words and our finding, in the case window and on the about page */
-.case-words {
-  --case-avatar: 2.5rem;
-  --case-hang: 1rem;
-}
-.case-words .case-said {
-  align-self: start;
-  margin-top: 0;
-}
-.case-words .case-avatar {
-  border: 0;
-  box-shadow: none;
-}
-.case-words .case-bubble {
-  box-shadow: none;
-}
-.case-words .gallery-detail-label {
-  margin-bottom: 0.25rem;
-}
 .case-sheet-text {
-  display: grid;
-  gap: 1.6rem 2.5rem;
-  padding: 1.4rem 1rem 0;
+  padding: 1.1rem 0.75rem 0;
 }
-.case-sheet-text .case-sheet-finding {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.35rem;
-  min-width: 0;
-}
-.case-sheet-text .case-note h3 {
+/* Our answer carries the figures like an attached picture. */
+.case-bubble h3 {
   font-size: var(--font-size-md);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.015em;
 }
-.case-sheet-text .case-note .case-found {
-  margin-top: 0.35rem;
+.case-bubble h3 + .case-found {
+  margin-top: 0.3rem;
 }
-.case-sheet-text .case-sheet-claim {
-  min-width: 0;
+.case-bubble .odo-card {
+  margin: 0.6rem -0.45rem 0;
+  padding: 0.75rem 0.85rem 0.85rem;
+  border-radius: 14px;
 }
-.case-sheet-text .odo-card {
-  margin: 0.9rem 0 0 calc(var(--case-avatar) + 0.75rem);
+.case-bubble .odo-card + .case-found {
+  margin-top: 0.7rem;
 }
-.case-sheet-text .odo-card > div {
+.case-bubble .odo-card > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.7rem 1.75rem;
+  gap: 0.6rem 1rem;
 }
-.case-sheet-text .odo-card .odo {
-  margin-top: 0.35rem;
-  font-size: 1.4rem;
+.case-bubble .odo-card .odo {
+  margin-top: 0.3rem;
+  font-size: 1.25rem;
 }
 .case-sheet footer {
   display: flex;
@@ -438,9 +413,43 @@ body.case-open {
   height: 100%;
   object-fit: cover;
 }
-@media (min-width: 760px) {
+/* Tablets held upright: the conversation under the photos, in a taller window */
+@media (min-width: 760px) and (max-width: 959px) {
+  .case-sheet {
+    max-height: min(100dvh - 3rem, 1000px);
+  }
+}
+/* Computers: the photos on the left, the conversation beside them. The window keeps its height from case to case. */
+@media (min-width: 960px) {
+  .case-sheet {
+    width: min(100vw - 3rem, 1080px);
+  }
+  .case-sheet-body {
+    display: grid;
+    flex: 0 1 38rem;
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    min-height: 0;
+    padding: 0 0 var(--in) var(--in);
+    overflow: hidden;
+  }
+  .case-sheet-photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: auto;
+    min-height: 0;
+  }
+  .case-sheet-photos button {
+    aspect-ratio: 2;
+  }
+  .case-sheet-photos button.is-front {
+    grid-area: 1/1/2/4;
+    aspect-ratio: auto;
+  }
   .case-sheet-text {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    min-height: 0;
+    padding: 0 1.1rem 1rem 1.1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 @media (max-width: 759px) {
@@ -474,7 +483,7 @@ body.case-open {
     margin-top: 0.1rem;
   }
   .case-sheet header .gallery-tag,
-  .case-sheet-finding > .advice {
+  .case-sheet-text > .advice {
     display: none;
   }
   .case-sheet-verdict {
@@ -497,6 +506,7 @@ body.case-open {
     right: 0.9rem;
   }
   .case-sheet-body {
+    position: relative; /* the counter scrolls away with the photos */
     padding: 0 0 1.4rem;
   }
   .case-sheet-photos {
@@ -532,13 +542,6 @@ body.case-open {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
-  }
-  .case-sheet-text {
-    gap: 1.5rem;
-    padding: 1.1rem 0.9rem 0;
-  }
-  .case-sheet-text .odo-card {
-    margin-left: 0;
   }
   .case-sheet footer {
     padding: 0.45rem 0.6rem max(0.45rem, env(safe-area-inset-bottom));

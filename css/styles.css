@@ -128,6 +128,7 @@
   --color-text-secondary: #6e6e73;
   --color-text-inverse:#f5f5f7;
   --color-accent:      #0071e3;
+  --color-answer:      #e3f0ff;  /* our side of a conversation */
   --color-accent-hover:#0077ed;
   --color-border:      #d2d2d7;
   --color-border-light:#e8e8ed;
@@ -1706,10 +1707,6 @@ p {
   margin-bottom: 0.35rem;
 }
 
-.gallery-detail-label--found {
-  color: var(--color-danger-text);
-}
-
 /* Verdict badge */
 .gallery-verdict {
   display: inline-block;
@@ -1728,27 +1725,15 @@ p {
   background: rgba(255, 59, 48, 0.08);
 }
 
-.gallery-card--not-recommended .gallery-detail-label--found {
-  color: var(--color-danger-text);
-}
-
 .gallery-card--recommended .gallery-verdict {
   color: var(--color-success-text);
   background: rgba(52, 199, 89, 0.08);
 }
 
-.gallery-card--recommended .gallery-detail-label--found {
-  color: var(--color-success-text);
-}
-
-/* Case card: one soft surface per inspection, shared by the gallery and the homepage examples.
-   The photo is the scene, the seller speaks from its bottom edge, our finding answers below
-   and the verdict closes the card, level across cards of equal height. */
+/* Case card: one soft surface per inspection, the photo and the conversation about the car. */
 .case-card {
   --case-inset: 0.5rem;
   --case-radius: 1.75rem;
-  --case-avatar: 2.5rem;
-  --case-hang: 1rem;
   display: flex;
   flex-direction: column;
   padding: var(--case-inset);
@@ -1756,53 +1741,52 @@ p {
   border-radius: var(--case-radius);
 }
 
-/* Gallery: the car and its category sit above the photo, aligned with the avatar below. */
-
 .case-media {
   background: var(--color-bg);
   border-radius: calc(var(--case-radius) - var(--case-inset));
 }
 
 .case-body {
-  display: flex;
   flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.5rem;
-  padding: 0 1rem 1.25rem;
+  padding: 0.75rem 0.5rem 0.75rem;
 }
 
-/* The seller's avatar sits on the edge of the photo and the bubble comes out of it. */
+/* A conversation about a car: the seller speaks from the left, we answer from the right and close with our advice.
+   On the homepage, in the case window and on the about page. A bubble is as wide as its words. */
+.case-chat {
+  --chat-picture: 2rem;
+  --chat-gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .case-said {
-  position: relative;
-  z-index: 3;
   display: flex;
   align-items: flex-start;
-  align-self: stretch;
-  gap: 0.75rem;
-  margin-top: calc(var(--case-avatar) / -2);
+  gap: var(--chat-gap);
 }
 
 .case-avatar {
-  display: grid;
+  display: flex;
   flex: none;
-  place-items: center;
-  width: var(--case-avatar);
-  height: var(--case-avatar);
+  align-items: center;
+  justify-content: center;
+  width: var(--chat-picture);
+  height: var(--chat-picture);
   color: #fff;
   background: var(--color-accent);
-  border: 3px solid #fff;
   border-radius: 50%;
-  box-shadow: 0 4px 10px rgb(0 0 0 / 0.15);
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .case-bubble {
-  flex: 1;
   min-width: 0;
-  padding: 0.75rem var(--case-hang) 0.85rem;
+  max-width: 34rem;
+  padding: 0.7rem 0.95rem 0.8rem;
   background: var(--color-bg);
   border-radius: 6px 20px 20px 20px;
-  box-shadow: 0 8px 20px rgb(0 0 0 / 0.08);
 }
 
 .case-bubble .gallery-detail-label {
@@ -1817,15 +1801,39 @@ p {
   text-wrap: pretty;
 }
 
-/* Our finding reads like a note in the margin of the report. */
-.case-note {
-  align-self: stretch;
-  padding-left: calc(var(--case-hang) - 2px);
-  border-left: 2px solid var(--color-danger-text);
+/* Our side. The picture is the first letters of the logo, in its colours; drawn here, so that they are never read or copied as text. */
+.case-said--ours {
+  position: relative;
+  flex-direction: row-reverse;
 }
 
-.gallery-card--recommended .case-note {
-  border-left-color: var(--color-success-text);
+.case-said--ours .case-avatar {
+  padding-bottom: 0.12em;
+  color: var(--color-text);
+  background: var(--color-bg);
+  box-shadow: 0 0 0 1px var(--color-border-light);
+  font-size: calc(var(--chat-picture) * 0.44);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.case-said--ours .case-avatar::before {
+  content: 'c';
+}
+
+.case-said--ours .case-avatar::after {
+  content: 'a';
+  color: var(--color-accent);
+}
+
+.case-said--ours .case-bubble {
+  background: var(--color-answer);
+  border-radius: 20px 6px 20px 20px;
+}
+
+.case-said--ours .gallery-detail-label {
+  color: var(--color-accent-hover);
 }
 
 .case-found {
@@ -1835,14 +1843,27 @@ p {
   text-wrap: pretty;
 }
 
+.case-chat > .case-verdict,
+.case-chat > .advice {
+  align-self: flex-end;
+  max-width: 100%;
+  /* In line with our bubble, unless a very narrow phone needs that room for the words */
+  margin: 0 clamp(0px, 100% - 12.25rem, var(--chat-picture) + var(--chat-gap)) 0 0;
+}
+
 .case-verdict {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  max-width: 100%;
-  margin-top: auto;
-  padding: 0.55rem 1rem 0.55rem var(--case-hang);
+  padding: 0.5rem 0.9rem;
   font-size: var(--font-size-sm);
+}
+
+@media (min-width: 760px) {
+  .case-chat {
+    --chat-picture: 2.25rem;
+    --chat-gap: 0.625rem;
+  }
 }
 
 .case-verdict svg {
@@ -2528,14 +2549,12 @@ p {
   border-radius: 28px;
 }
 
-.home-case .case-quote p {
-  font-size: clamp(1.0625rem, 0.6rem + 0.9vw, 1.3rem);
-}
-
+/* Both messages in the same letters */
+.home-case .case-quote p,
 .home-case .case-found {
-  font-size: clamp(1rem, 0.55rem + 0.85vw, 1.25rem);
+  font-size: clamp(1rem, 0.72rem + 0.55vw, 1.1875rem);
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 /* Lines up with the photos' outer edge. */
@@ -3213,44 +3232,22 @@ p {
 }
 
 @media (min-width: 960px) {
-  /* One case per row: the text column spans the photo from its top edge to its bottom edge.
-     The avatar sits on the photo's edge and every line of text starts at the same place,
-     with the bubble, rule and verdict hanging into the gutter by the same amount. */
+  /* One case per row, the conversation beside the photo. Every other card has its photo on the right. */
   .home-case {
-    --case-gap: calc(var(--case-avatar) / 2 + 0.75rem + var(--case-hang));
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    column-gap: var(--case-gap);
   }
 
+  /* The photo fills its side of the card, also where the conversation is the taller of the two. */
   .home-case .case-media {
-    align-self: start;
+    place-self: stretch;
   }
 
   .home-case .case-body {
-    justify-content: space-between;
-    gap: 1.25rem;
-    padding: 0 1.75rem 0 0;
+    justify-content: center;
+    padding: 0.75rem 1.25rem 0.75rem 1.5rem;
   }
 
-  .home-case .case-said {
-    align-items: flex-end;
-    margin: 0 0 0 calc(-1 * var(--case-gap) - var(--case-avatar) / 2);
-  }
-
-  .home-case .case-bubble {
-    border-radius: 20px 20px 20px 6px;
-  }
-
-  .home-case .case-note {
-    margin-left: calc(-1 * var(--case-hang));
-  }
-
-  .home-case .case-verdict {
-    margin: 0 0 0 calc(-1 * var(--case-hang));
-  }
-
-  /* Every other case is mirrored: the photo moves right and the seller speaks from its left edge. */
   .home-case:nth-child(even) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   }
@@ -3260,16 +3257,7 @@ p {
   }
 
   .home-case:nth-child(even) .case-body {
-    padding: 0 0 0 calc(1.75rem + var(--case-hang));
-  }
-
-  .home-case:nth-child(even) .case-said {
-    flex-direction: row-reverse;
-    margin: 0 calc(-1 * var(--case-gap) - var(--case-avatar) / 2) 0 calc(-1 * var(--case-hang));
-  }
-
-  .home-case:nth-child(even) .case-bubble {
-    border-radius: 20px 20px 6px 20px;
+    padding-inline: 1.25rem 1.5rem;
   }
 }
 
@@ -3609,16 +3597,16 @@ p {
 /* The narrowest phones: a slimmer peek and bubble, so long words stay inside it. */
 @media (max-width: 374px) {
   .home-case {
-    --case-hang: 0.75rem;
     flex-basis: calc(100% - 1.75rem);
   }
 
-  .home-case .case-said {
-    gap: 0.5rem;
+  .home-case .case-quote p,
+  .home-case .case-found {
+    font-size: 0.9375rem;
   }
 
-  .home-case .case-quote p {
-    font-size: 0.9375rem;
+  .home-case .case-verdict {
+    padding-inline: 0.6rem;
   }
 }
 

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { assertConversation } from './conversation.mjs';
 import { assertTranslated, finish, open, phone, press, setLanguage, swipe, until } from './site.mjs';
 
 await assertTranslated('apie/index.html', 'about', ['cases.js', 'case-sheet.js', 'about.js']);
@@ -25,17 +26,31 @@ async function numbers() {
   await context.close();
 }
 
+/* ---------- Coming to the conversation from below, with the photo out of view: the answer comes all the same ---------- */
+async function fromBelow() {
+  const { page, errors, context } = await open('/apie/', phone);
+  await until(page, () => document.querySelector('.listing-photo'));
+  await page.evaluate(() => scrollTo({ top: document.querySelector('.listing .case-chat').getBoundingClientRect().top + scrollY - 70, behavior: 'instant' }));
+  await until(page, () => document.querySelector('.listing').classList.contains('is-known'), undefined, 9000);
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
 /* ---------- Listing and inspection: the real mileage is not known until the inspection is uncovered ---------- */
 async function listing() {
   const { page, errors, context } = await open('/apie/');
   await until(page, () => document.querySelector('.listing-photo'));
   const known = () => page.locator('.listing').evaluate(element => element.classList.contains('is-known'));
+  const answer = () => page.evaluate(() => ({ typing: getComputedStyle(document.querySelector('.listing-typing')).opacity === '1', shown: getComputedStyle(document.querySelector('.listing .case-said--ours .case-bubble')).visibility === 'visible', height: document.querySelector('.listing').offsetHeight }));
+  const before = await answer();
   assert.equal(await known(), false);
+  assert.deepEqual([before.typing, before.shown], [true, false], 'Until the inspection is uncovered we are only typing');
   await to(page, '.about-listing');
   await until(page, () => document.querySelector('.listing').classList.contains('is-known'), undefined, 9000);
-  assert.match(text(await page.locator('.listing-finding').innerText()), /Rida atsukta 126 000 km/);
-  assert.equal(await page.locator('.listing .case-avatar').isVisible(), true, 'The seller has the same picture as everywhere');
-  assert.match(text(await page.locator('.listing .case-bubble').innerText()), /^pardavėjas sakė \S/i, 'and speaks in the same bubble');
+  await until(page, () => getComputedStyle(document.querySelector('.listing-typing')).opacity === '0');
+  assert.deepEqual(await answer(), { typing: false, shown: true, height: before.height }, 'The answer takes the place kept for it');
+  assert.match(text(await page.locator('.listing .case-said--ours .case-bubble').innerText()), /^ką radome Rida atsukta 126 000 km Prietaisų skydelyje/i);
+  await assertConversation(page, '.listing', '.listing-photo', 'The same conversation as in the case window');
   await page.locator('.listing-photo input').focus();
   await page.keyboard.press('End');
   await until(page, () => !document.querySelector('.listing').classList.contains('is-known'));
@@ -103,5 +118,5 @@ async function sizes() {
   await context.close();
 }
 
-await Promise.all([numbers(), listing(), cards(), calm(), sizes()]);
+await Promise.all([fromBelow(), numbers(), listing(), cards(), calm(), sizes()]);
 await finish('Passed: about page numbers, prices and plural forms from live data, listing comparison, swiped cards, calm mode, 320–2560px LT/EN.');

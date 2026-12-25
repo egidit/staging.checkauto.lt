@@ -1,6 +1,6 @@
 /* One case, on a sheet above the page. Any page can open it, so a finding is read without losing your place. */
 checkautoPage.sheet = (function () {
-  const { $, $$, calm, clamp, mix, smooth, nb, esc, spring, odometer, photo, cutPhotos, icon, verdict, said, t } = checkautoPage;
+  const { $, $$, calm, clamp, mix, smooth, nb, esc, spring, odometer, photo, cutPhotos, icon, verdict, said, answered, t } = checkautoPage;
   document.body.insertAdjacentHTML(
     'beforeend',
     '<div class="case-modal" role="dialog" aria-modal="true" aria-labelledby="ct"><div class="case-modal-backdrop"></div><div class="case-sheet"></div></div><div class="photo-flight" aria-hidden="true"></div>'
@@ -91,8 +91,7 @@ checkautoPage.sheet = (function () {
     sh.classList.toggle('gallery-card--recommended', c.yes);
     sh.innerHTML = `<header><h2 id="ct" tabindex="-1">${esc(name)} <small>${esc(rest.join(', '))}</small></h2><span class="gallery-tag gallery-tag--${c.cat}">${esc(c.tag)}</span><span class="case-sheet-verdict">${verdict(c.yes, c.yes ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'))}</span></header><button type="button" class="case-sheet-close" aria-label="${esc(t('cases.close', 'Uždaryti'))}">${icon('<path d="m6 6 12 12M18 6 6 18"/>', 20)}</button>
     <div class="case-sheet-body"><div class="case-sheet-count" aria-hidden="true">1 / 4</div><div class="case-sheet-photos" role="group" aria-label="${esc(t('cases.photos', 'Nuotraukos'))}">${order.map((k, n) => `<button type="button" data-p="${k}"${n ? '' : ' class="is-front"'} aria-label="${esc(k ? t('cases.photo_detail', 'Detalės nuotrauka {n} iš 3', { n: k }) : t('cases.photo_car', 'Automobilio nuotrauka'))}">${photo(c, k)}</button>`).join('')}</div>
-    <div class="case-sheet-text case-words"><div class="case-sheet-claim">${said(c.seller)}${c.odo ? `<div class="odo-card"><div>${c.odo.shown ? `<span><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span></span>` : ''}<span><small>${esc(c.odo.shown ? t('cases.actual', 'Tikroji rida') : t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is></span></span></div></div>` : ''}</div>
-    <div class="case-sheet-finding"><div class="case-note"><p class="gallery-detail-label">${esc(t('cases.we_found', 'Ką radome'))}</p><h3>${esc(nb(c.headline))}</h3><p class="case-found">${esc(nb(c.found))}</p></div>${verdict(c.yes, c.verdict)}</div></div></div>
+    <div class="case-sheet-text case-chat">${said(c.seller)}${answered(`<h3>${esc(nb(c.headline))}</h3>${c.odo ? `<div class="odo-card"><div>${c.odo.shown ? `<span><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span></span>` : ''}<span><small>${esc(c.odo.shown ? t('cases.actual', 'Tikroji rida') : t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is></span></span></div></div>` : ''}<p class="case-found">${esc(nb(c.found))}</p>`)}${verdict(c.yes, c.verdict)}</div></div>
     <footer>${set.length > 1 ? `<button type="button" data-go="-1">${icon('<path d="m15 5-7 7 7 7"/>', 18)}${esc(t('cases.previous', 'Ankstesnis'))}</button><p>${esc(t('cases.position', '{i} iš {n}', { i: i + 1, n: set.length }))}</p><button type="button" data-go="1">${esc(t('cases.next', 'Kitas'))}${icon('<path d="m9 5 7 7-7 7"/>', 18)}</button>` : `<a class="case-sheet-all" href="/galerija/">${esc(t('cases.all', 'Visos patikros'))}${icon('<path d="m9 5 7 7-7 7"/>', 18)}</a>`}</footer>`;
     cutPhotos(sh);
     $$('.case-sheet-photos button', sh).forEach(whole);

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { assertConversation } from './conversation.mjs';
 import { assertTranslated, base, finish, open, phone, press, setLanguage, still, swipe, until } from './site.mjs';
 
 await assertTranslated('galerija/index.html', 'gallery', ['cases.js', 'case-sheet.js', 'gallery.js']);
@@ -65,12 +66,8 @@ async function caseWindow() {
   assert.equal(new URL(page.url()).hash, '#atvejis-9');
   assert.match(await page.locator('.case-sheet').innerText(), /Volkswagen Passat 2\.0 TDI, 2015[\s\S]*Tvarkingas, prižiūrėtas[\s\S]*Rida atsukta 126/);
   await page.waitForTimeout(600);
-  const layout = await page.evaluate(() => {
-    const photos = document.querySelector('.case-sheet-photos').getBoundingClientRect(), said = document.querySelector('.case-said').getBoundingClientRect();
-    return { gap: said.top - photos.bottom, focus: document.activeElement.id };
-  });
-  assert.ok(layout.gap > 8, 'The seller\'s words stand below the photos');
-  assert.equal(layout.focus, 'ct', 'The window takes the focus');
+  await assertConversation(page, '.case-sheet', '.case-sheet-photos', 'Desktop: the conversation stands beside the photos');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'ct', 'The window takes the focus');
   await page.keyboard.press('ArrowRight');
   await until(page, () => location.hash === '#atvejis-10');
   await page.goBack();
@@ -119,11 +116,33 @@ async function onPhone() {
   });
   assert.deepEqual(opened, { underHeader: true, bookingInReach: true, verdictBesideName: true }, 'A case opens under the header and starts with the verdict');
   assert.equal(await page.locator('.case-sheet-count').innerText(), '1 / 4');
+  await assertConversation(page, '.case-sheet', '.case-sheet-photos', 'Phone: the conversation stands under the photos');
   await page.locator('.case-sheet-photos').evaluate(row => row.scrollTo({ left: row.scrollWidth, behavior: 'instant' }));
   await until(page, () => document.querySelector('.case-sheet-count').textContent === '4 / 4');
   const top = await still(page, page.locator('.case-sheet header'));
   await swipe(page, [120, top.y + 20], [120, top.y + 300]);
   await until(page, () => !document.querySelector('.case-modal.is-open'));
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
+/* ---------- A laptop: every case is read without scrolling, our advice included, and the window keeps its size ---------- */
+async function onLaptop() {
+  const { page, errors, context } = await open('/galerija/#atvejis-1', { viewport: { width: 1440, height: 790 } });
+  await until(page, () => document.querySelector('.case-modal.is-open'));
+  const count = await page.locator('.gallery-tile').count(), heights = new Set(), hidden = [];
+  for (let index = 0; index < count; index++) {
+    const seen = await page.evaluate(() => {
+      const text = document.querySelector('.case-sheet-text'), sheet = document.querySelector('.case-sheet');
+      return { car: sheet.querySelector('h2').textContent, height: sheet.offsetHeight, over: text.scrollHeight - text.clientHeight };
+    });
+    heights.add(seen.height);
+    if (seen.over > 1) hidden.push(`${seen.car}: ${seen.over}px`);
+    await page.locator('.case-sheet [data-go="1"]').click();
+  }
+  assert.ok(count > 20);
+  assert.deepEqual(hidden, [], 'Nothing to scroll to');
+  assert.equal(heights.size, 1, 'The window keeps its height from case to case');
   assert.deepEqual(errors, []);
   await context.close();
 }
@@ -221,5 +240,5 @@ async function sizes() {
   await context.close();
 }
 
-await Promise.all([filters(), caseWindow(), onPhone(), fromTheMiddle(), data(), remembered(), sizes()]);
+await Promise.all([filters(), caseWindow(), onPhone(), onLaptop(), fromTheMiddle(), data(), remembered(), sizes()]);
 await finish('Passed: gallery filters in both languages, case window with its own address and back button, phone, new and missing photos, 320–2560px.');

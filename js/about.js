@@ -23,6 +23,7 @@
     onPrice,
     verdict,
     said,
+    answered,
     sheet,
     deck
   } = checkautoPage;
@@ -44,7 +45,7 @@
         [1, 62, 66.5]
       ];
     ad.innerHTML = `<div class="listing-photo"><div class="listing-before">${photo(c, 0)}</div><div class="listing-after">${photo(c, 0)}</div><span class="listing-label is-left">${esc(t('about.listing.ad', 'Skelbimas'))}</span><span class="listing-label is-right">${esc(t('about.listing.inspection', 'Patikra'))}</span>${spots.map(([i, x, y]) => `<div class="listing-detail" style="left:${x}%;top:${y}%"><div class="photo-frame photo-natural">${photo(c, i)}</div></div>`).join('')}<span class="listing-edge"></span><input type="range" min="0" max="100" value="100" aria-label="${esc(t('about.listing.slider', 'Riba tarp skelbimo ir patikros'))}"></div>
-  <div class="listing-text case-words"><h3>${esc(name)} <small>${esc(rest.join(', '))}</small></h3>${said(c.seller)}<div class="odo-card"><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span><small>${esc(t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is class="is-unknown"></span></div><div class="listing-finding"><div class="case-note"><p class="gallery-detail-label">${esc(t('cases.we_found', 'Ką radome'))}</p><p class="listing-headline">${esc(nb(c.headline))}</p></div>${verdict(c.yes, c.verdict)}</div></div>`;
+  <div class="listing-text"><h3>${esc(name)} <small>${esc(rest.join(', '))}</small></h3><div class="case-chat">${said(c.seller)}${answered(`<p class="listing-headline">${esc(nb(c.headline))}</p><div class="odo-card"><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span><small>${esc(t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is></span></div>`)}${verdict(c.yes, c.verdict)}</div></div>`;
     ad.classList.toggle('gallery-card--recommended', c.yes);
     cutPhotos(ad);
     const pic = $('.listing-photo', ad),
@@ -70,15 +71,19 @@
         240
       )
     );
-    /* Either the real mileage is not known yet, or it is the real one: never a number in between. */
-    let known = null;
+    /* Until the inspection is uncovered our side of the conversation is only being typed. */
+    $('.case-said--ours', ad).insertAdjacentHTML('beforeend', '<span class="listing-typing" aria-hidden="true"><i></i><i></i><i></i></span>');
+    let known = null,
+      wait;
     const reveal = k => {
       if (k === known) return;
       known = k;
+      clearTimeout(wait);
       ad.classList.toggle('is-known', k);
       was.style.setProperty('--cut', k ? 1 : 0);
-      $('[data-is]', ad).classList.toggle('is-unknown', !k);
-      if (k) is.roll(c.odo.actual, 0);
+      if (!k) return;
+      is.set(0);
+      wait = setTimeout(() => is.roll(c.odo.actual), calm ? 0 : 450);
     };
     const show = x => {
       pic.style.setProperty('--x', x + '%');
@@ -131,7 +136,12 @@
     if (calm || again) {
       own = true;
       s.set(REST);
-    } else seen(pic, () => setTimeout(() => own || s.go(REST, 9), 700), 0.7);
+    } else {
+      /* Whichever is reached first, the photo or the conversation under it */
+      const start = () => setTimeout(() => own || s.go(REST, 9), 700);
+      seen(pic, start, 0.7);
+      seen($('.case-said--ours', ad), start, 0.5);
+    }
   }
 
   let prices = () => {};

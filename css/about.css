@@ -183,72 +183,96 @@
   font-weight: 500;
   letter-spacing: -0.01em;
 }
-.listing-text .case-said {
-  align-self: stretch;
-  margin-top: 1.2rem;
+.listing .case-chat {
+  margin-top: 1.1rem;
 }
-.listing-text .odo-card {
-  margin-top: 0.9rem;
+.listing .case-bubble .odo-card {
+  margin-bottom: -0.35rem;
+  padding: 0.95rem 1rem 1rem;
 }
-/* What only the inspection shows waits for it; its place is kept, so the page never moves */
-.listing-finding {
-  margin-top: 1.4rem;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
-  transition:
-    opacity 0.2s,
-    transform 0.3s,
-    visibility 0s 0.2s;
+.listing .case-bubble .odo {
+  font-size: clamp(1.45rem, 1.1rem + 1vw, 1.85rem);
 }
-.is-known .listing-finding {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity 0.4s 0.25s,
-    transform 0.6s var(--out) 0.25s,
-    visibility 0s;
-}
-.listing .odo.is-crossed {
-  transition: color 0.3s;
-}
-.listing .odo.is-crossed::after {
-  transition: transform 0.5s var(--out);
-}
-.listing:not(.is-known) .odo.is-crossed {
-  color: #f5f5f7;
-}
-.listing .odo i {
-  position: relative;
-}
-.listing .odo i::after {
-  content: '?';
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: rgb(245 245 247/0.5);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.listing .odo.is-unknown i::after {
-  opacity: 1;
-}
-.listing-text .odo-card .odo {
-  margin-top: 0.4rem;
-  font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.05rem);
-}
-.listing-text .listing-headline {
+.listing-headline {
   font-size: var(--font-size-md);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.015em;
   color: var(--ink);
 }
-.listing-text .advice {
-  align-self: flex-start;
-  margin-top: 1.1rem;
+/* What only the inspection shows waits for it: until then we are typing. The answer's place is kept, so the page never moves. */
+.listing .case-said--ours .case-bubble,
+.listing .case-chat > .advice {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity 0.2s,
+    transform 0.3s,
+    visibility 0s 0.2s;
+}
+.listing.is-known .case-said--ours .case-bubble,
+.listing.is-known .case-chat > .advice {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.35s 0.2s,
+    transform 0.6s var(--out) 0.2s,
+    visibility 0s;
+}
+.listing.is-known .case-chat > .advice {
+  transition-delay: 0.9s, 0.9s, 0s;
+}
+.listing-typing {
+  position: absolute;
+  top: 0;
+  right: calc(var(--chat-picture) + var(--chat-gap));
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--chat-picture);
+  padding: 0 0.95rem;
+  border-radius: 18px 6px 18px 18px;
+  background: var(--color-answer);
+  transition: opacity 0.2s 0.15s;
+}
+.is-known .listing-typing {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.listing-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0.3;
+  animation: typing 1.2s infinite;
+}
+.listing-typing i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.listing-typing i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+.is-known .listing-typing i {
+  animation: none;
+}
+@keyframes typing {
+  30% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .listing-typing i {
+    animation: none;
+  }
+}
+.listing .odo.is-crossed::after {
+  transition: transform 0.5s var(--out) 0.55s;
 }
 @media (min-width: 860px) {
   .listing {
@@ -259,11 +283,7 @@
     min-height: clamp(25rem, 40vw, 31rem);
   }
   .listing-text {
-    padding: 1.5rem clamp(1.4rem, 3vw, 2.6rem);
-  }
-  /* As in the case window: the figures stand under the seller's words. */
-  .listing-text .odo-card {
-    margin-left: calc(var(--case-avatar) + 0.75rem);
+    padding: 1.25rem clamp(1rem, 2vw, 1.75rem);
   }
 }
 
