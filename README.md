@@ -35,6 +35,11 @@ Change the files on the right, never the made ones: they are written over. In th
   a key (`?v=`), or with the booking number and the email address. It uses the same function and the booking page's calendar
   (`js/calendar.js`). It is not in the sitemap, and the terms (section 10) promise what it does: change them together.
 
+## Pictures in the emails
+
+`assets/email/` holds the pictures that the emails of the booking system load. No page uses them, but keep them where they are: an email
+that was sent long ago loads them again whenever it is opened.
+
 ## After a new version is on checkauto.lt
 
 ```bash
