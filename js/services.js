@@ -19,13 +19,12 @@
     seen,
     cases,
     photo,
-    lighter,
     cutPhotos,
     price,
     onPrice,
     icon,
     link,
-    verdict,
+    reportSample,
     sheet,
     deck
   } = checkautoPage;
@@ -628,16 +627,12 @@
       })
     );
   }
+  /* The example is written in the page; it is drawn anew only in the other language or when its case has changed. */
   function sample(list) {
-    const best = (cat, yes) =>
-        list.find(c => c.cat === cat && c.yes === yes && c.featured) ||
-        list.find(c => c.cat === cat && c.yes === yes) ||
-        list.find(c => c.cat === cat),
-      box = $('.report-sheet');
-    const c = list.find(x => x.report) || best('engine', false) || list[0],
-      rs = c.report || [[c.key, c.tag, c.found]],
-      [name, ...rest] = c.title.split(', ');
-    box.innerHTML = `<header><b>check<span>auto</span>.lt</b><span>${esc(t('services.report.sample', 'Ataskaitos pavyzdys'))}</span></header><div class="report-top" style="--i:0"><div><h3>${esc(name)}</h3><p>${esc(rest.join(', '))}</p>${verdict(c.yes, c.verdict)}</div><div class="photo-frame">${photo(c, 0, lighter(c, '220px'))}</div></div>${rs.map(([i, h, x], k) => `<div class="report-row" style="--i:${k + 1}"><div class="photo-frame">${photo(c, i)}</div><div><b>${esc(h)}</b><p>${esc(nb(x))}</p></div></div>`).join('')}`;
+    const box = $('.report-sheet'),
+      made = document.createElement('template');
+    made.innerHTML = reportSample(list);
+    if (made.innerHTML !== box.innerHTML) box.innerHTML = made.innerHTML;
   }
 
   /* ---------- Everything that is said ---------- */

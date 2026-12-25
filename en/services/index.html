@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Car inspection and diagnostics in Lithuania: prices | checkauto.lt</title>
-  <meta name="description" content="Full inspection from €100: body, engine, suspension, brakes, electronics and a test drive. Computer diagnostics from €20. See the price for your town.">
+  <title>Car inspection prices in Kaunas, Vilnius, Klaipėda and beyond</title>
+  <meta name="description" content="Full used car inspection: Kaunas €100, Vilnius about €195, Klaipėda about €305. Computer diagnostics from €20. Body, engine, electronics and a test drive.">
 
   <!-- search: tools/pages.mjs -->
   <link rel="canonical" href="https://checkauto.lt/en/services/">
@@ -17,14 +17,15 @@
   <meta property="og:site_name" content="checkauto.lt">
   <meta property="og:locale" content="en_GB">
   <meta property="og:locale:alternate" content="lt_LT">
-  <meta property="og:title" content="Car inspection and diagnostics in Lithuania: prices">
-  <meta property="og:description" content="Full inspection from €100: body, engine, suspension, brakes, electronics and a test drive. Computer diagnostics from €20. See the price for your town.">
+  <meta property="og:title" content="Car inspection prices in Kaunas, Vilnius, Klaipėda and beyond">
+  <meta property="og:description" content="Full used car inspection: Kaunas €100, Vilnius about €195, Klaipėda about €305. Computer diagnostics from €20. Body, engine, electronics and a test drive.">
   <meta property="og:url" content="https://checkauto.lt/en/services/">
   <meta property="og:image" content="https://checkauto.lt/assets/og/car-inspection.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Pre-purchase car inspection – checkauto.lt">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":".gallery-tile, .home-case-open, [data-language-switch]"}}]},"eagerness":"moderate"}]}</script>
   <!-- /search -->
 
   <!-- Preload critical fonts -->
@@ -35,7 +36,7 @@
 
   <link rel="stylesheet" href="/css/styles.css?v=ce861b7e">
   <link rel="stylesheet" href="/css/menu-pages.css?v=b5fb56e7">
-  <link rel="stylesheet" href="/css/services.css?v=b99524c7">
+  <link rel="stylesheet" href="/css/services.css?v=cf8f57ba">
   <script src="/js/visit.js?v=47dfb535"></script>
   <script src="/js/cookie-consent.js?v=9a0bf0fc"></script>
 
@@ -151,7 +152,7 @@
         <p class="menu-lead" data-i18n="services.report.text">It holds everything we found, with photos and one clear verdict. You will have grounds to negotiate with the seller, or a reason to look for another car.</p>
         <p class="report-note"><svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span data-i18n="services.report.note">Computer diagnostics come without a report; we briefly explain the results.</span></p>
       </div>
-      <article class="report-sheet"></article>
+      <!-- report: tools/pages.mjs --><article class="report-sheet"><header><b>check<span>auto</span>.lt</b> <span>Sample report</span></header><div class="report-top" style="--i:0"><div><h3>Hyundai Tucson</h3><p>1.7 CRDi, 2017</p><span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Not recommended</span></div><div class="photo-frame"><img src="/assets/images/cases/hyundai-1-car.webp" alt="Hyundai Tucson, 1.7 CRDi, 2017" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/hyundai-1-car-640.webp 640w, /assets/images/cases/hyundai-1-car.webp 1085w" sizes="220px"></div></div><div class="report-row" style="--i:1"><div class="photo-frame"><img src="/assets/images/cases/hyundai-1-2.webp" alt="Hyundai Tucson, 1.7 CRDi, 2017: thick black sludge under the oil filler cap" decoding="async" draggable="false" loading="lazy"></div><div><b>Engine</b><p>Thick black sludge is visible under the oil filler cap. The oil was not changed on time.</p></div></div><div class="report-row" style="--i:2"><div class="photo-frame"><img src="/assets/images/cases/hyundai-1-1.webp" alt="Hyundai Tucson, 1.7 CRDi, 2017: the paint gauge reads 0.50 mm" decoding="async" draggable="false" loading="lazy"></div><div><b>Body</b><p>The paint gauge detected a layer of filler.</p></div></div><div class="report-row" style="--i:3"><div class="photo-frame"><img src="/assets/images/cases/hyundai-1-3.webp" alt="Hyundai Tucson, 1.7 CRDi, 2017: scratched plastic trim in the boot" decoding="async" draggable="false" loading="lazy"></div><div><b>Interior</b><p>The boot trim is scratched and heavily worn.</p></div></div></article><!-- /report -->
     </div></section>
 
     <section class="town menu-section" aria-labelledby="town-title"><div class="container">
@@ -233,6 +234,11 @@
         "@type": "Service",
         "@id": "https://checkauto.lt/en/services/#full_inspection",
         "name": "Full pre-purchase inspection",
+        "alternateName": [
+          "Used car inspection",
+          "Car check before buying",
+          "Help with buying a used car"
+        ],
         "serviceType": "Pre-purchase car inspection",
         "description": "The body and interior, paint thickness, engine, transmission, suspension, brakes, electronics and mileage discrepancies are checked, with a test drive and a report with photos and a clear verdict.",
         "provider": {
@@ -355,6 +361,10 @@
         "@type": "Service",
         "@id": "https://checkauto.lt/en/services/#computer_diagnostics",
         "name": "Computer diagnostics",
+        "alternateName": [
+          "OBD diagnostics",
+          "Car fault code reading"
+        ],
         "serviceType": "Car computer diagnostics",
         "description": "Reading the control units’ fault codes, live data and a short explanation of the results.",
         "provider": {
@@ -477,17 +487,17 @@
   }
   </script>
   <!-- /data -->
-  <script type="application/json" id="translations">{"meta":{"title":"Car inspection and diagnostics in Lithuania: prices | checkauto.lt","description":"Full inspection from €100: body, engine, suspension, brakes, electronics and a test drive. Computer diagnostics from €20. See the price for your town."},"nav":{"home":"Home","services":"Services","gallery":"Gallery","about":"About","contact":"Book","faq":"FAQ","privacy":"Privacy Policy","terms":"Terms and Conditions"},"a11y":{"language_select":"Language","home":"checkauto.lt home","main_navigation":"Main navigation","mobile_navigation":"Mobile navigation","footer_navigation":"Footer navigation","call":"Call +370 609 45 238","open_menu":"Open menu","close_menu":"Close menu","copy_email":"Copy email address","email_copied":"Email address copied","copy_failed":"Could not copy. Select the email address manually."},"footer":{"copy":"© 2026 checkauto.lt. All rights reserved."},"error":{"title":"Page not found","text":"This page doesn't exist or has been moved. Return to the homepage.","cta":"Back to homepage"},"final_cta":{"title":"Found the car? Get it checked while the listing is still live.","book":"Book an inspection","call_label":"Call"},"services":{"hero":{"title":"Check the whole car. Or just its electronics.","art_alt":"A car we inspect before it is bought"},"choice":"Service","s1":{"title":"Full pre-purchase inspection","short":"Full inspection","text":"Tells you whether the car is worth buying.","cta":"Book a full inspection"},"s2":{"title":"Computer diagnostics","short":"Diagnostics","text":"Reads the control units’ fault codes.","cta":"Book diagnostics"},"steps":{"title":"What we check","list":"Steps","one":"Step {n}: {title}","found":"Found during an inspection","not_covered":"Diagnostics do not assess the body, mechanics or mileage.","full":{"s1":{"title":"Body and interior","i1":"Paint thickness and corrosion","i2":"Interior condition and features"},"s2":{"title":"Mechanics","i1":"Engine, transmission and cooling","i2":"Suspension, brakes and steering","i3":"Tyres, fluids and wear"},"s3":{"title":"Electronics and mileage","i1":"Electrical systems and OBD diagnostics","i2":"Safety and comfort system faults","i3":"Live data and parameters","i4":"Mileage and history discrepancies"},"s4":{"title":"Test drive","i1":"We take the car on the road when it is safe"}},"diagnostics":{"s1":{"title":"Electrical systems","i1":"We read the control units’ fault codes through the OBD port"},"s2":{"title":"Safety and comfort systems","i1":"For example the radar, camera or seat heating"},"s3":{"title":"Live data","i1":"Key parameters, such as battery voltage"},"s4":{"title":"Results explained","i1":"We briefly explain what the faults mean"}}},"layers":{"paint":"Paint","filler":"Filler","metal":"Metal"},"report":{"title":"After a full inspection you get a report","text":"It holds everything we found, with photos and one clear verdict. You will have grounds to negotiate with the seller, or a reason to look for another car.","note":"Computer diagnostics come without a report; we briefly explain the results.","sample":"Sample report"},"town":{"title":"What will it cost where you are?","label":"Where is the car?","choose":"Choose a town","other":"Another town","book":"Book","map":"Towns on the map","source":"Roads: © OpenStreetMap","from":"from","about":"about","free":"Travel is free in Kaunas and within 20 km of the city. Beyond that it is {rate}/km, charged both ways.","agree":"We’ll agree the exact price, travel included, before the visit.","included":"Includes travel to {town} (about {sum}). We’ll agree the exact price before the visit.","home":"Travel within Kaunas is free."}},"cases":{"buy":"Buy","no_buy":"Don’t buy","seller":"Seller","shown":"On the dashboard","actual":"Real mileage","actual_units":"Real mileage in the control units","rolled_back":"Mileage rolled back by {km} km","close":"Close","photos":"Photos","photo_detail":"Detail photo {n} of 3","photo_car":"Photo of the car","previous":"Previous","next":"Next","position":"{i} of {n}","all":"All inspections","image_unavailable":"Image unavailable"}}</script>
+  <script type="application/json" id="translations">{"meta":{"title":"Car inspection prices in Kaunas, Vilnius, Klaipėda and beyond","description":"Full used car inspection: Kaunas €100, Vilnius about €195, Klaipėda about €305. Computer diagnostics from €20. Body, engine, electronics and a test drive."},"nav":{"home":"Home","services":"Services","gallery":"Gallery","about":"About","contact":"Book","faq":"FAQ","privacy":"Privacy Policy","terms":"Terms and Conditions"},"a11y":{"language_select":"Language","home":"checkauto.lt home","main_navigation":"Main navigation","mobile_navigation":"Mobile navigation","footer_navigation":"Footer navigation","call":"Call +370 609 45 238","open_menu":"Open menu","close_menu":"Close menu","copy_email":"Copy email address","email_copied":"Email address copied","copy_failed":"Could not copy. Select the email address manually."},"footer":{"copy":"© 2026 checkauto.lt. All rights reserved."},"error":{"title":"Page not found","text":"This page doesn't exist or has been moved. Return to the homepage.","cta":"Back to homepage"},"final_cta":{"title":"Found the car? Get it checked while the listing is still live.","book":"Book an inspection","call_label":"Call"},"services":{"hero":{"title":"Check the whole car. Or just its electronics.","art_alt":"A car we inspect before it is bought"},"choice":"Service","s1":{"title":"Full pre-purchase inspection","short":"Full inspection","text":"Tells you whether the car is worth buying.","cta":"Book a full inspection"},"s2":{"title":"Computer diagnostics","short":"Diagnostics","text":"Reads the control units’ fault codes.","cta":"Book diagnostics"},"steps":{"title":"What we check","list":"Steps","one":"Step {n}: {title}","found":"Found during an inspection","not_covered":"Diagnostics do not assess the body, mechanics or mileage.","full":{"s1":{"title":"Body and interior","i1":"Paint thickness and corrosion","i2":"Interior condition and features"},"s2":{"title":"Mechanics","i1":"Engine, transmission and cooling","i2":"Suspension, brakes and steering","i3":"Tyres, fluids and wear"},"s3":{"title":"Electronics and mileage","i1":"Electrical systems and OBD diagnostics","i2":"Safety and comfort system faults","i3":"Live data and parameters","i4":"Mileage and history discrepancies"},"s4":{"title":"Test drive","i1":"We take the car on the road when it is safe"}},"diagnostics":{"s1":{"title":"Electrical systems","i1":"We read the control units’ fault codes through the OBD port"},"s2":{"title":"Safety and comfort systems","i1":"For example the radar, camera or seat heating"},"s3":{"title":"Live data","i1":"Key parameters, such as battery voltage"},"s4":{"title":"Results explained","i1":"We briefly explain what the faults mean"}}},"layers":{"paint":"Paint","filler":"Filler","metal":"Metal"},"report":{"title":"After a full inspection you get a report","text":"It holds everything we found, with photos and one clear verdict. You will have grounds to negotiate with the seller, or a reason to look for another car.","note":"Computer diagnostics come without a report; we briefly explain the results.","sample":"Sample report"},"town":{"title":"What will it cost where you are?","label":"Where is the car?","choose":"Choose a town","other":"Another town","book":"Book","map":"Towns on the map","source":"Roads: © OpenStreetMap","from":"from","about":"about","free":"Travel is free in Kaunas and within 20 km of the city. Beyond that it is {rate}/km, charged both ways.","agree":"We’ll agree the exact price, travel included, before the visit.","included":"Includes travel to {town} (about {sum}). We’ll agree the exact price before the visit.","home":"Travel within Kaunas is free."}},"cases":{"buy":"Buy","no_buy":"Don’t buy","seller":"Seller","shown":"On the dashboard","actual":"Real mileage","actual_units":"Real mileage in the control units","rolled_back":"Mileage rolled back by {km} km","close":"Close","photos":"Photos","photo_detail":"Detail photo {n} of 3","photo_car":"Photo of the car","plate":"number plate {plate}","previous":"Previous","next":"Next","position":"{i} of {n}","all":"All inspections","image_unavailable":"Image unavailable"}}</script>
 
-  <script src="/js/i18n.js?v=27e060c3"></script>
+  <script src="/js/i18n.js?v=482952af"></script>
   <script src="/js/main.js?v=f32d682c"></script>
   <script src="/js/pricing.js?v=a5fe3b9f"></script>
-  <script src="/js/cases.js?v=b68ed2a6"></script>
+  <script src="/js/cases.js?v=0392a02b"></script>
   <script src="/js/case-sheet.js?v=569c7fe1"></script>
   <script src="/js/lithuania-map.js?v=770bad68"></script>
   <script src="/js/car-lines.js?v=00fc08af"></script>
   <script src="/js/car-drawing.js?v=3aa6f036"></script>
   <script src="/js/car-scene.js?v=bb81e9a2"></script>
-  <script src="/js/services.js?v=12cb9c27"></script>
+  <script src="/js/services.js?v=c1c1bc2c"></script>
 </body>
 </html>

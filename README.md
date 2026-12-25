@@ -22,6 +22,14 @@ It writes everything that is made from other files, so that the site can be read
 Change the files on the right, never the made ones: they are written over. In the Lithuanian pages, what stands between
 `<!-- name: tools/pages.mjs -->` and `<!-- /name -->` is made too.
 
+## After a new version is on checkauto.lt
+
+```bash
+node tools/notify.mjs
+```
+
+It tells Bing and the other search engines of IndexNow which pages are new. Google reads `sitemap.xml` by itself.
+
 ## Checks
 
 ```bash

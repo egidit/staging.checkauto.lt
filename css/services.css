@@ -1059,6 +1059,13 @@
     opacity 0.45s calc(var(--i) * 0.09s),
     transform 0.6s var(--out) calc(var(--i) * 0.09s);
 }
+/* Without scripts nothing would ever show it. */
+@media (scripting: none) {
+  .report-sheet :is(.report-row, .report-top) {
+    opacity: 1;
+    transform: none;
+  }
+}
 @media (max-width: 480px) {
   .report-sheet .report-top {
     grid-template-columns: minmax(0, 1fr) 31%;

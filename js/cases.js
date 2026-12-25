@@ -245,7 +245,10 @@ window.checkautoPage = (function () {
       featured: x.featured === true,
       report: l.report || null,
       spot: x.spot ? { at: x.spot.at, photo: x.spot.photo, text: x.spot[english() ? 'en' : 'lt'] || x.spot.lt } : null,
-      captions: l.photos || []
+      captions: l.photos || [],
+      plate: x.plate || '',
+      vin: x.vin || '',
+      company: x.company || ''
     };
   }
   const early = window.checkautoEarly || {}; // the gallery asks for the cases before this script has arrived
@@ -581,15 +584,20 @@ window.checkautoPage = (function () {
     const [name, ...rest] = c.title.split(', ');
     return `${esc(name)} <small>${esc(rest.join(', '))}</small>`;
   };
+  /* What the photo of the car shows besides the car: its number plate, also in one piece, the way people type it, and a name on it */
+  const plate = (c, both) => {
+    const whole = c.plate.replace(/[ -]/g, '');
+    return (c.plate && ', ' + t('cases.plate', 'valstybinis numeris {plate}', { plate: c.plate + (both && whole !== c.plate ? ` (${whole})` : '') })) + (both && c.company && !c.captions.some(words => words.includes(c.company)) ? ', ' + c.company : '');
+  };
   /* One card of the list, a link to the case's own page. The first photos are on the screen at once, so they do not wait, and the
      first row comes before everything else. The words of the card name the car, so the photo's own words are only for search engines. */
   const tile = (c, i) =>
-    `<a class="gallery-tile" href="${esc(c.page)}" data-id="${c.id}"><span class="tile-media"><span class="photo-frame" aria-hidden="true">${photo(c, 0, (i < 2 ? 'fetchpriority="high"' : i < 4 ? '' : 'loading="lazy"') + lighter(c, '(max-width: 699px) 50vw, 370px'), t('gallery.photo_alt', 'Patikrintas automobilis: {car}', { car: c.title }))}</span>${c.odo ? `<span class="tile-odo">${c.odo.shown ? `<span class="tile-odo-shown"><small>${esc(t('gallery.dashboard', 'Skydelis'))}</small> <span data-was>${reading(c.odo.shown)}</span></span> ` : ''}<span><small>${esc(t('cases.actual', 'Tikroji rida'))}</small> <span data-is>${reading(c.odo.actual)}</span></span></span>` : ''}</span> <span class="tile-text"><small>${esc(c.name)}</small> <b>${esc(nb(c.headline))}</b> ${verdict(c.yes, c.yes ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'))}</span></a>`;
+    `<a class="gallery-tile" href="${esc(c.page)}" data-id="${c.id}"><span class="tile-media"><span class="photo-frame" aria-hidden="true">${photo(c, 0, (i < 2 ? 'fetchpriority="high"' : i < 4 ? '' : 'loading="lazy"') + lighter(c, '(max-width: 699px) 50vw, 370px'), t('gallery.photo_alt', 'Patikrintas automobilis: {car}', { car: c.title + plate(c) }))}</span>${c.odo ? `<span class="tile-odo">${c.odo.shown ? `<span class="tile-odo-shown"><small>${esc(t('gallery.dashboard', 'Skydelis'))}</small> <span data-was>${reading(c.odo.shown)}</span></span> ` : ''}<span><small>${esc(t('cases.actual', 'Tikroji rida'))}</small> <span data-is>${reading(c.odo.actual)}</span></span></span>` : ''}</span> <span class="tile-text"><small>${esc(c.name)}</small> <b>${esc(nb(c.headline))}</b> ${verdict(c.yes, c.yes ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'))}</span></a>`;
   /* What photo k shows (0 is the car, 1–3 the details), said aloud and written for search engines */
   const caption = (c, k) => c.captions[k - 1] || '';
   const photoLabel = (c, k) =>
-    k ? t('cases.photo_detail', 'Detalės nuotrauka {n} iš 3', { n: k }) + (caption(c, k) && ': ' + caption(c, k)) : t('cases.photo_car', 'Automobilio nuotrauka');
-  const photoAlt = (c, k) => (k ? caption(c, k) && `${c.title}: ${caption(c, k)}` : c.title);
+    k ? t('cases.photo_detail', 'Detalės nuotrauka {n} iš 3', { n: k }) + (caption(c, k) && ': ' + caption(c, k)) : t('cases.photo_car', 'Automobilio nuotrauka') + plate(c);
+  const photoAlt = (c, k) => (k ? caption(c, k) && `${c.title}: ${caption(c, k)}` : c.title + plate(c, true));
   /* Under the car's name: the four photos, beginning with the given one, and the conversation */
   const album = (c, first = 0, attrs = () => '') =>
     `<div class="case-sheet-count" aria-hidden="true">1 / 4</div><div class="case-sheet-photos" role="group" aria-label="${esc(t('cases.photos', 'Nuotraukos'))}">${[first, ...[0, 1, 2, 3].filter(k => k !== first)].map((k, n) => `<button type="button" data-p="${k}"${n ? '' : ' class="is-front"'} aria-label="${esc(photoLabel(c, k))}">${photo(c, k, attrs(k), photoAlt(c, k))}</button>`).join('')}</div>`;
@@ -599,6 +607,18 @@ window.checkautoPage = (function () {
         ? `<div class="odo-card"><div>${shown ? `<span><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small> <span data-was>${reading(shown)}</span></span> ` : ''}<span><small>${esc(shown ? t('cases.actual', 'Tikroji rida') : t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small> <span data-is>${reading(actual)}</span></span></div></div>`
         : '';
     return `<div class="case-sheet-text case-chat">${said(c.seller)}${answered(c.found, figures, verdict(c.yes, c.verdict))}</div>`;
+  };
+  /* The example of a report on the services page: the first case that has one, or the likeliest other */
+  const reportSample = list => {
+    const best = (cat, yes) =>
+        list.find(c => c.cat === cat && c.yes === yes && c.featured) ||
+        list.find(c => c.cat === cat && c.yes === yes) ||
+        list.find(c => c.cat === cat),
+      lazy = 'loading="lazy"';
+    const c = list.find(x => x.report) || best('engine', false) || list[0],
+      rows = c.report || [[c.key, c.tag, c.found]],
+      [name, ...rest] = c.title.split(', ');
+    return `<header><b>check<span>auto</span>.lt</b> <span>${esc(t('services.report.sample', 'Ataskaitos pavyzdys'))}</span></header><div class="report-top" style="--i:0"><div><h3>${esc(name)}</h3><p>${esc(rest.join(', '))}</p>${verdict(c.yes, c.verdict)}</div><div class="photo-frame">${photo(c, 0, lazy + lighter(c, '220px'), c.title)}</div></div>${rows.map(([i, h, x], k) => `<div class="report-row" style="--i:${k + 1}"><div class="photo-frame">${photo(c, i, lazy, photoAlt(c, i))}</div><div><b>${esc(h)}</b><p>${esc(nb(x))}</p></div></div>`).join('')}`;
   };
   /* The title of a case's page: the car and what we found, no longer than search engines show */
   const pageTitle = c => {
@@ -626,6 +646,7 @@ window.checkautoPage = (function () {
     photoAlt,
     album,
     talk,
+    reportSample,
     pageTitle,
     clamp,
     mix,

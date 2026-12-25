@@ -25,6 +25,9 @@
     "  NEPRIVALOMI LAUKAI (be jų kortelė taip pat veikia):",
     "  \"key\"       – kuri detalės nuotrauka geriausiai rodo radinį: 1 (viršutinė), 2 arba 3 (apatinė). Nenurodžius – 1.",
     "  \"featured\"  – true, jei atvejį norite rodyti puslapyje „Apie“ (rodoma po tris „pirkti“ ir „nepirkti“ atvejus).",
+    "  \"plate\", \"vin\", \"company\" – valstybinis numeris, VIN kodas ir įmonės pavadinimas, jei nuotraukose jie aiškiai matyti.",
+    "                Puslapyje nerodoma: įrašoma į nuotraukų aprašymus ir automobilio duomenis, kad ieškantieji pagal numerį rastų šį atvejį.",
+    "                Rašykite tik tai, dėl ko esate visiškai tikri: suklydus vienu ženklu, atvejis būtų priskirtas svetimam automobiliui.",
     "  \"spot\"      – radinys, rodomas prie automobilio puslapyje „Paslaugos“. \"at\" – vieta: \"paint\", \"brakes\", \"mileage\",",
     "                \"dash\", \"radar\" arba \"battery\"; \"photo\" – detalės nuotrauka (1–3); \"lt\" ir \"en\" – trumpas pavadinimas.",
     "                Kiekvienai vietai rodomas pirmas sąraše jai pažymėtas atvejis.",
@@ -85,6 +88,7 @@
       "image": "/assets/images/AudiA7_1.jpg",
       "imageAvailable": true,
       "recommended": false,
+      "plate": "EG 228 LD",
       "key": 2,
       "spot": {"at": "paint", "photo": 1, "lt": "Glaistas po dažais", "en": "Filler under the paint"},
       "lt": {
@@ -112,6 +116,7 @@
       "image": "/assets/images/Passat_1.jpg",
       "imageAvailable": true,
       "recommended": false,
+      "plate": "NES 768",
       "key": 1,
       "odometer": { "shown": null, "actual": 538000 },
       "lt": {
@@ -139,6 +144,7 @@
       "image": "/assets/images/Passat_2.jpg",
       "imageAvailable": true,
       "recommended": false,
+      "plate": "NBU 445",
       "key": 3,
       "odometer": { "shown": 215000, "actual": 319000 },
       "lt": {
@@ -164,6 +170,7 @@
       "image": "/assets/images/x6_1.jpg",
       "imageAvailable": true,
       "recommended": true,
+      "plate": "MDJ 060",
       "key": 1,
       "featured": true,
       "lt": {
@@ -191,6 +198,7 @@
       "image": "/assets/images/honda_1.jpg",
       "imageAvailable": true,
       "recommended": true,
+      "plate": "DY-650-DF",
       "key": 2,
       "lt": {
         "tag": "Kėbulas",
@@ -217,6 +225,7 @@
       "image": "/assets/images/6gt_1.jpg",
       "imageAvailable": true,
       "recommended": true,
+      "plate": "P24342",
       "key": 3,
       "lt": {
         "tag": "Variklis",
@@ -269,6 +278,7 @@
       "image": "/assets/images/PassatCC_1.jpg",
       "imageAvailable": true,
       "recommended": false,
+      "plate": "GOG 360",
       "key": 2,
       "featured": true,
       "lt": {
@@ -296,6 +306,7 @@
       "image": "/assets/images/Passat_3.jpg",
       "imageAvailable": true,
       "recommended": false,
+      "plate": "BN WS 3719",
       "key": 2,
       "featured": true,
       "spot": {"at": "mileage", "photo": 2, "lt": "Rida atsukta 126 000 km", "en": "Mileage rolled back by 126,000 km"},
@@ -323,6 +334,8 @@
       "image": "/assets/images/bmwf11_1.jpg",
       "imageAvailable": true,
       "recommended": true,
+      "plate": "P25444",
+      "company": "Akas Auto",
       "key": 3,
       "featured": true,
       "spot": {"at": "brakes", "photo": 3, "lt": "Nusidėvėję stabdžių diskai", "en": "Worn brake discs"},
@@ -379,6 +392,7 @@
       "image": "/assets/images/bmwf11_2.jpeg",
       "imageAvailable": true,
       "recommended": false,
+      "plate": "DU G 64",
       "key": 2,
       "odometer": { "shown": 277000, "actual": 315000 },
       "lt": {
@@ -404,6 +418,7 @@
       "image": "/assets/images/hyundai_1.jpeg",
       "imageAvailable": true,
       "recommended": false,
+      "plate": "EC-133-VE",
       "key": 2,
       "featured": true,
       "lt": {
@@ -433,6 +448,8 @@
       "image": "/assets/images/mercedes_1.jpeg",
       "imageAvailable": true,
       "recommended": true,
+      "plate": "OZE-986",
+      "vin": "W1K2060411R004425",
       "key": 2,
       "lt": {
         "tag": "Elektronika",
@@ -441,7 +458,7 @@
         "seller": "Puikios būklės, jokių paslėptų defektų, idealiai paruoštas naudojimui.",
         "found": "Radome tik smulkių trūkumų: užfiksuotos klaidos radaro ir kameros blokuose. Automobiliui reikalinga „Distronic“ ir saugumo sistemų asistentų kalibracija, tačiau rimtų techninių ar kėbulo defektų neradome.",
         "verdict": "Rekomenduota pirkti",
-        "photos": ["subraižyta juoda apdaila prie lango", "radaro jutiklių valdymo bloko klaidos", "kameros valdymo bloko klaidos"]
+        "photos": ["subraižyta juoda apdaila prie lango", "radaro jutiklių valdymo bloko klaidos, VIN W1K2060411R004425", "kameros valdymo bloko klaidos, VIN W1K2060411R004425"]
       },
       "en": {
         "tag": "Electrical",
@@ -450,7 +467,7 @@
         "seller": "Excellent condition, no hidden defects, in perfect working order.",
         "found": "We found only minor issues: faults were recorded in the radar and camera units. The car needs its Distronic and safety assistance systems calibrated, but we found no serious technical or body defects.",
         "verdict": "Recommended",
-        "photos": ["scratched black trim by the window", "radar sensor control unit faults", "camera control unit faults"]
+        "photos": ["scratched black trim by the window", "radar sensor control unit faults, VIN W1K2060411R004425", "camera control unit faults, VIN W1K2060411R004425"]
       }
     },
     {
@@ -485,6 +502,7 @@
       "image": "/assets/images/skoda_1.jpeg",
       "imageAvailable": true,
       "recommended": true,
+      "plate": "HD-025-P",
       "key": 2,
       "featured": true,
       "lt": {
@@ -643,6 +661,9 @@
       "image": "/assets/images/a2.jpg",
       "imageAvailable": true,
       "recommended": false,
+      "plate": "FD-441-NN",
+      "vin": "VR3FHEHZRKY008796",
+      "company": "Armance Taxi Services",
       "key": 1,
       "lt": {
         "tag": "Kėbulas",
@@ -651,7 +672,7 @@
         "seller": "Pirktas iš Prancūzijos, naudotas asmeniniams tikslams, puikios būklės.",
         "found": "Automobilio praeitis buvo nuslėpta: dokumentuose užfiksuota, kad Prancūzijoje jis eksploatuotas kaip komercinis taksi („Armance Taxi Services“). Taip pat aptikome atšokusius kėbulo elementus ties sparnu, buferio nesutapimų ir stipresnį porankio bei salono dėvėjimąsi.",
         "verdict": "Nerekomenduota pirkti",
-        "photos": ["dokumentas su prancūzų taksi įmonės pavadinimu", "susidėvėjęs porankis", "atšokęs kėbulo elementas ties sparnu"]
+        "photos": ["prancūziškas dokumentas: „Armance Taxi Services“, numeris FD-441-NN, VIN VR3FHEHZRKY008796", "susidėvėjęs porankis", "atšokęs kėbulo elementas ties sparnu"]
       },
       "en": {
         "tag": "Body",
@@ -660,7 +681,7 @@
         "seller": "Bought from France, used privately, excellent condition.",
         "found": "The car’s past had been hidden: the documents show that it was operated as a commercial taxi in France (“Armance Taxi Services”). We also found body trim that has come loose near the wing, a misaligned bumper, and heavier wear on the armrest and interior.",
         "verdict": "Not recommended",
-        "photos": ["a document with the name of a French taxi company", "a worn armrest", "a body part standing out by the wing"]
+        "photos": ["a French document: Armance Taxi Services, number plate FD-441-NN, VIN VR3FHEHZRKY008796", "a worn armrest", "a body part standing out by the wing"]
       }
     },
     {
@@ -749,6 +770,7 @@
       "image": "/assets/images/vpskibiras.jpg",
       "imageAvailable": true,
       "recommended": true,
+      "plate": "GH 053 PJ",
       "key": 2,
       "lt": {
         "tag": "Kėbulas",
@@ -775,6 +797,7 @@
       "image": "/assets/images/skodasudas.jpg",
       "imageAvailable": true,
       "recommended": true,
+      "plate": "MZE 522",
       "key": 1,
       "lt": {
         "tag": "Kėbulas",

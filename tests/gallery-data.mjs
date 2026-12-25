@@ -38,6 +38,9 @@ for (const [index, item] of data.items.entries()) {
   if (item.imageAvailable !== false && !(item.image && (await exists(item.image)))) errors.push(`${name}: the picture ${item.image} is not in the repository (or set "imageAvailable": false)`);
 
   /* Optional fields */
+  if ('plate' in item && !/^[A-Z0-9]+([ -][A-Z0-9]+)*$/.test(item.plate)) errors.push(`${name}: "plate" is written in capital letters and digits, like "ABC 123"`);
+  if ('vin' in item && !/^[A-HJ-NPR-Z0-9]{17}$/.test(item.vin)) errors.push(`${name}: "vin" has 17 letters and digits, without I, O and Q`);
+  if ('company' in item && !isText(item.company)) errors.push(`${name}: "company" is empty`);
   if ('key' in item && !isDetail(item.key)) errors.push(`${name}: "key" must be 1, 2 or 3`);
   if ('featured' in item && typeof item.featured !== 'boolean') errors.push(`${name}: "featured" must be true or false without quotes`);
   if ('spot' in item && !(SPOTS.includes(item.spot?.at) && isDetail(item.spot.photo) && isText(item.spot.lt) && isText(item.spot.en))) {

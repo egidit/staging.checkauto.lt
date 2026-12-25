@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Car inspection and diagnostics in Lithuania: prices | checkauto.lt",
-    "description": "Full inspection from €100: body, engine, suspension, brakes, electronics and a test drive. Computer diagnostics from €20. See the price for your town."
+    "title": "Car inspection prices in Kaunas, Vilnius, Klaipėda and beyond",
+    "description": "Full used car inspection: Kaunas €100, Vilnius about €195, Klaipėda about €305. Computer diagnostics from €20. Body, engine, electronics and a test drive."
   },
   "services": {
     "hero": {
@@ -109,6 +109,7 @@
     "photos": "Photos",
     "photo_detail": "Detail photo {n} of 3",
     "photo_car": "Photo of the car",
+    "plate": "number plate {plate}",
     "previous": "Previous",
     "next": "Next",
     "position": "{i} of {n}",

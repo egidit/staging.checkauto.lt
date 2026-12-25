@@ -152,6 +152,7 @@ function translate(html, words) {
 const englishLinks = (html, link) =>
   html.replace(/<a\b[^>]*>/g, tag => (tag.includes('data-language-switch') ? tag : tag.replace(/(\shref=)(["'])(\/[^"']*)\2/, (_, name, quote, url) => name + quote + link(url) + quote)));
 
+const reportExample = ({ reportSample }, items) => `<article class="report-sheet">${reportSample(items)}</article>`;
 /* The towns to choose from, and what the script would answer for each of them */
 const towns = ({ pricing }) => pricing.towns().map(town => `<option>${town}</option>`).join('');
 const fares = ({ lang, pricing, money }) => {
@@ -187,20 +188,22 @@ const SAYS = {
     picture: '/assets/og/automobilio-patikra.jpg', pictureText: 'Automobilio patikra prieš pirkimą – checkauto.lt',
     business: 'Automobilio patikra prieš pirkimą ir kompiuterinė diagnostika. Atvykstame ten, kur stovi automobilis, visoje Lietuvoje.',
     from: 'nuo', near: 'apie', fares: 'Kaina su kelione.', offers: 'Automobilio patikros paslaugos', book: 'Rezervuoti patikrą', price: 'Apytikslė kaina su kelione',
+    others: { full_inspection: ['Autopatikra', 'Automobilio patikra prieš perkant', 'Naudoto automobilio patikra', 'Pagalba perkant automobilį'], computer_diagnostics: ['Autodiagnostika', 'OBD diagnostika', 'Automobilio klaidų nuskaitymas'] },
     full_inspection: ['Išsami patikra prieš pirkimą', 'Automobilio patikra prieš pirkimą', 'Kėbulo ir salono, dažų storio, variklio, transmisijos, pakabos, stabdžių, elektronikos ir ridos neatitikimų patikra, bandomasis važiavimas ir ataskaita su nuotraukomis bei aiškia išvada.'],
     computer_diagnostics: ['Kompiuterinė diagnostika', 'Kompiuterinė automobilio diagnostika', 'Valdymo blokų klaidų nuskaitymas, gyvi duomenys ir trumpas rezultatų paaiškinimas.'],
     galleryPage: 'Patikrinti automobiliai', aboutPage: 'Apie checkauto.lt', contactPage: 'Patikros rezervacija',
-    seller: 'Pardavėjas sakė: „{seller}“', shown: 'Prietaisų skydelyje {km} km', actual: 'tikroji rida {km} km', actualAlone: 'Tikroji rida {km} km'
+    plate: 'Valstybinis numeris', seller: 'Pardavėjas sakė: „{seller}“', shown: 'Prietaisų skydelyje {km} km', actual: 'tikroji rida {km} km', actualAlone: 'Tikroji rida {km} km'
   },
   en: {
     locale: 'en_GB', country: 'Lithuania', home: 'Home', services: 'Services', gallery: 'Gallery', about: 'About', faq: 'FAQ', contact: 'Book',
     picture: '/assets/og/car-inspection.jpg', pictureText: 'Pre-purchase car inspection – checkauto.lt',
     business: 'Pre-purchase car inspections and computer diagnostics. We come to wherever the car is, anywhere in Lithuania.',
     from: 'from', near: 'about', fares: 'Prices with travel.', offers: 'Car inspection services', book: 'Book an inspection', price: 'Approximate price, travel included',
+    others: { full_inspection: ['Used car inspection', 'Car check before buying', 'Help with buying a used car'], computer_diagnostics: ['OBD diagnostics', 'Car fault code reading'] },
     full_inspection: ['Full pre-purchase inspection', 'Pre-purchase car inspection', 'The body and interior, paint thickness, engine, transmission, suspension, brakes, electronics and mileage discrepancies are checked, with a test drive and a report with photos and a clear verdict.'],
     computer_diagnostics: ['Computer diagnostics', 'Car computer diagnostics', 'Reading the control units’ fault codes, live data and a short explanation of the results.'],
     galleryPage: 'Inspected cars', aboutPage: 'About checkauto.lt', contactPage: 'Book an inspection',
-    seller: 'The seller said: “{seller}”', shown: '{km} km on the dashboard', actual: 'real mileage {km} km', actualAlone: 'Real mileage {km} km'
+    plate: 'Number plate', seller: 'The seller said: “{seller}”', shown: '{km} km on the dashboard', actual: 'real mileage {km} km', actualAlone: 'Real mileage {km} km'
   }
 };
 const MORE = { site: SITE + '/#website', business: SITE + '/#business' };
@@ -226,7 +229,9 @@ function head({ lang, address, pair, title, description, type = 'website', pictu
     `<meta property="og:image:width" content="${pictureSize[0]}">`,
     `<meta property="og:image:height" content="${pictureSize[1]}">`,
     `<meta property="og:image:alt" content="${escape(pictureText || say.pictureText)}">`,
-    '<meta name="twitter:card" content="summary_large_image">'
+    '<meta name="twitter:card" content="summary_large_image">',
+    /* Where the browser knows how: a page is fetched as soon as someone reaches for its link. A car in a list opens a window instead. */
+    '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":".gallery-tile, .home-case-open, [data-language-switch]"}}]},"eagerness":"moderate"}]}</script>'
   ];
   return lines.map(line => '\n  ' + line).join('') + '\n  ';
 }
@@ -265,7 +270,7 @@ function data(kind, { lang, address, title, description, html, items, site }) {
     services: () => [
       way([say.services, '/paslaugos/']), business,
       ...CODES.map(code => ({
-        ...service(code), serviceType: say[code][1], description: say[code][2], provider: { '@id': MORE.business }, areaServed: place,
+        ...service(code), alternateName: say.others[code], serviceType: say[code][1], description: say[code][2], provider: { '@id': MORE.business }, areaServed: place,
         offers: [
           { '@type': 'Offer', url: url(`/kontaktai/?service=${code}`), priceSpecification: euros({ minPrice: price(code) }) },
           ...site.pricing.towns().map(town => ({
@@ -291,18 +296,20 @@ function data(kind, { lang, address, title, description, html, items, site }) {
     contact: () => [way([say.contact, '/kontaktai/']), business, page('ContactPage', say.contactPage)],
     case(item) {
       const [name, ...rest] = item.title.split(', '), year = rest.pop(), car = `${SITE}${address}#car`;
-      const pictures = item.photos.map((photo, k) => ({ '@type': 'ImageObject', contentUrl: SITE + photo, caption: site.photoAlt(item, k) || item.title }));
+      const pictures = item.photos.map((photo, k) => ({ '@type': 'ImageObject', contentUrl: SITE + photo, caption: site.photoAlt(item, k) || item.title, creditText: 'checkauto.lt', copyrightNotice: 'checkauto.lt', creator: { '@type': 'Organization', name: 'checkauto.lt' } }));
       return [
         way([say.gallery, '/galerija/'], [item.title, item.page]), business,
         page('WebPage', title.replace(/ \| checkauto\.lt$/, ''), { description, primaryImageOfPage: pictures[0], about: { '@id': car }, mainEntity: { '@id': `${SITE}${address}#report` } }),
         {
           '@type': 'Vehicle', '@id': car, name: item.title, image: pictures[0]?.contentUrl, brand: { '@type': 'Brand', name: item.make }, model: name.slice(item.make.length + 1), vehicleModelDate: year,
           vehicleEngine: { '@type': 'EngineSpecification', name: rest.join(', ') },
-          ...(item.odo && { mileageFromOdometer: { '@type': 'QuantitativeValue', value: item.odo.actual, unitCode: 'KMT' } })
+          ...(item.odo && { mileageFromOdometer: { '@type': 'QuantitativeValue', value: item.odo.actual, unitCode: 'KMT' } }),
+          ...(item.vin && { vehicleIdentificationNumber: item.vin }),
+          ...(item.plate && { identifier: { '@type': 'PropertyValue', name: say.plate, value: item.plate } })
         },
         {
           '@type': 'Report', '@id': `${SITE}${address}#report`, headline: title.replace(/ \| checkauto\.lt$/, ''), about: { '@id': car }, image: pictures, inLanguage: lang,
-          author: { '@id': MORE.business }, publisher: { '@id': MORE.business }, articleSection: item.tag, articleBody: [readings(item, lang, site.num), item.found, `${item.verdict}.`].filter(Boolean).join(' ').replace(/\u00a0/g, ' ')
+          author: { '@id': MORE.business }, publisher: { '@id': MORE.business }, ...(item.company && { mentions: { '@type': 'Organization', name: item.company } }), articleSection: item.tag, articleBody: [readings(item, lang, site.num), item.found, `${item.verdict}.`].filter(Boolean).join(' ').replace(/\u00a0/g, ' ')
         }
       ];
     }
@@ -428,7 +435,7 @@ export async function make() {
     html = put(html, 'header', frame.header, file);
     html = put(html, 'footer', frame.footer, file);
     if (words === 'gallery') html = put(html, 'cases', tiles('lt'), file);
-    if (words === 'services') html = put(put(html, 'towns', towns(sites.lt), file), 'fares', fares(sites.lt), file);
+    if (words === 'services') html = put(put(put(html, 'towns', towns(sites.lt), file), 'fares', fares(sites.lt), file), 'report', reportExample(sites.lt, cases.lt), file);
     if (PAGES.find(page => page.address === address).main) html = put(html, 'data', data(words, { lang: 'lt', address, title, description, html, items: cases.lt, site: sites.lt }), file);
     made.set(file, html);
 
@@ -438,7 +445,7 @@ export async function make() {
     page = englishLinks(translate(page, en.words), en.link);
     if (words === 'gallery') page = put(page, 'cases', tiles('en'), file);
     if (NUMBERS[words]) page = NUMBERS[words](page, en, count);
-    if (words === 'services') page = put(page, 'fares', fares(en), file);
+    if (words === 'services') page = put(put(page, 'fares', fares(en), file), 'report', reportExample(en, cases.en), file);
     page = page.replace(/<!DOCTYPE html>\s*<html lang="lt">/i, `<!DOCTYPE html>\n<!-- Made by tools/pages.mjs from ${file} and lang/en/; changes made here are lost. -->\n<html lang="en" data-written="en">`)
       .replace(/<title>[^<]*/, () => '<title>' + escape(told.title))
       .replace(/(<meta name="description" content=")[^"]*/, (_, before) => before + escape(told.description))
@@ -527,7 +534,7 @@ ${answers.join('\n')}
 
 What the seller said and what was found, with photos. ${num(items.length)} published inspections; buying was advised against in ${num(items.filter(item => !item.yes).length)}.
 
-${items.map(item => `- [${pageTitle(item).replace(' | checkauto.lt', '')}](${SITE}${item.page}): ${item.verdict}`).join('\n')}
+${items.map(item => `- [${pageTitle(item).replace(' | checkauto.lt', '')}](${SITE}${item.page}): ${[item.verdict, item.plate && `number plate ${item.plate}`, item.vin && `VIN ${item.vin}`].filter(Boolean).join(', ')}`).join('\n')}
 `.replace(/\u00a0/g, ' ');
 }
 

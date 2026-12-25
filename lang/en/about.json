@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Independent car inspection in Lithuania – about us | checkauto.lt",
+    "title": "Independent used car inspection in Lithuania – about us",
     "description": "We do not work for dealerships, sellers or listing platforms. You pay the same whatever the verdict, so we tell you the truth about the car."
   },
   "about": {
@@ -41,6 +41,7 @@
     "photos": "Photos",
     "photo_detail": "Detail photo {n} of 3",
     "photo_car": "Photo of the car",
+    "plate": "number plate {plate}",
     "previous": "Previous",
     "next": "Next",
     "position": "{i} of {n}",

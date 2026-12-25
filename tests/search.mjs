@@ -90,7 +90,11 @@ for (const [home, services, faq] of [['/', '/paslaugos/', '/duk/'], ['/en/', '/e
   for (const [i, service] of find(services, 'Service').entries()) for (const { areaServed, priceSpecification } of service.offers.slice(1)) assert.equal(priceSpecification.price, visit(codes[i], areaServed.name).amount, `${areaServed.name}: the price of a visit`);
   for (const address of [home, services]) {
     const [description] = (await read(fileOf(address))).match(/<meta name="description"[^>]*>/);
-    for (const [price] of description.matchAll(/\d+(?= €)|(?<=€)\d+/g)) assert.ok(codes.some(code => base(code) === Number(price)), `${address}: ${price} € in the description is not a price of ours`);
+    const cases = { Kaune: 'Kaunas', Vilniuje: 'Vilnius', Klaipėdoje: 'Klaipėda' };
+    for (const [, town, near, price] of description.matchAll(/(\S+)? ?(apie|about|nuo|from)? ?(?:(?=€)|(?=\d+ €))€?(\d+)/gi)) {
+      const visited = visit(codes[0], cases[town] || town), listed = towns().includes(cases[town] || town);
+      assert.ok(listed ? visited.amount === Number(price) && (visited.kind === 'about') === /apie|about/.test(near) : codes.some(code => base(code) === Number(price)), `${address}: "${town} ${near || ''} ${price} €" in the description is not a price of ours`);
+    }
   }
   const page = await read(fileOf(services)), asked = one => [...one.matchAll(/<option(?: value="([^"]*)")?>([^<]*)<\/option>/g)].map(([, value, name]) => value ?? name);
   assert.deepEqual(asked(page), [...towns()], 'The towns to choose from are those of js/pricing.js');
@@ -106,6 +110,8 @@ const summary = await read('llms.txt');
 for (const words of [`from €${base(codes[0])}`, `from €${base(codes[1])}`, ...towns().filter(town => visit(codes[0], town).kind === 'about').map(town => `${town} about €${visit(codes[0], town).amount}`)]) assert.ok(summary.includes(words), `llms.txt: ${words}`);
 
 /* ---------- robots.txt, sitemap.xml and the staging copy ---------- */
+const [, key] = (await read('tools/notify.mjs')).match(/const KEY = '([0-9a-f]{32})'/);
+assert.equal(await read(key + '.txt'), key, 'The key that tools/notify.mjs shows to the search engines');
 const robots = await read('robots.txt');
 assert.match(robots, new RegExp(`^Sitemap: ${SITE}/sitemap\\.xml$`, 'm'));
 assert.doesNotMatch(robots, /^Disallow: \S/m, 'Nothing is closed to search engines');
