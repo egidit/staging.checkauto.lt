@@ -1,5 +1,6 @@
-/* Shared by the services, gallery and about pages: the published cases with their photos, the odometer,
-   prices, both languages, and motion that behaves like weight instead of a timer. */
+/* Shared by the services, gallery and about pages and every case's own page: the published cases with their photos, the odometer,
+   prices, both languages, and motion that behaves like weight instead of a timer. tools/pages.mjs runs it too, to write the
+   cases into the pages. */
 window.checkautoPage = (function () {
   const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,6 +18,8 @@ window.checkautoPage = (function () {
   const i18n = () => window.checkautoI18n;
   const english = () => Boolean(i18n()) && i18n().getLanguage() === 'en',
     locale = () => (english() ? 'en-GB' : 'lt-LT');
+  /* An address of ours in the language of the page */
+  const link = url => (i18n() ? i18n().address(url) : url);
   const t = (key, lithuanian, values) => {
     let text = i18n() ? i18n().translate(key, lithuanian) : lithuanian;
     for (const k in values) text = text.split('{' + k + '}').join(values[k]);
@@ -135,7 +138,8 @@ window.checkautoPage = (function () {
      set(1234.5) shows any value, also between two digits, so it can follow a drag, a scroll or a drive. */
   function odometer(el, unit, places = 1) {
     el.classList.add('odo');
-    el.innerHTML = `<span class="odo-digits" aria-hidden="true"></span><em aria-hidden="true">${unit}</em><span class="visually-hidden"></span>`;
+    /* The drums hold every digit there is: nothing for a search engine's preview. */
+    el.innerHTML = `<span class="odo-digits" aria-hidden="true" data-nosnippet></span><em aria-hidden="true">${unit}</em><span class="visually-hidden"></span>`;
     const box = el.firstChild,
       said = el.lastChild;
     let cells = [];
@@ -240,14 +244,19 @@ window.checkautoPage = (function () {
       key: x.key || 1,
       featured: x.featured === true,
       report: l.report || null,
-      spot: x.spot ? { at: x.spot.at, photo: x.spot.photo, text: x.spot[english() ? 'en' : 'lt'] || x.spot.lt } : null
+      spot: x.spot ? { at: x.spot.at, photo: x.spot.photo, text: x.spot[english() ? 'en' : 'lt'] || x.spot.lt } : null,
+      captions: l.photos || []
     };
   }
-  const json = url =>
-    fetch(url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => {
+  const early = window.checkautoEarly || {}; // the gallery asks for the cases before this script has arrived
+  const json = url => {
+    const asked = early[url] || fetch(url, { cache: 'no-cache', credentials: 'same-origin' });
+    delete early[url];
+    return asked.then(r => {
       if (!r.ok) throw Error(url + ' ' + r.status);
       return r.json();
     });
+  };
   let raw;
   const byLanguage = {};
   function cases() {
@@ -564,17 +573,60 @@ window.checkautoPage = (function () {
   /* figures: the odometer, if there is one; it comes first, like a picture with its caption. advice: verdict(), the last line */
   const answered = (text, figures, advice) => message('checkauto.lt', '', `${figures}<p>${esc(nb(text))}</p>${advice}`, true);
 
+  /* ---------- A case, as the gallery and its own page show it ----------
+     The readings are written out for whoever reads the page without scripts; js/case-sheet.js puts the counters in their place. */
+  const reading = km => `${num(km)}\u00a0km`;
+  /* "Volkswagen Passat 2.0 TDI, 2015", the engine and the year in grey */
+  const heading = c => {
+    const [name, ...rest] = c.title.split(', ');
+    return `${esc(name)} <small>${esc(rest.join(', '))}</small>`;
+  };
+  /* One card of the list, a link to the case's own page. The first photos are on the screen at once, so they do not wait, and the
+     first row comes before everything else. The words of the card name the car, so the photo's own words are only for search engines. */
+  const tile = (c, i) =>
+    `<a class="gallery-tile" href="${esc(c.page)}" data-id="${c.id}"><span class="tile-media"><span class="photo-frame" aria-hidden="true">${photo(c, 0, (i < 2 ? 'fetchpriority="high"' : i < 4 ? '' : 'loading="lazy"') + lighter(c, '(max-width: 699px) 50vw, 370px'), t('gallery.photo_alt', 'Patikrintas automobilis: {car}', { car: c.title }))}</span>${c.odo ? `<span class="tile-odo">${c.odo.shown ? `<span class="tile-odo-shown"><small>${esc(t('gallery.dashboard', 'Skydelis'))}</small> <span data-was>${reading(c.odo.shown)}</span></span> ` : ''}<span><small>${esc(t('cases.actual', 'Tikroji rida'))}</small> <span data-is>${reading(c.odo.actual)}</span></span></span>` : ''}</span> <span class="tile-text"><small>${esc(c.name)}</small> <b>${esc(nb(c.headline))}</b> ${verdict(c.yes, c.yes ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'))}</span></a>`;
+  /* What photo k shows (0 is the car, 1–3 the details), said aloud and written for search engines */
+  const caption = (c, k) => c.captions[k - 1] || '';
+  const photoLabel = (c, k) =>
+    k ? t('cases.photo_detail', 'Detalės nuotrauka {n} iš 3', { n: k }) + (caption(c, k) && ': ' + caption(c, k)) : t('cases.photo_car', 'Automobilio nuotrauka');
+  const photoAlt = (c, k) => (k ? caption(c, k) && `${c.title}: ${caption(c, k)}` : c.title);
+  /* Under the car's name: the four photos, beginning with the given one, and the conversation */
+  const album = (c, first = 0, attrs = () => '') =>
+    `<div class="case-sheet-count" aria-hidden="true">1 / 4</div><div class="case-sheet-photos" role="group" aria-label="${esc(t('cases.photos', 'Nuotraukos'))}">${[first, ...[0, 1, 2, 3].filter(k => k !== first)].map((k, n) => `<button type="button" data-p="${k}"${n ? '' : ' class="is-front"'} aria-label="${esc(photoLabel(c, k))}">${photo(c, k, attrs(k), photoAlt(c, k))}</button>`).join('')}</div>`;
+  const talk = c => {
+    const { shown, actual } = c.odo || {},
+      figures = c.odo
+        ? `<div class="odo-card"><div>${shown ? `<span><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small> <span data-was>${reading(shown)}</span></span> ` : ''}<span><small>${esc(shown ? t('cases.actual', 'Tikroji rida') : t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small> <span data-is>${reading(actual)}</span></span></div></div>`
+        : '';
+    return `<div class="case-sheet-text case-chat">${said(c.seller)}${answered(c.found, figures, verdict(c.yes, c.verdict))}</div>`;
+  };
+  /* The title of a case's page: the car and what we found, no longer than search engines show */
+  const pageTitle = c => {
+    const what = /^.[a-ząčęėįšųūž ]/.test(c.headline) ? c.headline.charAt(0).toLowerCase() + c.headline.slice(1) : c.headline,
+      titles = [c.title, c.name].map(name => `${name.replace(/,/g, '')}: ${what}`.replace(/\u00a0/g, ' ')),
+      long = titles.find(title => title.length < 66) || titles[1];
+    return long.length < 51 ? long + ' | checkauto.lt' : long;
+  };
+
   return {
     $,
     $$,
     calm,
     english,
+    link,
     t,
     plural,
     speak,
     verdict,
     said,
     answered,
+    heading,
+    tile,
+    photoLabel,
+    photoAlt,
+    album,
+    talk,
+    pageTitle,
     clamp,
     mix,
     smooth,

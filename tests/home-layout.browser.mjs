@@ -156,15 +156,17 @@ try {
   await page.setViewportSize(size);
   const cardLinks = await page.$$eval('.home-case', cards => cards.map(card => ({ href: card.querySelector('.home-case-open').getAttribute('href'), car: card.querySelector('.home-case-open').getAttribute('aria-label').split(': ')[1] })));
   const published = JSON.parse(await fs.readFile(path.join(root, 'data/gallery.json'), 'utf8')).items;
+  const pages = new Map([...(await fs.readFile(path.join(root, 'en/gallery/index.html'), 'utf8')).matchAll(/class="gallery-tile" href="([^"]*)" data-id="(\d+)"/g)].map(([, href, id]) => [href, Number(id)]));
   for (const { href, car } of cardLinks) {
-    const item = published.find(item => href === `/galerija/#atvejis-${item.id}`);
-    assert.ok(item, `${href} is a published case`);
+    const item = published.find(item => item.id === pages.get(href));
+    assert.ok(item, `${href} is the page of a published case`);
     assert.equal(item.en.title.split(' ')[0], car.split(' ')[0], `${href} is the car on the card`);
   }
   await page.locator('[data-case-image]').first().scrollIntoViewIfNeeded();
   await page.locator('[data-case-image]').first().click({ force: true });
   await page.waitForURL('**' + cardLinks[0].href);
   await page.locator('.case-modal.is-open').waitFor();
+  assert.ok(await page.locator('.gallery-tile').count() > 20, 'It opens in the gallery, among the others');
   await page.goto(base + '/');
   await page.evaluate(() => window.checkautoI18n.setLanguage('en'));
   await page.waitForFunction(() => document.documentElement.lang === 'en' && !document.documentElement.classList.contains('i18n-loading'));

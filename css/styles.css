@@ -95,6 +95,15 @@
   src: url('../assets/fonts/Inter-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+/* The letters Lithuanian adds, in a small file that is always loaded; the big one above is fetched only for other languages' letters. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/Inter-lithuanian.woff2') format('woff2');
+  unicode-range: U+0104-0105, U+010C-010D, U+0116-0119, U+012E-012F, U+0160-0161, U+016A-016B, U+0172-0173, U+017D-017E;
+}
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -747,7 +756,7 @@ p {
 }
 
 .nav-mobile a.nav-mobile-call,
-.nav-mobile-lang {
+.nav-mobile a.nav-mobile-lang {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -763,8 +772,12 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
-.nav-mobile-lang {
+/* It is there at once, unlike the links to the pages, which come one after another. */
+.nav-mobile a.nav-mobile-lang {
   color: var(--color-text-secondary);
+  transform: none;
+  opacity: 1;
+  transition: none;
 }
 
 :root:not([lang="en"]) .nav-mobile-lang .flag-lt,

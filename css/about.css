@@ -44,6 +44,34 @@
   border-radius: 1.75rem;
   background: var(--color-bg-alt);
 }
+/* Its place is kept while the case is on the way, so nothing below moves when it comes. */
+.listing:empty {
+  padding-bottom: 34rem;
+  background: none;
+}
+.listing:empty::before {
+  content: '';
+  aspect-ratio: 1.12;
+}
+@media (min-width: 480px) {
+  .listing:empty {
+    padding-bottom: 30rem;
+  }
+}
+@media (min-width: 860px) {
+  .listing:empty {
+    min-height: 35rem;
+    padding-bottom: 0.5rem;
+  }
+  .listing:empty::before {
+    content: none;
+  }
+}
+@media (min-width: 1024px) {
+  .listing:empty {
+    min-height: 32.5rem;
+  }
+}
 .listing-photo {
   position: relative;
   overflow: hidden;

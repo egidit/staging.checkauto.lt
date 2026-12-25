@@ -118,11 +118,22 @@
 .gallery-wall {
   position: relative;
 }
-/* while the cases load, their place is kept */
-.gallery-wall[aria-busy] {
-  min-height: 80vh;
-  border-radius: 1.75rem;
-  background: linear-gradient(var(--color-bg-alt), rgb(247 247 248/0));
+/* As it is written in the page: the grid that js/gallery.js keeps from then on, so nothing moves when it takes over. */
+.gallery-wall:not(.is-live) {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: var(--gap, 16px);
+}
+.gallery-wall:not(.is-live) .gallery-tile {
+  position: relative;
+}
+.gallery-wall:not(.is-live) .tile-media {
+  height: 0;
+  padding-bottom: calc(var(--tall, 0.78) * (100% + 2 * var(--in)));
+}
+.gallery-wall:not(.is-live) .photo-frame {
+  position: absolute;
+  inset: 0;
 }
 .gallery-tile {
   position: absolute;
@@ -180,7 +191,7 @@
   font-size: var(--font-size-xs);
   line-height: 1.25;
 }
-.tile-odo .odo {
+.tile-odo :is([data-was], [data-is]) {
   font-size: 1.12rem;
 }
 .tile-text {
@@ -215,6 +226,14 @@
 @media (max-width: 899px) {
   .tile-odo .tile-odo-shown {
     display: none;
+  }
+}
+/* Below this width the list itself is narrower than 700px: two in a row, as in js/gallery.js */
+@media (max-width: 760px) {
+  .gallery-wall {
+    --cols: 2;
+    --gap: 8px;
+    --tall: 0.92;
   }
 }
 @media (max-width: 699px) {
@@ -270,7 +289,7 @@
     padding: 0.45rem 0.6rem 0.5rem;
     border-radius: 0.75rem;
   }
-  .tile-odo .odo {
+  .tile-odo :is([data-was], [data-is]) {
     font-size: 0.95rem;
   }
   .tile-odo small {
@@ -320,9 +339,6 @@
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }
-}
-.gallery-empty .btn {
-  margin-left: 0.75rem;
 }
 .gallery-empty {
   padding: 3.5rem 0;

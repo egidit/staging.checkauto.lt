@@ -32,6 +32,7 @@
     var digits = document.createElement('span');
     digits.className = 'home-odo-digits';
     digits.setAttribute('aria-hidden', 'true');
+    digits.setAttribute('data-nosnippet', ''); // the drums hold every digit there is: nothing for a search engine's preview
 
     text.split('').forEach(function (character) {
       if (/\d/.test(character)) {
@@ -668,6 +669,15 @@
     layout();
     pictures.forEach(function (picture) { picture.addEventListener('load', layout); });
   }
+
+  /* A car has a page of its own, for shared links and search engines. From here it opens in the gallery's window, among the others. */
+  document.querySelectorAll('.home-case-open').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      window.location.assign(window.checkautoI18n.address('/galerija/') + '#atvejis-' + link.dataset.caseId);
+    });
+  });
 
   /* Gallery figures: counts and odometer rollbacks computed from the published cases.
      The numbers written in the HTML are the fallback until /data/gallery.json loads. */

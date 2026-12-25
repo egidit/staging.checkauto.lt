@@ -8,12 +8,14 @@ const shown = page => page.locator('.gallery-tile').evaluateAll(tiles => tiles.f
 /* How many there are is said by the heading; the status is for screen readers. */
 const status = async page => text(await page.locator('.gallery-tally [role=status]').innerText());
 const title = async page => text(await page.locator('h1').innerText());
+const ready = page => until(page, () => document.querySelector('.gallery-wall.is-live'));
+const at = page => { const { pathname, hash } = new URL(page.url()); return pathname + hash; };
 const advisedAgainst = page => page.locator('.gallery-tile').evaluateAll(tiles => tiles.filter(tile => !tile.inert && tile.querySelector('.advice--no')).length);
 
 /* ---------- Filters, counts and languages ---------- */
 async function filters() {
   const { page, errors, context } = await open('/galerija/');
-  await until(page, () => document.querySelectorAll('.gallery-tile').length > 0);
+  await ready(page);
   const total = await shown(page);
   assert.equal(text(await page.locator('h1').innerText()), `Iš ${total} patikrintų automobilių ${await page.locator('.gallery-tile .advice--no').count()} patarėme nepirkti`);
   assert.equal(await status(page), `Rodoma ${total} iš ${total}`);
@@ -57,31 +59,43 @@ async function filters() {
 /* ---------- The case window: its own address, the back button, the keyboard ---------- */
 async function caseWindow() {
   const { page, errors, context } = await open('/galerija/');
-  await until(page, () => document.querySelectorAll('.gallery-tile').length > 0);
-  const tile = page.locator('[data-id="9"]');
+  await ready(page);
+  const list = await page.title(), tile = page.locator('[data-id="9"]');
   await tile.scrollIntoViewIfNeeded();
   await page.waitForTimeout(600);
   const place = await page.evaluate(() => scrollY);
   await press(page, tile);
   await until(page, () => document.querySelector('.case-modal.is-open'));
-  assert.equal(new URL(page.url()).hash, '#atvejis-9');
+  assert.equal(at(page), '/galerija/volkswagen-passat-2015-2/', 'The address is that of the case, so it can be shared');
+  assert.match(await page.title(), /^Volkswagen Passat .*2015: rida atsukta 126 000 km/);
   assert.match(await page.locator('.case-sheet').innerText(), /Volkswagen Passat 2\.0 TDI, 2015[\s\S]*Tvarkingas, prižiūrėtas[\s\S]*Rida atsukta 126/);
   await page.waitForTimeout(600);
   await assertConversation(page, '.case-sheet', '.case-sheet-photos', 'Desktop: the conversation stands beside the photos');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'ct', 'The window takes the focus');
   await page.keyboard.press('ArrowRight');
-  await until(page, () => location.hash === '#atvejis-10');
+  await until(page, () => location.pathname === '/galerija/bmw-5-2015/');
   await page.goBack();
   await until(page, () => !document.querySelector('.case-modal.is-open'));
-  assert.equal(new URL(page.url()).hash, '');
+  assert.deepEqual([at(page), await page.title()], ['/galerija/', list]);
   assert.ok(Math.abs((await page.evaluate(() => scrollY)) - place) < 3, 'Going back keeps the place in the list');
+  await page.goForward();
+  await until(page, () => document.querySelector('.case-modal.is-open'));
+  assert.match(await page.locator('.case-sheet h2').innerText(), /BMW 5/, 'and going forward opens the case again');
+  await page.keyboard.press('Escape');
+  await until(page, () => !document.querySelector('.case-modal.is-open'));
+  assert.equal(at(page), '/galerija/');
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.locator('[data-id="1"]').click({ modifiers: ['ControlOrMeta'] })]);
+  await tab.waitForURL('**/galerija/audi-a7-2012/');
+  assert.equal(await page.locator('.case-modal.is-open').count(), 0, 'In a new tab a card opens its own page');
   await context.close();
 
   const direct = await open('/galerija/#atvejis-13');
   await until(direct.page, () => document.querySelector('.case-modal.is-open'));
   assert.match(await direct.page.locator('.case-sheet h2').innerText(), /Hyundai Tucson/);
+  assert.equal(at(direct.page), '/galerija/hyundai-tucson-2017/', 'A link from before leads there too');
   await direct.page.keyboard.press('Escape');
   await until(direct.page, () => !document.querySelector('.case-modal.is-open'));
+  assert.equal(at(direct.page), '/galerija/');
   await direct.page.goto(base + '/galerija/#nepirkti');
   await direct.page.reload();
   await until(direct.page, () => document.querySelector('[data-v=no].is-active'));
@@ -92,7 +106,7 @@ async function caseWindow() {
 /* ---------- Phone ---------- */
 async function onPhone() {
   const { page, errors, context } = await open('/galerija/', phone);
-  await until(page, () => document.querySelectorAll('.gallery-tile').length > 0);
+  await ready(page);
   const pills = () => page.$$eval('.gallery-pill', items => items.map(item => ({ text: item.querySelector('span').textContent.trim(), fits: item.getBoundingClientRect().left >= 0 && item.getBoundingClientRect().right <= innerWidth })));
   assert.deepEqual(await pills(), ['Markė', 'Problema', 'Išvada'].map(name => ({ text: name, fits: true })), 'All three filters are in sight');
   await page.selectOption('#f-v', 'yes');
@@ -153,7 +167,7 @@ async function onLaptop() {
 async function fromTheMiddle() {
   for (const options of [phone, {}]) {
     const { page, errors, context } = await open('/galerija/', options);
-    await until(page, () => document.querySelectorAll('.gallery-tile').length > 0);
+    await ready(page);
     const tile = page.locator('.gallery-tile').nth(11);
     await tile.scrollIntoViewIfNeeded();
     const look = () => page.evaluate(() => {
@@ -194,12 +208,17 @@ async function data() {
   await until(added.page, () => { const cut = document.querySelector('[data-id="901"] .photo-cut'); return cut.style.getPropertyValue('--w') === '1920.0'; });
   assert.ok((await added.page.locator('[data-id="901"] .tile-text b').innerText()).length > 8, 'A title is made from the finding');
   assert.equal(await added.page.locator('[data-id="902"] .photo-missing').first().innerText(), 'Nuotrauka nepasiekiama');
+  await press(added.page, added.page.locator('[data-id="902"]'));
+  await until(added.page, () => document.querySelector('.case-modal.is-open') && location.hash === '#atvejis-902');
+  await added.page.keyboard.press('Escape');
   await until(added.page, () => document.querySelector('[data-id="903"] .photo-missing'));
   assert.deepEqual(added.errors.filter(error => !error.includes('none.jpg')), []);
   await added.context.close();
 
   const lost = await open('/galerija/', { before: page => page.route('**/data/gallery.json*', route => route.abort()) });
-  await until(lost.page, () => /nepavyko įkelti/.test(document.querySelector('.gallery-empty').textContent));
+  await lost.page.locator('[data-id="13"]').click();
+  await lost.page.waitForURL('**/galerija/hyundai-tucson-2017/');
+  assert.match(await lost.page.locator('h1').innerText(), /Hyundai Tucson/, 'Without the data the cards still lead to their pages');
   assert.deepEqual(lost.errors, []);
   await lost.context.close();
 }

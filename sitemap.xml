@@ -1,135 +1,681 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://checkauto.lt/</loc>
     <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/"/>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/"/>
   </url>
   <url>
     <loc>https://checkauto.lt/paslaugos/</loc>
     <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/paslaugos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/services/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/services/"/>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/services/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/paslaugos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/services/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/services/"/>
   </url>
   <url>
     <loc>https://checkauto.lt/galerija/</loc>
     <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/"/>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/"/>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/apie/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/apie/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/about/"/>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/about/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/apie/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/about/"/>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/duk/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/duk/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/faq/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/faq/"/>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/faq/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/duk/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/faq/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/faq/"/>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/kontaktai/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/kontaktai/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/booking/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/booking/"/>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/booking/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/kontaktai/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/booking/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/booking/"/>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/audi-a7-2012/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/audi-a7-2012/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/audi-a7-2012/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/audi-a7-2012/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/audia7-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/audia7-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/audia7-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/audia7-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/audi-a7-2012/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/audi-a7-2012/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/audi-a7-2012/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/audi-a7-2012/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/audia7-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/audia7-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/audia7-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/audia7-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/volkswagen-passat-2016/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-2016/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-2016/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-2016/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/volkswagen-passat-2016/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-2016/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-2016/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-2016/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/volkswagen-passat-2015/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-2015/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-2015/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-2015/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-2-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-2-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-2-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-2-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/volkswagen-passat-2015/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-2015/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-2015/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-2015/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-2-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-2-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-2-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-2-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/bmw-x6-2009/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-x6-2009/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-x6-2009/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-x6-2009/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/x6-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/x6-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/x6-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/x6-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/bmw-x6-2009/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-x6-2009/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-x6-2009/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-x6-2009/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/x6-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/x6-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/x6-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/x6-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/honda-cr-v-2015/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/honda-cr-v-2015/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/honda-cr-v-2015/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/honda-cr-v-2015/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/honda-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/honda-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/honda-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/honda-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/honda-cr-v-2015/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/honda-cr-v-2015/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/honda-cr-v-2015/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/honda-cr-v-2015/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/honda-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/honda-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/honda-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/honda-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/bmw-6-gt-2017/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-6-gt-2017/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-6-gt-2017/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-6-gt-2017/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/6gt-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/6gt-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/6gt-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/6gt-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/bmw-6-gt-2017/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-6-gt-2017/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-6-gt-2017/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-6-gt-2017/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/6gt-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/6gt-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/6gt-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/6gt-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/bmw-x1-2018/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-x1-2018/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-x1-2018/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-x1-2018/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/f48-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/f48-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/f48-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/f48-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/bmw-x1-2018/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-x1-2018/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-x1-2018/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-x1-2018/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/f48-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/f48-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/f48-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/f48-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/volkswagen-passat-cc-2010/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-cc-2010/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-cc-2010/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-cc-2010/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passatcc-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passatcc-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passatcc-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passatcc-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/volkswagen-passat-cc-2010/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-cc-2010/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-cc-2010/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-cc-2010/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passatcc-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passatcc-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passatcc-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passatcc-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/volkswagen-passat-2015-2/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-2015-2/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-2015-2/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-2015-2/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-3-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-3-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-3-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-3-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/volkswagen-passat-2015-2/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-2015-2/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-2015-2/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-2015-2/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-3-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-3-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-3-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-3-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/bmw-5-2015/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-5-2015/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-5-2015/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-5-2015/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/bmw-5-2015/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-5-2015/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-5-2015/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-5-2015/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/volkswagen-passat-2017/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-2017/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-2017/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-2017/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-4-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-4-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-4-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-4-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/volkswagen-passat-2017/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-2017/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-2017/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-2017/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-4-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-4-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-4-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/passat-4-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/bmw-5-2012/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-5-2012/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-5-2012/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-5-2012/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-2-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-2-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-2-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-2-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/bmw-5-2012/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-5-2012/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-5-2012/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-5-2012/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-2-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-2-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-2-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/bmwf11-2-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/hyundai-tucson-2017/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/hyundai-tucson-2017/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/hyundai-tucson-2017/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/hyundai-tucson-2017/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/hyundai-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/hyundai-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/hyundai-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/hyundai-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/hyundai-tucson-2017/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/hyundai-tucson-2017/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/hyundai-tucson-2017/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/hyundai-tucson-2017/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/hyundai-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/hyundai-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/hyundai-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/hyundai-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/mercedes-benz-c-180-2022/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/mercedes-benz-c-180-2022/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/mercedes-benz-c-180-2022/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/mercedes-benz-c-180-2022/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/mercedes-benz-c-180-2022/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/mercedes-benz-c-180-2022/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/mercedes-benz-c-180-2022/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/mercedes-benz-c-180-2022/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/mercedes-benz-e-class-2018/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/mercedes-benz-e-class-2018/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/mercedes-benz-e-class-2018/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/mercedes-benz-e-class-2018/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-2-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-2-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-2-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-2-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/mercedes-benz-e-class-2018/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/mercedes-benz-e-class-2018/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/mercedes-benz-e-class-2018/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/mercedes-benz-e-class-2018/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-2-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-2-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-2-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercedes-2-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/skoda-superb-2016/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/skoda-superb-2016/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/skoda-superb-2016/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/skoda-superb-2016/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/skoda-1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/skoda-1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/skoda-1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/skoda-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/skoda-superb-2016/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/skoda-superb-2016/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/skoda-superb-2016/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/skoda-superb-2016/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/skoda-1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/skoda-1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/skoda-1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/skoda-1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/honda-hr-v-2016/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/honda-hr-v-2016/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/honda-hr-v-2016/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/honda-hr-v-2016/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/honda-hr-v-2016/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/honda-hr-v-2016/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/honda-hr-v-2016/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/honda-hr-v-2016/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/volkswagen-t-roc-2019/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-t-roc-2019/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-t-roc-2019/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-t-roc-2019/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h2-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h2-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h2-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h2-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/volkswagen-t-roc-2019/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-t-roc-2019/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-t-roc-2019/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-t-roc-2019/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h2-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h2-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h2-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h2-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/volkswagen-passat-2017-2/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-2017-2/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-2017-2/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-2017-2/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h3-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h3-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h3-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h3-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/volkswagen-passat-2017-2/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/volkswagen-passat-2017-2/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/volkswagen-passat-2017-2/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/volkswagen-passat-2017-2/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h3-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h3-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h3-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h3-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/skoda-kodiaq-2018/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/skoda-kodiaq-2018/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/skoda-kodiaq-2018/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/skoda-kodiaq-2018/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h4-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h4-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h4-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/h4-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/skoda-kodiaq-2018/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/skoda-kodiaq-2018/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/skoda-kodiaq-2018/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/skoda-kodiaq-2018/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h4-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h4-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h4-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/h4-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/bmw-x5-2011/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-x5-2011/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-x5-2011/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-x5-2011/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a1-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a1-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a1-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/bmw-x5-2011/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-x5-2011/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-x5-2011/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-x5-2011/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a1-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a1-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a1-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a1-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/peugeot-508-2019/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/peugeot-508-2019/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/peugeot-508-2019/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/peugeot-508-2019/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a2-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a2-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a2-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a2-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/peugeot-508-2019/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/peugeot-508-2019/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/peugeot-508-2019/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/peugeot-508-2019/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a2-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a2-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a2-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a2-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/bmw-5-2020/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-5-2020/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-5-2020/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-5-2020/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a3-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a3-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a3-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a3-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/bmw-5-2020/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/bmw-5-2020/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/bmw-5-2020/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/bmw-5-2020/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a3-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a3-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a3-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a3-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/audi-q8-2019/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/audi-q8-2019/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/audi-q8-2019/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/audi-q8-2019/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a4-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a4-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a4-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/a4-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/audi-q8-2019/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/audi-q8-2019/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/audi-q8-2019/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/audi-q8-2019/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a4-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a4-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a4-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/a4-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/mercedes-benz-c-class-2012/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/mercedes-benz-c-class-2012/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/mercedes-benz-c-class-2012/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/mercedes-benz-c-class-2012/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercc-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercc-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercc-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercc-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/mercedes-benz-c-class-2012/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/mercedes-benz-c-class-2012/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/mercedes-benz-c-class-2012/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/mercedes-benz-c-class-2012/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercc-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercc-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercc-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/mercc-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/toyota-corolla-2022/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/toyota-corolla-2022/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/toyota-corolla-2022/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/toyota-corolla-2022/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/vpskibiras-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/vpskibiras-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/vpskibiras-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/vpskibiras-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/en/gallery/toyota-corolla-2022/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/toyota-corolla-2022/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/toyota-corolla-2022/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/toyota-corolla-2022/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/vpskibiras-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/vpskibiras-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/vpskibiras-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/vpskibiras-3.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://checkauto.lt/galerija/skoda-rapid-2015/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/skoda-rapid-2015/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/skoda-rapid-2015/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/skoda-rapid-2015/"/>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/skodasudas-car.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/skodasudas-1.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/skodasudas-2.webp</image:loc></image:image>
     <image:image><image:loc>https://checkauto.lt/assets/images/cases/skodasudas-3.webp</image:loc></image:image>
   </url>
   <url>
-    <loc>https://checkauto.lt/apie/</loc>
+    <loc>https://checkauto.lt/en/gallery/skoda-rapid-2015/</loc>
     <lastmod>2026-12-25</lastmod>
-  </url>
-  <url>
-    <loc>https://checkauto.lt/duk/</loc>
-    <lastmod>2026-12-25</lastmod>
-  </url>
-  <url>
-    <loc>https://checkauto.lt/kontaktai/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/skoda-rapid-2015/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/skoda-rapid-2015/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/skoda-rapid-2015/"/>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/skodasudas-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/skodasudas-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/skodasudas-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://checkauto.lt/assets/images/cases/skodasudas-3.webp</image:loc></image:image>
   </url>
 </urlset>

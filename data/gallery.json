@@ -44,6 +44,8 @@
     "                Nekartokite to, kas ir taip matyti: ridos skaičių (juos rodo skaitiklis) ir verdikto (jis rodomas po žinute).",
     "                Kai rida atsukta, pradėkite sakiniu „Rida atsukta 126 000 km.“",
     "    \"verdict\" – trumpas verdiktas (pvz.: \"Sukta rida\" / \"Tampered mileage\").",
+    "    \"photos\"  – NEPRIVALOMA: ką rodo trys detalių nuotraukos, iš viršaus į apačią. Puslapyje nematoma: perskaitoma neregintiems",
+    "                ir padeda paieškos sistemoms suprasti nuotraukas. Rašykite tik tai, kas nuotraukoje tikrai matyti.",
     "",
     "KAIP PRIDĖTI NAUJĄ KORTELĘ:",
     "  1. Nukopijuokite bet kurį esamą įrašą iš \"items\" sąrašo.",
@@ -60,7 +62,8 @@
     "  Trys didžiausi ridos atsukimo atvejai rodomi pirmoje pagrindinio puslapio kortelėje.",
     "  Galerijos antraštė ir puslapio „Apie“ skaičiai (kiek kartų patarėme nepirkti ir kiek – pirkti) taip pat skaičiuojami automatiškai.",
     "  Programuotojui: node tests/gallery-data.mjs patikrina šį failą ir atsarginius skaičius index.html, galerija/index.html bei apie/index.html failuose.",
-    "  Pridėjus ar pakeitus atvejį, node tests/search.mjs --write atnaujina paieškos sistemoms skirtą atvejų sąrašą ir sitemap.xml.",
+    "  Pridėjus, pakeitus ar ištrynus atvejį, node tools/pages.mjs sukuria jo puslapį abiem kalbomis ir atnaujina sąrašą galerijoje.",
+    "  Kol tai nepadaryta, naujas atvejis galerijoje rodomas, tik dar neturi savo puslapio.",
     "  data/gallery-photos.json – koliažai, kuriems paruoštos atskiros lengvesnės nuotraukos. Naujam atvejui jo pildyti nereikia.",
     "",
     "KAIP IŠTRINTI KORTELĘ:",
@@ -90,7 +93,8 @@
         "headline": "Glaistas po dažais ir širšių lizdai kėbule",
         "seller": "Geros būklės, dažytos kelios kėbulo detalės.",
         "found": "Automobilis turi didelių trūkumų, akivaizdi ir priežiūros stoka. Kėbulo dažų matuoklis užfiksavo glaisto sluoksnį, o įvairūs gedimai ir kėbulo elementai, tokie kaip galinis žibintas, buvo tvarkyti ūkiškais metodais. Ilgą stovėjimą išduoda po kėbulo apdaila rasti širšių lizdai.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["dažų storio matuoklis rodo 0,40 mm", "širšių lizdas po kėbulo apdaila", "ūkiškai tvarkytas galinis žibintas"]
       },
       "en": {
         "tag": "Body",
@@ -98,7 +102,8 @@
         "headline": "Filler under the paint and wasp nests in the body",
         "seller": "Good condition, a few body panels repainted.",
         "found": "The car has significant defects and has clearly lacked care. The paint gauge found a layer of body filler, and various faults and body parts, such as the tail light, had been repaired by makeshift methods. Wasp nests under the body trim show that it stood unused for a long time.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["the paint gauge reads 0.40 mm", "a wasp nest under the body trim", "a tail light repaired by makeshift means"]
       }
     },
     {
@@ -115,7 +120,8 @@
         "headline": "Atsukta rida ir stiprus nusidėvėjimas",
         "seller": "Nepriekaištingos būklės, naudojamas kasdien.",
         "found": "Prisijungus prie valdymo blokų paaiškėjo, kad automobilio rida akivaizdžiai atsukta. Taip pat nustatėme stiprų bendrą transporto priemonės nusidėvėjimą.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["valdymo bloko duomenyse – 538 680 km rida", "suskilinėjęs padangos šonas ir nubrauktas ratlankis", "apnašos variklio skyriuje"]
       },
       "en": {
         "tag": "Mileage",
@@ -123,7 +129,8 @@
         "headline": "Rolled-back mileage and heavy wear",
         "seller": "Flawless condition, used every day.",
         "found": "Once we connected to the control units, it was clear that the odometer had been tampered with. We also noted significant overall wear and tear.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["538,680 km in the control unit data", "a cracked tyre sidewall and a scuffed rim", "deposits in the engine bay"]
       }
     },
     {
@@ -139,14 +146,16 @@
         "title": "Volkswagen Passat, 2.0 TDI, 2015",
         "seller": "Standartiškai pasidėvėjęs.",
         "found": "Rida akivaizdžiai atsukta 104 000 km. Prietaisų skydelis to neišduoda, bet kompiuterinė diagnostika tikrąją ridą užfiksavo valdymo blokuose.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["nusitrynęs vairas", "valdymo bloko duomenyse – 319 003 km rida", "prietaisų skydelyje – 215 352 km"]
       },
       "en": {
         "tag": "Mileage",
         "title": "Volkswagen Passat, 2.0 TDI, 2015",
         "seller": "Normal wear and tear.",
         "found": "The odometer has clearly been rolled back by 104,000 km. The dashboard gives nothing away, but computer diagnostics found the real mileage in the control units.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["a worn steering wheel", "319,003 km in the control unit data", "215,352 km on the dashboard"]
       }
     },
     {
@@ -163,7 +172,8 @@
         "headline": "Po JAV avarijos suremontuotas gana kokybiškai",
         "seller": "Importuotas iš JAV po eismo įvykio.",
         "found": "Kėbulo dažų matuoklis užfiksavo glaisto sluoksnį, tačiau pats kėbulo remontas atliktas gana kokybiškai, vizualiai defektai į akis nekrenta. Kiti trūkumai nežymūs, pavyzdžiui, įskilęs priekinio žibinto stiklas.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["dažų storio matuoklis rodo 1,20 mm", "įskilęs priekinio žibinto stiklas", "dažų storio matuoklis rodo 1,40 mm"]
       },
       "en": {
         "tag": "Body",
@@ -171,7 +181,8 @@
         "headline": "Repaired fairly well after a crash in the US",
         "seller": "Imported from the US after an accident.",
         "found": "The paint gauge found a layer of body filler, but the bodywork was repaired to a fairly high standard and no defects catch the eye. The other flaws are minor, such as a cracked headlight lens.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["the paint gauge reads 1.20 mm", "a cracked headlight lens", "the paint gauge reads 1.40 mm"]
       }
     },
     {
@@ -187,7 +198,8 @@
         "headline": "Kėbulo trūkumų daugiau, nei sakyta, bet technika labai gera",
         "seller": "Puikios būklės, dažytos tik pora kėbulo detalių.",
         "found": "Kėbulo trūkumai šiek tiek didesni, nei teigė pardavėjas. Techninė būklė, atsižvelgiant į bendrą nusidėvėjimą, yra labai gera.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["suraukšlėjusi durų apdaila", "skydelyje šviečia „Start-Stop“ ir akumuliatoriaus lemputės", "sutrūkinėję kėbulo dažai"]
       },
       "en": {
         "tag": "Body",
@@ -195,7 +207,8 @@
         "headline": "More body damage than described, but mechanically very good",
         "seller": "Excellent condition, only a couple of body panels painted.",
         "found": "The body flaws are slightly bigger than the seller claimed. Considering its overall wear, the car is in very good technical condition.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["creased door trim", "start-stop and battery lights on the dashboard", "cracked body paint"]
       }
     },
     {
@@ -211,7 +224,8 @@
         "headline": "Alyva ties alsuokliu ir smulkios klaidos",
         "seller": "Nepriekaištingos būklės ir puikiai išlaikytas.",
         "found": "Ties alsuokliu pastebėjome alyvos. Diagnostika taip pat užfiksavo klaidas, susijusias su sėdynių šildymu ir išsekusiomis padangų slėgio jutiklių baterijomis.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["klaidos: senka visų ratų slėgio jutiklių baterijos", "alyva ties alsuokliu", "sėdynių šildymo klaidos diagnostikos ekrane"]
       },
       "en": {
         "tag": "Engine",
@@ -219,7 +233,8 @@
         "headline": "Oil near the breather and minor fault codes",
         "seller": "Immaculate and well kept.",
         "found": "We noticed oil near the breather. Diagnostics also recorded faults related to the seat heating and to flat batteries in the tyre pressure sensors.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["faults: the tyre pressure sensor batteries of all four wheels are running out", "oil near the breather", "seat heating faults on the diagnostic screen"]
       }
     },
     {
@@ -235,7 +250,8 @@
         "headline": "Kėbulo defektai ir parkavimo funkcijos klaida",
         "seller": "Geros techninės būklės, visapusiškai tvarkingas.",
         "found": "Pastebėjome kėbulo defektų, o diagnostika užfiksavo klaidą dėl parkavimo funkcijos aktyvavimo signalo. Nepaisant to, techninė automobilio būklė yra gera.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["subraižytas galinis buferis ties atšvaitu", "parkavimo funkcijos signalo klaida diagnostikos ekrane", "įbrėžimai ant kėbulo"]
       },
       "en": {
         "tag": "Body",
@@ -243,7 +259,8 @@
         "headline": "Body defects and a parking function fault",
         "seller": "Mechanically sound, all in order.",
         "found": "We noticed some body defects, and diagnostics recorded a fault in the activation signal of the parking function. Even so, the car is in good technical condition.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["scratches on the rear bumper by the reflector", "a parking function signal fault on the diagnostic screen", "scratches on the body"]
       }
     },
     {
@@ -260,7 +277,8 @@
         "headline": "Gausi korozija ir vanduo bagažinėje",
         "seller": "Geros būklės, tik minimalūs kėbulo defektai.",
         "found": "Ant kėbulo detalių radome gausią koroziją. Taip pat aptikome didelį kiekį vandens bagažinės skyriuje, atsarginio rato nišoje.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["korozijos pūslės ties rato arka", "vanduo ir surūdijęs varžtas atsarginio rato nišoje", "pūslėjantys kėbulo dažai"]
       },
       "en": {
         "tag": "Body",
@@ -268,7 +286,8 @@
         "headline": "Extensive corrosion and water in the boot",
         "seller": "Good condition, only minor body flaws.",
         "found": "We found extensive corrosion on the body parts. There’s also a large amount of water in the boot, in the spare wheel well.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["rust bubbles by the wheel arch", "water and a rusty bolt in the spare wheel well", "blistering body paint"]
       }
     },
     {
@@ -286,14 +305,16 @@
         "title": "Volkswagen Passat, 2.0 TDI, 2015",
         "seller": "Tvarkingas, prižiūrėtas, rida originali.",
         "found": "Rida atsukta 126 000 km – tai atskleidė kompiuterinė diagnostika. Be to, apžiūros metu variklio skyriuje aptikome žymių alyvos nuotėkių.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["alyvos nuotėkis variklio skyriuje", "valdymo bloko duomenyse – 328 614 km rida", "prietaisų skydelyje – 202 522 km"]
       },
       "en": {
         "tag": "Mileage",
         "title": "Volkswagen Passat, 2.0 TDI, 2015",
         "seller": "Tidy, well maintained, genuine mileage.",
         "found": "The odometer has been rolled back by 126,000 km, as computer diagnostics revealed. We also found significant oil leaks in the engine compartment.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["an oil leak in the engine bay", "328,614 km in the control unit data", "202,522 km on the dashboard"]
       }
     },
     {
@@ -311,7 +332,8 @@
         "headline": "Nusidėvėję stabdžių diskai ir padangos",
         "seller": "Prižiūrėtas, skubių investicijų nereikia, paruoštas važiuoti.",
         "found": "Nustatėme didelį priekinių stabdžių diskų nusidėvėjimą ir nudilusias padangas, tačiau bendra automobilio būklė gera.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["įbrėžimai ir nuskilę kėbulo dažai", "nudilusi padanga", "nusidėvėjęs priekinis stabdžių diskas"]
       },
       "en": {
         "tag": "Body",
@@ -319,7 +341,8 @@
         "headline": "Worn brake discs and tyres",
         "seller": "Well maintained, needs no urgent work, ready to drive.",
         "found": "We found significant wear on the front brake discs and worn tyres, but the car is in good overall condition.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["scratches and paint chips on the body", "a worn tyre", "a worn front brake disc"]
       }
     },
     {
@@ -337,7 +360,8 @@
         "headline": "Perdažytos kelios detalės, silpnas akumuliatorius",
         "seller": "Visiškai gamyklinis dažymas, ideali techninė būklė, pilna serviso istorija.",
         "found": "Nustatėme didelį stabdžių diskų nusidėvėjimą ir nusilpusį akumuliatorių (11,3 V). Kėbulo dažų matuoklis taip pat užfiksavo kelių detalių kosmetinį perdažymą, tačiau glaisto žymių neradome.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["dažų storio matuoklis rodo 0,20 mm", "akumuliatoriaus įtampa – 11,3 V", "nusidėvėjęs stabdžių diskas"]
       },
       "en": {
         "tag": "Body",
@@ -345,7 +369,8 @@
         "headline": "Several repainted panels and a weak battery",
         "seller": "All original paint, perfect mechanically, full service history.",
         "found": "We found significant wear on the brake discs and a weak battery (11.3 V). The paint gauge also showed that several parts had been repainted for cosmetic reasons, but we found no signs of filler.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["the paint gauge reads 0.20 mm", "battery voltage: 11.3 V", "a worn brake disc"]
       }
     },
     {
@@ -361,14 +386,16 @@
         "title": "BMW 5, 520d, 2012",
         "seller": "Ideali techninė būklė, visapusiškai tvarkingas, rida originali.",
         "found": "Rida atsukta 38 000 km – tai atskleidė kompiuterinė diagnostika. Tikrindami elektroniką taip pat aptikome pakaitinimo žvakių ir jų valdymo bloko (relės) gedimų.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["prietaisų skydelyje – 277 245 km", "valdymo blokų duomenyse – 315 042 km rida", "pakaitinimo žvakių klaidos diagnostikos ekrane"]
       },
       "en": {
         "tag": "Mileage",
         "title": "BMW 5, 520d, 2012",
         "seller": "Perfect mechanically, fully serviced, original mileage.",
         "found": "The odometer has been rolled back by 38,000 km, as computer diagnostics revealed. While checking the electronics we also found faults in the glow plugs and their control unit (relay).",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["277,245 km on the dashboard", "315,042 km in the control unit data", "glow plug faults on the diagnostic screen"]
       }
     },
     {
@@ -386,7 +413,8 @@
         "report": [[2, "Variklis", "Po alyvos įpylimo kamščiu matomas tirštas juodas dumblas. Alyva nebuvo keičiama laiku."], [1, "Kėbulas", "Dažų matuoklis užfiksavo glaisto sluoksnį."], [3, "Salonas", "Bagažinės plastikas subraižytas ir stipriai nusidėvėjęs."]],
         "seller": "Idealiai prižiūrėtas.",
         "found": "Nustatėme kritinį variklio priežiūros trūkumą: po alyvos įpylimo kamščiu matyti tirštas juodas dumblas, rodantis, kad alyvos keitimo intervalų buvo stipriai nepaisoma. Kėbulo dažų matuoklis taip pat užfiksavo glaisto sluoksnį, o bagažinės plastiko apdaila stipriai nusidėvėjusi ir subraižyta.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["dažų storio matuoklis rodo 0,50 mm", "tirštas juodas dumblas po alyvos įpylimo kamščiu", "subraižyta bagažinės plastiko apdaila"]
       },
       "en": {
         "tag": "Engine",
@@ -395,7 +423,8 @@
         "report": [[2, "Engine", "Thick black sludge is visible under the oil filler cap. The oil was not changed on time."], [1, "Body", "The paint gauge detected a layer of filler."], [3, "Interior", "The boot trim is scratched and heavily worn."]],
         "seller": "Perfectly maintained.",
         "found": "We found a critical lapse in engine maintenance: thick black sludge under the oil filler cap shows that oil change intervals were badly neglected. The paint gauge also found a layer of filler, and the plastic trim in the boot is heavily worn and scratched.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["the paint gauge reads 0.50 mm", "thick black sludge under the oil filler cap", "scratched plastic trim in the boot"]
       }
     },
     {
@@ -411,7 +440,8 @@
         "headline": "Reikia kalibruoti radarą ir kamerą",
         "seller": "Puikios būklės, jokių paslėptų defektų, idealiai paruoštas naudojimui.",
         "found": "Radome tik smulkių trūkumų: užfiksuotos klaidos radaro ir kameros blokuose. Automobiliui reikalinga „Distronic“ ir saugumo sistemų asistentų kalibracija, tačiau rimtų techninių ar kėbulo defektų neradome.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["subraižyta juoda apdaila prie lango", "radaro jutiklių valdymo bloko klaidos", "kameros valdymo bloko klaidos"]
       },
       "en": {
         "tag": "Electrical",
@@ -419,7 +449,8 @@
         "headline": "Radar and camera need calibration",
         "seller": "Excellent condition, no hidden defects, in perfect working order.",
         "found": "We found only minor issues: faults were recorded in the radar and camera units. The car needs its Distronic and safety assistance systems calibrated, but we found no serious technical or body defects.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["scratched black trim by the window", "radar sensor control unit faults", "camera control unit faults"]
       }
     },
     {
@@ -435,7 +466,8 @@
         "headline": "Perkaitę stabdžiai ir aktyvios variklio klaidos",
         "seller": "Prižiūrėtas autorizuotame servise, jokių techninių trūkumų, visi agregatai veikia nepriekaištingai.",
         "found": "Nustatėme stiprų priekinių stabdžių diskų nusidėvėjimą ir perkaitimo žymes. Kompiuterinė diagnostika užfiksavo aktyvias variklio klaidas dėl nesandarumo įsiurbimo sistemoje ir alyvos siurblio vožtuvo gedimo. Taip pat aptikome kitų elektronikos gedimų, pavyzdžiui, „Keyless-Go“ durelių rankenėlėje.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["nusidėvėjęs priekinis stabdžių diskas su perkaitimo žymėmis", "aktyvios variklio valdymo bloko klaidos", "„Keyless-Go“ ir kitų valdymo blokų klaidos"]
       },
       "en": {
         "tag": "Electrical",
@@ -443,7 +475,8 @@
         "headline": "Overheated brakes and active engine faults",
         "seller": "Serviced at an authorised dealer, no technical issues, everything works perfectly.",
         "found": "We found severe wear on the front brake discs and signs of overheating. Computer diagnostics recorded active engine faults caused by a leak in the intake system and a faulty oil pump valve. We also found other electronic faults, for example in the Keyless-Go door handle.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["a worn front brake disc with overheating marks", "active engine control unit faults", "Keyless-Go and other control unit faults"]
       }
     },
     {
@@ -460,7 +493,8 @@
         "headline": "Alyva sunkiasi ties vožtuvų dangteliu",
         "seller": "Puikiai prižiūrėtas, paslėptų defektų nėra.",
         "found": "Bendra automobilio būklė tvarkinga, tačiau variklio skyriuje aptikome alyvos nuotėkį. Nesandarumas yra ties vožtuvų dangteliu, o pratekanti alyva jau matyti ir ant apatinės variklio apsaugos. Rimtesnių defektų neradome.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["alyvos pėdsakai ant apatinės variklio apsaugos", "alyvos nuotėkis ties vožtuvų dangteliu", "vairo odos nusidėvėjimas"]
       },
       "en": {
         "tag": "Engine",
@@ -468,7 +502,8 @@
         "headline": "Oil seeping at the valve cover",
         "seller": "Well maintained, no hidden defects.",
         "found": "The car is in good overall order, but we found an oil leak in the engine compartment. It comes from the valve cover, and the oil is already visible on the lower engine guard. We found no major defects.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["traces of oil on the engine undertray", "an oil leak at the valve cover", "wear on the steering wheel leather"]
       }
     },
     {
@@ -484,7 +519,8 @@
         "headline": "Įlenkta skarda ir pageltę žibintai",
         "seller": "Puikios būklės, jokių defektų.",
         "found": "Radome kosmetinių kėbulo defektų: įlenkta skarda ir subraižyta plastikinė sparno apdaila. Priekiniai žibintai stipriai pageltę ir matiniai, juos reikia poliruoti. Rimtesnių kėbulo struktūros pažeidimų neradome.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["pageltęs ir matinis priekinis žibintas", "įlenkta kėbulo skarda", "subraižyta plastikinė sparno apdaila"]
       },
       "en": {
         "tag": "Body",
@@ -492,7 +528,8 @@
         "headline": "Dented panel and yellowed headlights",
         "seller": "Excellent condition, no defects.",
         "found": "We found cosmetic body defects: a dented panel and a scratched plastic wing trim. The headlights are heavily yellowed and cloudy, so they need polishing. We found no severe structural damage to the body.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["a yellowed, hazy headlight", "a dented body panel", "scratched plastic wheel arch trim"]
       }
     },
     {
@@ -508,7 +545,8 @@
         "headline": "Alyvos nuotėkis ir aušinimo siurblio klaida",
         "seller": "Puikios techninės ir vizualinės būklės, be paslėptų defektų.",
         "found": "Nustatėme kelis kosmetinius ir techninius trūkumus. Kėbulo elemento paviršiuje yra gilesnių dažų dangos įbrėžimų, o variklio skyriuje matyti alyvos nuotėkis. Kompiuterinė diagnostika taip pat aptiko aktyvią aušinimo skysčio siurblio valdymo grandinės klaidą.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["gilesni dažų įbrėžimai", "alyvos nuotėkis variklio skyriuje", "aušinimo skysčio siurblio grandinės klaida P26F400"]
       },
       "en": {
         "tag": "Electrical",
@@ -516,7 +554,8 @@
         "headline": "Oil leak and a coolant pump fault",
         "seller": "Excellent inside and out, no hidden defects.",
         "found": "We found several cosmetic and technical defects. There are deeper scratches in the paintwork of a body panel, and an oil leak is visible in the engine compartment. Computer diagnostics also revealed an active fault in the coolant pump control circuit.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["deeper scratches in the paint", "an oil leak in the engine bay", "coolant pump circuit fault P26F400"]
       }
     },
     {
@@ -533,7 +572,8 @@
         "headline": "Iki 1850 µm glaisto",
         "seller": "Tvarkingas, be eismo įvykių, jokių gedimų.",
         "found": "Kėbule nustatėme labai didelį glaisto sluoksnį: matuoklis užfiksavo net iki 1850 µm, o kai kuriose vietose jis toks storas, kad prietaisas viršija matavimo ribas. Prietaisų skydelyje taip pat dega pranešimas „Front Assist not available“, rodantis priekinio radaro arba avarinio stabdymo sistemos gedimą.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["skydelyje pranešimas „Front Assist not available“", "matuojamas kėbulo dažų storis", "dažų storis matuojamas kitoje vietoje"]
       },
       "en": {
         "tag": "Body",
@@ -541,7 +581,8 @@
         "headline": "Up to 1,850 µm of body filler",
         "seller": "Tidy, accident-free, no faults.",
         "found": "We found a very heavy layer of body filler: the gauge recorded up to 1,850 µm, and in some places the filler is so thick that the reading goes beyond the gauge’s limits. The dashboard also shows “Front Assist not available”, which points to a fault in the front radar or the emergency braking system.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["“Front Assist not available” on the dashboard", "measuring the thickness of the body paint", "measuring the paint in another place"]
       }
     },
     {
@@ -557,7 +598,8 @@
         "headline": "Durų elektronikos klaidos ir nudaužytas ratlankis",
         "seller": "Puikios būklės, visa elektronika veikia be priekaištų.",
         "found": "Radome tik smulkių techninių ir kosmetinių trūkumų. Diagnostika užfiksavo vairuotojo durų elektronikos ir centrinio užrakto valdymo bloko klaidas, taip pat aptikome nudaužytą ratlankio kraštą ir pažeistą sėdynės apdailą. Nė vienas šių defektų nėra kritinis.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["durų elektronikos ir centrinio užrakto klaidos", "nubrauktas ratlankio kraštas", "pažeista sėdynės apdaila"]
       },
       "en": {
         "tag": "Electrical",
@@ -565,7 +607,8 @@
         "headline": "Door electronics faults and a chipped rim",
         "seller": "Excellent condition, all the electronics work flawlessly.",
         "found": "We found only minor technical and cosmetic flaws. Diagnostics recorded faults in the driver’s door electronics and the central locking control unit, and we also noted a chipped rim edge and damaged seat upholstery. None of these defects is critical.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["door electronics and central locking faults", "a scuffed rim edge", "damaged seat upholstery"]
       }
     },
     {
@@ -581,7 +624,8 @@
         "headline": "Įskilusi žarna ir variklio bloko klaidos",
         "seller": "Prižiūrėtas, geros būklės, jokių rimtų variklio ar elektronikos gedimų.",
         "found": "Variklio valdymo bloke (DDE) diagnostika užfiksavo maitinimo valdymo klaidą, kuro filtro šildymo grandinės sutrikimą ir BSD duomenų sąsajos gedimą – trūksta alyvos būklės jutiklio signalo. Variklio skyriuje taip pat aptikome įskilusį žarnos vamzdį ir alyvos pratekėjimą ties sąvarža.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["įskilęs žarnos vamzdis", "alyvos pratekėjimas ties sąvarža", "variklio valdymo bloko (DDE) klaidos"]
       },
       "en": {
         "tag": "Electrical",
@@ -589,7 +633,8 @@
         "headline": "Cracked hose and engine control unit faults",
         "seller": "Well maintained, good condition, no serious engine or electrical faults.",
         "found": "In the engine control unit (DDE), diagnostics recorded a power management fault, a failure in the fuel filter heating circuit and a BSD data interface fault: the oil condition sensor signal is missing. In the engine bay we also found a cracked hose and oil seeping at a clamp.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["a cracked hose pipe", "oil seeping at a clamp", "engine control unit (DDE) faults"]
       }
     },
     {
@@ -605,7 +650,8 @@
         "headline": "Prancūzijoje dirbo taksi",
         "seller": "Pirktas iš Prancūzijos, naudotas asmeniniams tikslams, puikios būklės.",
         "found": "Automobilio praeitis buvo nuslėpta: dokumentuose užfiksuota, kad Prancūzijoje jis eksploatuotas kaip komercinis taksi („Armance Taxi Services“). Taip pat aptikome atšokusius kėbulo elementus ties sparnu, buferio nesutapimų ir stipresnį porankio bei salono dėvėjimąsi.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["dokumentas su prancūzų taksi įmonės pavadinimu", "susidėvėjęs porankis", "atšokęs kėbulo elementas ties sparnu"]
       },
       "en": {
         "tag": "Body",
@@ -613,7 +659,8 @@
         "headline": "Used as a taxi in France",
         "seller": "Bought from France, used privately, excellent condition.",
         "found": "The car’s past had been hidden: the documents show that it was operated as a commercial taxi in France (“Armance Taxi Services”). We also found body trim that has come loose near the wing, a misaligned bumper, and heavier wear on the armrest and interior.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["a document with the name of a French taxi company", "a worn armrest", "a body part standing out by the wing"]
       }
     },
     {
@@ -629,7 +676,8 @@
         "headline": "Purkštuko klaida ir susidėvėjęs akumuliatorius",
         "seller": "Ideali techninė būklė, pilnai aptarnautas, investicijų nereikia.",
         "found": "Diagnostika užfiksavo aktyvią 2 cilindro purkštuko užterštumo arba adatos jutiklio klaidą (315C00). Akumuliatorius nusidėvėjęs, DSC bloke yra žemos įtampos klaidų, o padangų slėgio jutiklių baterijos išsekusios. Be to, automobilyje sumontuotos pigios kiniškos padangos, jos jau gumbuotos.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["pigi kiniška padanga", "purkštuko ir akumuliatoriaus klaidos", "DSC bloko ir padangų slėgio jutiklių klaidos"]
       },
       "en": {
         "tag": "Engine",
@@ -637,7 +685,8 @@
         "headline": "Injector fault and a worn battery",
         "seller": "Perfect mechanically, fully serviced, needs nothing.",
         "found": "Diagnostics recorded an active fault on the cylinder 2 injector, either contamination or its needle sensor (315C00). The battery is worn, there are low-voltage faults in the DSC unit, and the tyre pressure sensor batteries are flat. The car is also fitted with cheap Chinese tyres that already have bulges.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["a cheap Chinese tyre", "injector and battery faults", "DSC unit and tyre pressure sensor faults"]
       }
     },
     {
@@ -655,7 +704,8 @@
         "headline": "Keistina hibridinė baterija",
         "seller": "Rimtų techninių trūkumų nėra, paruoštas važiuoti, tik smulkūs kosmetiniai defektai.",
         "found": "Nustatėme kritinių hibridinės sistemos ir variklio aušinimo defektų. Diagnostika užfiksavo aukštos įtampos baterijos gedimą ir nurodo ją pakeisti („Replace Hybrid/EV Battery Pack“), o prietaisų skydelyje dega įspėjimas dėl aušinimo skysčio trūkumo ir perkaitimo pavojaus. Ant sparno yra gilių įbrėžimų.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["klaida „Replace Hybrid/EV Battery Pack“ diagnostikos ekrane", "skydelyje įspėjimas dėl aušinimo skysčio", "subraižytas sparnas ties rato arka"]
       },
       "en": {
         "tag": "Electrical",
@@ -663,7 +713,8 @@
         "headline": "Hybrid battery needs replacing",
         "seller": "No serious technical issues, ready to drive, only minor cosmetic flaws.",
         "found": "We found critical defects in the hybrid system and the engine cooling. Diagnostics recorded a high-voltage battery failure and say the battery must be replaced (“Replace Hybrid/EV Battery Pack”), and a dashboard warning points to low coolant and a risk of overheating. The wing also has deep scratches.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["“Replace Hybrid/EV Battery Pack” on the diagnostic screen", "a coolant warning on the dashboard", "scratches on the wing by the wheel arch"]
       }
     },
     {
@@ -679,7 +730,8 @@
         "headline": "Slystanti pavarų dėžė",
         "seller": "Tvarkingas, pavarų dėžė ir variklis veikia be priekaištų.",
         "found": "Kompiuterinė diagnostika užfiksavo kritines pavarų dėžės valdymo bloko (TCM) klaidas P0894 ir P0733: pavarų dėžė slysta, o trečia pavara sugedusi. Taip pat aptikome priekinio parkavimo daviklio (PTS) ir variklio dangčio jutiklio (SAMF) gedimus, o ant kėbulo detalių matyti gilesnių dažų dangos įbrėžimų.",
-        "verdict": "Nerekomenduota pirkti"
+        "verdict": "Nerekomenduota pirkti",
+        "photos": ["pavarų dėžės klaidos P0894 ir P0733", "įbrėžimai ant sparno", "įbrėžimai ant kėbulo ties langu"]
       },
       "en": {
         "tag": "Electrical",
@@ -687,7 +739,8 @@
         "headline": "Slipping gearbox",
         "seller": "Tidy, gearbox and engine work flawlessly.",
         "found": "Computer diagnostics recorded critical gearbox control unit (TCM) faults P0894 and P0733: the gearbox slips and third gear is faulty. We also found faults in the front parking sensor (PTS) and the bonnet sensor (SAMF), and there are deeper scratches in the paintwork.",
-        "verdict": "Not recommended"
+        "verdict": "Not recommended",
+        "photos": ["gearbox faults P0894 and P0733", "scratches on the wing", "scratches on the body by the window"]
       }
     },
     {
@@ -703,7 +756,8 @@
         "headline": "Įskilęs žibintas ir pažeista padanga",
         "seller": "Puikios būklės, jokių defektų, papildomų investicijų nereikia.",
         "found": "Radome tik smulkių išorės trūkumų: ties sparnu ir buferiu nežymiai nesutampa kėbulo detalių tarpai, įskilęs galinio žibinto kampas, pažeista padangos šoninė sienelė. Rimtų techninių ar struktūrinių pažeidimų neaptikome, bendra automobilio būklė gera.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["nevienodas tarpas tarp sparno ir buferio", "įskilęs galinio žibinto kampas", "pažeista padangos šoninė sienelė"]
       },
       "en": {
         "tag": "Body",
@@ -711,7 +765,8 @@
         "headline": "Cracked tail light and a damaged tyre",
         "seller": "Excellent condition, no defects, needs no further spending.",
         "found": "We found only minor exterior flaws: slightly uneven panel gaps near the wing and bumper, a cracked corner of the tail light and a damaged tyre sidewall. We found no serious technical or structural damage, and the car is in good overall condition.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["an uneven gap between the wing and the bumper", "a cracked tail light corner", "a damaged tyre sidewall"]
       }
     },
     {
@@ -727,7 +782,8 @@
         "headline": "Glaistas po dažais, bet technika gera",
         "seller": "Tvarkingas, geros techninės būklės, tik smulkus kosmetinis remontas.",
         "found": "Kėbulo dažų storio matuoklis užfiksavo 1,15 mm glaisto sluoksnį, o ant sparno krašto aptikome smulkių įbrėžimų. Nepaisant kėbulo remonto pėdsakų, techninė automobilio būklė yra gera.",
-        "verdict": "Rekomenduota pirkti"
+        "verdict": "Rekomenduota pirkti",
+        "photos": ["dažų storio matuoklis rodo 1,15 mm", "nusilupę dažai ant krašto", "smulkūs įbrėžimai ant sparno krašto"]
       },
       "en": {
         "tag": "Body",
@@ -735,7 +791,8 @@
         "headline": "Filler under the paint, but mechanically good",
         "seller": "Tidy, mechanically sound, only minor cosmetic repairs.",
         "found": "The paint gauge found a 1.15 mm layer of body filler, and there are small scratches on the edge of the wing. Despite the signs of body repair, the car is in good technical condition.",
-        "verdict": "Recommended"
+        "verdict": "Recommended",
+        "photos": ["the paint gauge reads 1.15 mm", "paint peeling along an edge", "fine scratches along the edge of the wing"]
       }
     }
   ]

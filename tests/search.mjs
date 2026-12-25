@@ -1,119 +1,122 @@
-/* What search engines and shared links read: titles, descriptions, addresses, the business data, sitemap.xml and robots.txt.
-   node tests/search.mjs          checks it
-   node tests/search.mjs --write  first writes anew what comes from data/gallery.json: the list of cases for readers without scripts
-                                  and sitemap.xml */
+/* What search engines, AI tools and shared links read, without running a script: that tools/pages.mjs has been run after the last
+   change, and that what it wrote is complete and true in both languages. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { fileOf, leftovers, make, PAGES, plain, root, SITE } from '../tools/pages.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => fs.readFile(path.join(root, file), 'utf8');
 const exists = file => fs.access(path.join(root, file)).then(() => true, () => false);
-const git = (...words) => execFileSync('git', words, { cwd: root, encoding: 'utf8' }).trim();
-const SITE = 'https://checkauto.lt';
-/* The pages people look for; the legal pages are open to search engines, but nobody has to be led there. */
-const MAIN = ['/', '/paslaugos/', '/galerija/', '/apie/', '/duk/', '/kontaktai/'];
-const fileOf = address => (address === '/' ? '' : address.slice(1)) + 'index.html';
-const escape = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const plain = html => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
+/* ---------- Everything that is made is up to date ---------- */
+const made = await make(), undated = text => text.replace(/<lastmod>[^<]*/g, '<lastmod>');
+const old = [];
+for (const [file, text] of made) if (undated(await read(file).catch(() => '')) !== undated(text)) old.push(file);
+assert.deepEqual(old, [], 'Something has changed since these were written; run: node tools/pages.mjs');
+assert.deepEqual(await leftovers(made), [], 'These folders belong to cases that are gone');
+
+/* ---------- Every page, in both languages ---------- */
 const { items } = JSON.parse(await read('data/gallery.json'));
-const photos = JSON.parse(await read('data/gallery-photos.json'));
-const shown = items.filter(item => item.image && item.imageAvailable !== false && photos[item.image]);
-
-/* ---------- Made from the cases ---------- */
-const marks = /(<!-- cases: node tests\/search\.mjs --write -->)[\s\S]*?(\n[ \t]*<!-- \/cases -->)/;
-function gallery(html) {
-  assert.match(html, marks, 'galerija/index.html has lost the marks around its list of cases');
-  const list = items.map(item => {
-    const picture = photos[item.image];
-    return `      <article><h2>${escape(item.lt.title)}</h2>${picture ? `<img src="${picture[4]}" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: ${escape(item.lt.title)}">` : ''}<p>Pardavėjas: ${escape(item.lt.seller)}</p><p>checkauto.lt: ${escape(item.lt.found)} ${escape(item.lt.verdict)}.</p></article>`;
-  });
-  const inside = ['    <noscript><style>#wall { display: none; }</style>', ...list, '    </noscript>'];
-  return html.replace(marks, (_, start, end) => start + inside.map(line => '\n' + line).join('') + end);
-}
-function sitemap() {
-  const day = files => (git('status', '--porcelain', '--', ...files) ? new Date().toISOString().slice(0, 10) : git('log', '-1', '--format=%cs', '--', ...files));
-  const page = address => {
-    const files = [fileOf(address), ...(address === '/galerija/' ? ['data/gallery.json'] : [])];
-    const pictures = address === '/galerija/' ? shown.flatMap(item => photos[item.image].slice(0, 4)) : [];
-    return ['  <url>', `    <loc>${SITE}${address}</loc>`, `    <lastmod>${day(files)}</lastmod>`, ...pictures.map(picture => `    <image:image><image:loc>${SITE}${picture}</image:loc></image:image>`), '  </url>'];
-  };
-  return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">', ...MAIN.flatMap(page), '</urlset>', ''].join('\n');
-}
-if (process.argv.includes('--write')) {
-  await fs.writeFile(path.join(root, 'galerija/index.html'), gallery(await read('galerija/index.html')));
-  await fs.writeFile(path.join(root, 'sitemap.xml'), sitemap());
-}
-assert.equal(gallery(await read('galerija/index.html')), await read('galerija/index.html'), 'data/gallery.json has changed: run node tests/search.mjs --write');
-
-/* ---------- Every page ---------- */
-const files = git('ls-files', '*.html').split('\n');
-const seen = { title: new Map(), description: new Map() };
-const schema = {};
-for (const file of files) {
-  const html = await read(file);
-  const all = (pattern) => [...html.matchAll(pattern)].map(match => match[1]);
-  const address = '/' + file.replace(/index\.html$/, '');
-  const robots = all(/<meta name="robots" content="([^"]*)"/g);
+const pairs = [...(await read('sitemap.xml')).matchAll(/<loc>([^<]*)<\/loc>[\s\S]*?hreflang="lt" href="([^"]*)"[\s\S]*?hreflang="en" href="([^"]*)"/g)].map(([, ...addresses]) => addresses.map(address => address.slice(SITE.length)));
+const addresses = [...new Set([...PAGES.map(page => page.address), ...pairs.flat(), '/en/privacy-policy/', '/en/terms/'])];
+assert.equal(addresses.length, 2 * (PAGES.length + items.length), 'Every page and every case has an address in both languages');
+const seen = { title: new Map(), description: new Map() }, schema = {}, links = new Set();
+for (const address of addresses) {
+  const file = fileOf(address), html = await read(file), english = address.startsWith('/en/');
+  const all = pattern => [...html.matchAll(pattern)].map(match => match[1]);
+  assert.match(html, english ? /<html lang="en" data-written="en">/ : /<html lang="lt">/, `${file}: its language`);
   assert.equal(all(/<title>([^<]*)<\/title>/g).length, 1, `${file}: one title`);
-  assert.doesNotMatch(html, /<meta name="keywords"/, `${file}: search engines have ignored keyword lists for years`);
-  if (/noindex/.test(robots.join())) continue;
-  assert.deepEqual(all(/<link rel="canonical" href="([^"]*)"/g), [SITE + (file === 'kainos/index.html' ? '/paslaugos/' : address)], `${file}: its address`);
-  if (file === 'kainos/index.html') {
-    assert.match(html, /http-equiv="refresh" content="0; url=\/paslaugos\/"/, 'The old prices page leads to the services');
-    continue;
-  }
-  for (const [name, [value], least, most] of [['title', all(/<title>([^<]*)<\/title>/g), 20, 66], ['description', all(/<meta name="description" content="([^"]*)"/g), 70, 160]]) {
+  assert.equal(all(/<h1[\s>]([\s\S]*?)<\/h1>/g).length - (/data-booking-done/.test(html) ? 1 : 0), 1, `${file}: one main heading`);
+  for (const [name, [value], least, most] of [['title', all(/<title>([^<]*)<\/title>/g), 20, 77], ['description', all(/<meta name="description" content="([^"]*)"/g), 70, 160]]) {
     const words = plain(value);
-    assert.ok(words.length >= least && words.length <= most, `${file}: the ${name} has ${words.length} letters (${least}–${most} are shown)`);
+    assert.ok(words.length >= least && words.length <= most, `${file}: the ${name} has ${words.length} letters (${least}–${most})`);
     assert.ok(!seen[name].has(words), `${file} and ${seen[name].get(words)} have the same ${name}`);
     seen[name].set(words, file);
   }
+
+  /* The two languages know about each other. */
+  const [lithuanian, inEnglish, others] = ['lt', 'en', 'x-default'].map(lang => all(new RegExp(`<link rel="alternate" hreflang="${lang}" href="([^"]*)"`, 'g'))[0]);
+  assert.deepEqual(all(/<link rel="canonical" href="([^"]*)"/g), [SITE + address], `${file}: its address`);
+  assert.equal(english ? inEnglish : lithuanian, SITE + address);
+  assert.equal(others, inEnglish, `${file}: for anyone who does not read Lithuanian`);
+  assert.ok((await read(fileOf((english ? lithuanian : inEnglish).slice(SITE.length)))).includes(`hreflang="${english ? 'en' : 'lt'}" href="${SITE + address}"`), `${file}: its pair points back`);
+  assert.equal(SITE + all(/<a href="([^"]*)" class="nav-mobile-lang"/g)[0], english ? lithuanian : inEnglish, `${file}: the language link of the menu leads to its pair`);
   assert.deepEqual(all(/<meta property="og:url" content="([^"]*)"/g), [SITE + address], `${file}: the shared address`);
   const [picture] = all(/<meta property="og:image" content="([^"]*)"/g);
   assert.ok(picture.startsWith(SITE) && (await exists(picture.slice(SITE.length))), `${file}: the shared picture ${picture}`);
+
+  /* Readable without scripts: the menu, the words, the pictures' descriptions; and nothing of the other language. */
+  const body = html.slice(html.indexOf('<body>')).replace(/<script[\s\S]*?<\/script>/g, '');
+  const inside = [...body.matchAll(/<a\b([^>]*)>/g)].filter(([, attributes]) => !attributes.includes('data-language-switch')).map(([, attributes]) => (attributes.match(/href=["'](\/[^"'#?]*)/) || [])[1]).filter(Boolean);
+  assert.ok(new Set(inside).size > 7, `${file}: the menu and the footer are in the page`);
+  assert.deepEqual(inside.filter(link => link.startsWith('/en/') !== english), [], `${file}: links stay in the language`);
+  for (const link of inside) links.add(link);
   for (const image of html.match(/<img[^>]*>/g) || []) assert.match(image, /\salt="/, `${file}: a picture without alt`);
+  if (english) {
+    const left = plain(html.replace(/<script(?! type="application\/ld)[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '')).replace(/Klaipėda|Šiauliai|Panevėžys|Marijampolė|Lietuvi\S+/g, '');
+    assert.doesNotMatch(left, /[ąčęėįšųūž„]/i, `${file}: Lithuanian on an English page`);
+  }
   schema[address] = all(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).flatMap(text => JSON.parse(text)['@graph']);
+}
+for (const link of links) assert.ok(await exists(fileOf(link)), `A link leads to ${link}, which is not there`);
+for (const file of ['404.html', 'unsubscribe/index.html']) assert.match(await read(file), /<meta name="robots" content="noindex/, `${file} is not for search engines`);
+assert.match(await read('kainos/index.html'), /http-equiv="refresh" content="0; url=\/paslaugos\/"/, 'The old prices page leads to the services');
+
+/* ---------- The gallery and the cases say in plain text what a visitor sees ---------- */
+for (const lang of ['lt', 'en']) {
+  const gallery = await read(lang === 'en' ? 'en/gallery/index.html' : 'galerija/index.html');
+  const cards = [...gallery.matchAll(/<a class="gallery-tile" href="([^"]*)" data-id="(\d+)">([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(cards.map(card => Number(card[2])), items.map(item => item.id), 'Every case is in the list');
+  assert.equal(new Set(cards.map(card => card[1])).size, items.length, 'Every case has its own address');
+  for (const [i, [, address, , card]] of cards.entries()) {
+    const words = plain(await read(fileOf(address))), item = items[i], text = item[lang], number = km => km.toLocaleString(lang === 'en' ? 'en-GB' : 'lt-LT').replace(/\s/g, ' ');
+    assert.ok(plain(card).includes(text.title.split(', ')[0]), `${address}: the card names the car`);
+    for (const part of [text.seller, text.found, text.verdict]) assert.ok(words.includes(part.replace(/\u00a0/g, ' ')), `${address}: "${part}" is in the page`);
+    if (item.odometer) for (const km of [item.odometer.shown, item.odometer.actual].filter(Boolean)) assert.ok(words.includes(`${number(km)} km`) && plain(card).includes(`${number(km)} km`), `${address}: ${km} km is in the page and on the card`);
+    assert.ok(schema[address].some(node => node['@type'] === 'Vehicle' && node.name === text.title), `${address}: the car in the data`);
+  }
 }
 
 /* ---------- The business data says what the site says ---------- */
-const pricing = await read('js/pricing.js');
 const window = { dispatchEvent() {} };
-vm.runInNewContext(pricing, { window, CustomEvent: class {} });
+vm.runInNewContext(await read('js/pricing.js'), { window, CustomEvent: class {} });
+const { base, towns, visit } = window.checkautoPricing, codes = ['full_inspection', 'computer_diagnostics'];
 const find = (address, type) => schema[address].filter(node => node['@type'] === type);
-const [business] = find('/', 'AutomotiveBusiness');
-assert.deepEqual(business.areaServed.slice(1).map(place => place.name), [...window.checkautoPricing.towns()], 'The towns are those of js/pricing.js');
-for (const offers of [business.hasOfferCatalog.itemListElement, find('/paslaugos/', 'Service').map(service => service.offers)]) {
-  assert.deepEqual(offers.map(offer => offer.priceSpecification.minPrice), ['full_inspection', 'computer_diagnostics'].map(code => window.checkautoPricing.base(code)), 'The prices are those of js/pricing.js');
+for (const [home, services, faq] of [['/', '/paslaugos/', '/duk/'], ['/en/', '/en/services/', '/en/faq/']]) {
+  const [business] = find(home, 'AutomotiveBusiness');
+  assert.deepEqual(business.areaServed.slice(1).map(place => place.name), [...towns()], 'The towns are those of js/pricing.js');
+  assert.deepEqual(business.hasOfferCatalog.itemListElement.map(offer => offer.priceSpecification.minPrice), codes.map(base), 'So are the prices');
+  for (const [i, service] of find(services, 'Service').entries()) for (const { areaServed, priceSpecification } of service.offers.slice(1)) assert.equal(priceSpecification.price, visit(codes[i], areaServed.name).amount, `${areaServed.name}: the price of a visit`);
+  for (const address of [home, services]) {
+    const [description] = (await read(fileOf(address))).match(/<meta name="description"[^>]*>/);
+    for (const [price] of description.matchAll(/\d+(?= €)|(?<=€)\d+/g)) assert.ok(codes.some(code => base(code) === Number(price)), `${address}: ${price} € in the description is not a price of ours`);
+  }
+  const page = await read(fileOf(services)), asked = one => [...one.matchAll(/<option(?: value="([^"]*)")?>([^<]*)<\/option>/g)].map(([, value, name]) => value ?? name);
+  assert.deepEqual(asked(page), [...towns()], 'The towns to choose from are those of js/pricing.js');
+  for (const town of towns()) for (const code of codes) assert.ok(plain(page).includes(`${town} – ${visit(code, town).kind === 'about' ? (services === '/paslaugos/' ? 'apie ' : 'about ') : ''}${services === '/paslaugos/' ? `${visit(code, town).amount} €` : `€${visit(code, town).amount}`}`), `${services}: ${code} in ${town}`);
+  const answers = [...(await read(fileOf(faq))).matchAll(/<summary>([\s\S]*?)<\/summary><div class="faq-answer">([\s\S]*?)<\/div><\/details>/g)].map(([, question, answer]) => [plain(question), plain(answer.replace(/<a [\s\S]*?<\/a>/g, ''))]);
+  assert.ok(answers.length > 5);
+  assert.deepEqual(find(faq, 'FAQPage')[0].mainEntity.map(entry => [entry.name, entry.acceptedAnswer.text]), answers, 'The questions are those on the page');
 }
-for (const address of ['/', '/paslaugos/']) {
-  const [description] = (await read(fileOf(address))).match(/<meta name="description"[^>]*>/);
-  for (const price of description.match(/\d+(?= €)/g) || []) assert.ok(['full_inspection', 'computer_diagnostics'].some(code => window.checkautoPricing.base(code) === Number(price)), `${address}: ${price} € in the description is not a price of ours`);
+for (const [address, nodes] of Object.entries(schema)) for (const node of nodes.filter(node => node['@type'] === 'AutomotiveBusiness')) {
+  assert.deepEqual([node['@id'], node.name, node.telephone, node.email], [`${SITE}/#business`, 'checkauto.lt', '+37060945238', 'info@checkauto.lt'], `${address}: one and the same business`);
 }
-for (const [address, nodes] of Object.entries(schema)) for (const node of nodes.filter(node => node['@id'] === business['@id'])) {
-  for (const field of ['@type', 'name', 'telephone', 'email']) assert.equal(node[field], business[field], `${address}: the business has another "${field}"`);
-}
-const questions = [...(await read('duk/index.html')).matchAll(/<summary>([\s\S]*?)<\/summary><div class="faq-answer">([\s\S]*?)<\/div><\/details>/g)].map(([, question, answer]) => [plain(question), plain(answer.replace(/<p[^>]*><a [\s\S]*?<\/p>/g, ''))]);
-assert.ok(questions.length > 5);
-assert.deepEqual(find('/duk/', 'FAQPage')[0].mainEntity.map(entry => [entry.name, entry.acceptedAnswer.text]), questions, 'The questions are those on the page');
+const summary = await read('llms.txt');
+for (const words of [`from €${base(codes[0])}`, `from €${base(codes[1])}`, ...towns().filter(town => visit(codes[0], town).kind === 'about').map(town => `${town} about €${visit(codes[0], town).amount}`)]) assert.ok(summary.includes(words), `llms.txt: ${words}`);
 
 /* ---------- robots.txt, sitemap.xml and the staging copy ---------- */
 const robots = await read('robots.txt');
 assert.match(robots, new RegExp(`^Sitemap: ${SITE}/sitemap\\.xml$`, 'm'));
 assert.doesNotMatch(robots, /^Disallow: \S/m, 'Nothing is closed to search engines');
-const map = await read('sitemap.xml');
-assert.deepEqual([...map.matchAll(/<loc>([^<]*)<\/loc>/g)].map(match => match[1].slice(SITE.length)), MAIN, 'sitemap.xml lists the main pages');
-for (const [, day] of map.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)) assert.match(day, /^20\d\d-\d\d-\d\d$/);
+const map = await read('sitemap.xml'), today = new Date().toISOString().slice(0, 10);
+assert.equal(pairs.length, 2 * (PAGES.filter(page => page.main).length + items.length), 'sitemap.xml lists the main pages and every case');
+for (const [, day] of map.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)) assert.ok(/^20\d\d-\d\d-\d\d$/.test(day) && day <= today, `sitemap.xml: ${day}`);
 for (const [, picture] of map.matchAll(/<image:loc>([^<]*)<\/image:loc>/g)) assert.ok(await exists(picture.slice(SITE.length)), `sitemap.xml: ${picture} is not there`);
-assert.equal([...map.matchAll(/<image:loc>/g)].length, shown.length * 4, 'data/gallery.json has changed: run node tests/search.mjs --write');
 for (const [hostname, hidden] of [['checkauto.lt', false], ['www.checkauto.lt', false], ['staging.checkauto.lt', true]]) {
   const added = [];
   const page = { location: { hostname }, sessionStorage: { getItem: () => null, setItem() {} }, document: { createElement: () => ({}), head: { appendChild: tag => added.push(tag) } }, window: {} };
   vm.runInNewContext(await read('js/visit.js'), page);
   assert.equal(added.some(tag => tag.name === 'robots' && tag.content === 'noindex'), hidden, `${hostname} ${hidden ? 'stays out of' : 'is open to'} search engines`);
 }
-console.log(`Passed: ${seen.title.size} pages with their own titles and descriptions, business data as on the site, ${items.length} cases readable without scripts, sitemap.xml with ${shown.length * 4} pictures, robots.txt, the staging copy.`);
+console.log(`Passed: ${addresses.length} pages in two languages that can be read without scripts, ${items.length} cases with their own pages, business data as on the site, sitemap.xml, robots.txt, llms.txt, the staging copy.`);

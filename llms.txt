@@ -1,0 +1,67 @@
+# checkauto.lt
+
+> Pre-purchase car inspections and computer diagnostics. We come to wherever the car is, anywhere in Lithuania. The buyer gets a report with photos and a clear verdict: buy, or do not buy.
+
+- Full pre-purchase inspection: from €100. The body and interior, paint thickness, engine, transmission, suspension, brakes, electronics and mileage discrepancies are checked, with a test drive and a report with photos and a clear verdict.
+- Computer diagnostics: from €20. Reading the control units’ fault codes, live data and a short explanation of the results.
+- Travel: free in Kaunas and within 20 km of the city, then €0.50 per km, charged both ways. Full inspection with travel: Vilnius about €195, Klaipėda about €305, Šiauliai about €250, Panevėžys about €200, Alytus about €165, Marijampolė about €155.
+- Independence: We do not work for dealerships, sellers or listing platforms. That is why we can calmly say both “buy” and “don’t buy”.
+- Booking: https://checkauto.lt/en/booking/, +370 609 45 238, info@checkauto.lt
+- Languages: Lithuanian, English
+
+## Pages
+
+- [Pre-purchase car inspection in Lithuania](https://checkauto.lt/en/): Before you buy, we come to the car and check its body, mechanics, electronics and mileage. You get a report with photos and a clear verdict. From €100. (Lithuanian: https://checkauto.lt/)
+- [Car inspection and diagnostics in Lithuania: prices](https://checkauto.lt/en/services/): Full inspection from €100: body, engine, suspension, brakes, electronics and a test drive. Computer diagnostics from €20. See the price for your town. (Lithuanian: https://checkauto.lt/paslaugos/)
+- [Inspected cars: hidden defects, rolled-back mileage](https://checkauto.lt/en/gallery/): Real inspections with photos: what the seller said and what we found. Rolled-back mileage, filler under the paint, oil leaks, and good cars too. (Lithuanian: https://checkauto.lt/galerija/)
+- [Independent car inspection in Lithuania – about us](https://checkauto.lt/en/about/): We do not work for dealerships, sellers or listing platforms. You pay the same whatever the verdict, so we tell you the truth about the car. (Lithuanian: https://checkauto.lt/apie/)
+- [Car inspection in Lithuania: common questions](https://checkauto.lt/en/faq/): How long a pre-purchase car inspection takes, what it costs, what we check, whether you can be there and what you get afterwards. Short, clear answers. (Lithuanian: https://checkauto.lt/duk/)
+- [Book a car inspection online in Lithuania](https://checkauto.lt/en/booking/): Choose your town, the service and a free time, and we will come to wherever the car is. Nothing to pay now. Questions: +370 609 45 238. (Lithuanian: https://checkauto.lt/kontaktai/)
+- [Privacy Policy](https://checkauto.lt/en/privacy-policy/): checkauto.lt privacy policy: the data controller, the data we process, purposes, legal bases, recipients, retention periods and your rights. (Lithuanian: https://checkauto.lt/privatumo-politika/)
+- [Terms and Conditions](https://checkauto.lt/en/terms/): checkauto.lt terms of service: what the inspection covers, booking, consumer and business terms, payment, cancellation, the 14-day right and liability. (Lithuanian: https://checkauto.lt/taisykles-ir-salygos/)
+
+## Questions
+
+- **How do I book an inspection?** Choose a service and an available time on the booking page, then provide the vehicle details. The appointment is valid once we confirm it by email.
+- **How long does the inspection take?** A full inspection usually takes about 1.5–2 hours. The exact time depends on the car's condition and whether a test drive is possible.
+- **Can I attend the inspection?** Yes. You can observe and ask questions on site when the location's rules allow it.
+- **What is the difference between a full inspection and diagnostics?** Computer diagnostics covers control-unit faults and key parameters. A full inspection also covers the body, mechanical components, a test drive, and a photo report.
+- **What do you check in a full inspection?** Body and paint depth, engine, transmission, suspension, brakes, electronics, signs of mileage discrepancies, tyres, fluids, and interior features. We test drive the car when possible and safe.
+- **Do you only inspect used cars?** The service is for vehicles being considered before purchase, including used, demonstrator, and lightly used cars.
+- **How much does an inspection cost?** A full pre-purchase inspection is €100; computer diagnostics is €20. Any travel fee is agreed before the appointment is confirmed.
+- **Where do you travel?** We travel to the vehicle anywhere in Lithuania. There is no travel fee in Kaunas or within 20 km of the Kaunas city boundary; any fee beyond that is agreed in advance.
+- **What will I receive after the inspection?** A report with photos, documented defects, and a clear assessment of the vehicle's overall condition.
+- **Do you negotiate the price?** We do not negotiate for you, but documented defects give you a concrete basis for discussing the price.
+- **What if the car is in good condition?** You will have an independent view of its current condition and any minor work worth planning for.
+
+## Inspected cars
+
+What the seller said and what was found, with photos. 27 published inspections; buying was advised against in 15.
+
+- [Audi A7 2012: filler under the paint and wasp nests in the body](https://checkauto.lt/en/gallery/audi-a7-2012/): Not recommended
+- [Volkswagen Passat 2016: rolled-back mileage and heavy wear](https://checkauto.lt/en/gallery/volkswagen-passat-2016/): Not recommended
+- [Volkswagen Passat 2.0 TDI 2015: mileage rolled back by 104,000 km](https://checkauto.lt/en/gallery/volkswagen-passat-2015/): Not recommended
+- [BMW X6 2009: repaired fairly well after a crash in the US](https://checkauto.lt/en/gallery/bmw-x6-2009/): Recommended
+- [Honda CR-V 2015: more body damage than described, but mechanically very good](https://checkauto.lt/en/gallery/honda-cr-v-2015/): Recommended
+- [BMW 6 GT 630d 2017: oil near the breather and minor fault codes](https://checkauto.lt/en/gallery/bmw-6-gt-2017/): Recommended
+- [BMW X1 xDrive20d 2018: body defects and a parking function fault](https://checkauto.lt/en/gallery/bmw-x1-2018/): Recommended
+- [Volkswagen Passat CC 2010: extensive corrosion and water in the boot](https://checkauto.lt/en/gallery/volkswagen-passat-cc-2010/): Not recommended
+- [Volkswagen Passat 2.0 TDI 2015: mileage rolled back by 126,000 km](https://checkauto.lt/en/gallery/volkswagen-passat-2015-2/): Not recommended
+- [BMW 5 520d 2015: worn brake discs and tyres](https://checkauto.lt/en/gallery/bmw-5-2015/): Recommended
+- [Volkswagen Passat 2017: several repainted panels and a weak battery](https://checkauto.lt/en/gallery/volkswagen-passat-2017/): Recommended
+- [BMW 5 520d 2012: mileage rolled back by 38,000 km](https://checkauto.lt/en/gallery/bmw-5-2012/): Not recommended
+- [Hyundai Tucson 2017: black sludge under the oil filler cap](https://checkauto.lt/en/gallery/hyundai-tucson-2017/): Not recommended
+- [Mercedes-Benz C 180 2022: radar and camera need calibration](https://checkauto.lt/en/gallery/mercedes-benz-c-180-2022/): Recommended
+- [Mercedes-Benz E-Class 2018: overheated brakes and active engine faults](https://checkauto.lt/en/gallery/mercedes-benz-e-class-2018/): Not recommended
+- [Skoda Superb 2.0 TDI 2016: oil seeping at the valve cover](https://checkauto.lt/en/gallery/skoda-superb-2016/): Recommended
+- [Honda HR-V 1.6 i-DTEC 2016: dented panel and yellowed headlights](https://checkauto.lt/en/gallery/honda-hr-v-2016/): Recommended
+- [Volkswagen T-Roc 1.5 TSI 2019: oil leak and a coolant pump fault](https://checkauto.lt/en/gallery/volkswagen-t-roc-2019/): Not recommended
+- [Volkswagen Passat 2.0 TDI 2017: up to 1,850 µm of body filler](https://checkauto.lt/en/gallery/volkswagen-passat-2017-2/): Not recommended
+- [Skoda Kodiaq 2018: door electronics faults and a chipped rim](https://checkauto.lt/en/gallery/skoda-kodiaq-2018/): Recommended
+- [BMW X5 3.0d 2011: cracked hose and engine control unit faults](https://checkauto.lt/en/gallery/bmw-x5-2011/): Not recommended
+- [Peugeot 508 2.0 BlueHDi 2019: used as a taxi in France](https://checkauto.lt/en/gallery/peugeot-508-2019/): Not recommended
+- [BMW 5 520d (G30) 2020: injector fault and a worn battery](https://checkauto.lt/en/gallery/bmw-5-2020/): Not recommended
+- [Audi Q8 55 TFSI e 2019: hybrid battery needs replacing](https://checkauto.lt/en/gallery/audi-q8-2019/): Not recommended
+- [Mercedes-Benz C-Class 2.2 CDI 2012: slipping gearbox](https://checkauto.lt/en/gallery/mercedes-benz-c-class-2012/): Not recommended
+- [Toyota Corolla 2022: cracked tail light and a damaged tyre](https://checkauto.lt/en/gallery/toyota-corolla-2022/): Recommended
+- [Skoda Rapid 2015: filler under the paint, but mechanically good](https://checkauto.lt/en/gallery/skoda-rapid-2015/): Recommended

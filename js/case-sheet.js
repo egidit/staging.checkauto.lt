@@ -1,6 +1,7 @@
-/* One case, on a sheet above the page. Any page can open it, so a finding is read without losing your place. */
+/* One case, on a sheet above the page. Any page can open it, so a finding is read without losing your place. A case's own page
+   (js/case-page.js) shows the same contents and brings them to life with enliven(). */
 checkautoPage.sheet = (function () {
-  const { $, $$, calm, clamp, mix, smooth, nb, esc, spring, odometer, photo, cutPhotos, icon, verdict, said, answered, t } = checkautoPage;
+  const { $, $$, calm, clamp, mix, smooth, esc, spring, odometer, photo, cutPhotos, icon, heading, album, talk, pageTitle, link, t } = checkautoPage;
   document.body.insertAdjacentHTML(
     'beforeend',
     '<div class="case-modal" role="dialog" aria-modal="true" aria-labelledby="ct"><div class="case-modal-backdrop"></div><div class="case-sheet"></div></div><div class="photo-flight" aria-hidden="true"></div>'
@@ -11,7 +12,8 @@ checkautoPage.sheet = (function () {
     fly = $('.photo-flight');
   let now = null,
     o = {},
-    pushed = false;
+    pushed = false,
+    named = '';
   const phone = () => innerWidth < 760;
   const fade = spring(
     0,
@@ -76,35 +78,21 @@ checkautoPage.sheet = (function () {
     const on = (phone() || b.classList.contains('is-front')) && b.dataset.p !== '0';
     b.classList.toggle('is-whole', on);
     if (on && !$('.photo-backdrop', b)) {
-      b.insertAdjacentHTML('afterbegin', `<span class="photo-backdrop">${photo(now, +b.dataset.p)}</span>`);
+      const back = document.createElement('span');
+      back.className = 'photo-backdrop';
+      back.append(b.lastElementChild.cloneNode(true));
+      delete back.firstChild.dataset.done;
+      b.prepend(back);
       cutPhotos(b);
     }
   };
-
-  function fill(c, dir) {
-    now = c;
-    const set = o.set && o.set.includes(c) ? o.set : [c],
-      i = set.indexOf(c),
-      [name, ...rest] = c.title.split(', '),
-      first = dir ? 0 : o.part || 0,
-      order = [first, ...[0, 1, 2, 3].filter(k => k !== first)];
-    sh.innerHTML = `<header><h2 id="ct" tabindex="-1">${esc(name)} <small>${esc(rest.join(', '))}</small></h2></header><button type="button" class="case-sheet-close" aria-label="${esc(t('cases.close', 'Uždaryti'))}">${icon('<path d="m6 6 12 12M18 6 6 18"/>', 20)}</button>
-    <div class="case-sheet-body"><div class="case-sheet-count" aria-hidden="true">1 / 4</div><div class="case-sheet-photos" role="group" aria-label="${esc(t('cases.photos', 'Nuotraukos'))}">${order.map((k, n) => `<button type="button" data-p="${k}"${n ? '' : ' class="is-front"'} aria-label="${esc(k ? t('cases.photo_detail', 'Detalės nuotrauka {n} iš 3', { n: k }) : t('cases.photo_car', 'Automobilio nuotrauka'))}">${photo(c, k)}</button>`).join('')}</div>
-    <div class="case-sheet-text case-chat">${said(c.seller)}${answered(c.found, c.odo ? `<div class="odo-card"><div>${c.odo.shown ? `<span><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span></span>` : ''}<span><small>${esc(c.odo.shown ? t('cases.actual', 'Tikroji rida') : t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is></span></span></div></div>` : '', verdict(c.yes, c.verdict))}</div></div>
-    <footer>${set.length > 1 ? `<button type="button" data-go="-1">${icon('<path d="m15 5-7 7 7 7"/>', 18)}${esc(t('cases.previous', 'Ankstesnis'))}</button><p>${esc(t('cases.position', '{i} iš {n}', { i: i + 1, n: set.length }))}</p><button type="button" data-go="1">${esc(t('cases.next', 'Kitas'))}${icon('<path d="m9 5 7 7-7 7"/>', 18)}</button>` : `<a class="case-sheet-all" href="/galerija/">${esc(t('cases.all', 'Visos patikros'))}${icon('<path d="m9 5 7 7-7 7"/>', 18)}</a>`}</footer>`;
-    cutPhotos(sh);
-    $$('.case-sheet-photos button', sh).forEach(whole);
-    if (c.odo) dials(sh, c, go => setTimeout(go, 350));
-    $('.case-sheet-close', sh).onclick = () => shut();
-    $$('[data-go]', sh).forEach(b => (b.onclick = () => turn(+b.dataset.go)));
-    const all = $('.case-sheet-all', sh);
-    if (all)
-      all.onclick = () => {
-        pushed = false;
-        shut(false);
-      };
-    const pics = $('.case-sheet-photos', sh),
-      dot = $('.case-sheet-count', sh);
+  /* The photos of a case: on a phone a row to swipe through, on a wide screen a tap brings one to the front. */
+  function enliven(root, c) {
+    cutPhotos(root);
+    if (c.odo) dials(root, c, go => setTimeout(go, 350));
+    const pics = $('.case-sheet-photos', root),
+      dot = $('.case-sheet-count', root);
+    $$('button', pics).forEach(whole);
     pics.onscroll = () => {
       dot.textContent = Math.round((pics.scrollLeft / (pics.scrollWidth - pics.clientWidth || 1)) * 3) + 1 + ' / 4';
     };
@@ -140,6 +128,26 @@ checkautoPage.sheet = (function () {
           );
         }
     };
+  }
+
+  function fill(c, dir) {
+    now = c;
+    const set = o.set && o.set.includes(c) ? o.set : [c],
+      i = set.indexOf(c);
+    sh.innerHTML = `<header><h2 id="ct" tabindex="-1">${heading(c)}</h2></header><button type="button" class="case-sheet-close" aria-label="${esc(t('cases.close', 'Uždaryti'))}">${icon('<path d="m6 6 12 12M18 6 6 18"/>', 20)}</button>
+    <div class="case-sheet-body">${album(c, dir ? 0 : o.part || 0)}
+    ${talk(c)}</div>
+    <footer>${set.length > 1 ? `<button type="button" data-go="-1">${icon('<path d="m15 5-7 7 7 7"/>', 18)}${esc(t('cases.previous', 'Ankstesnis'))}</button><p>${esc(t('cases.position', '{i} iš {n}', { i: i + 1, n: set.length }))}</p><button type="button" data-go="1">${esc(t('cases.next', 'Kitas'))}${icon('<path d="m9 5 7 7-7 7"/>', 18)}</button>` : `<a class="case-sheet-all" href="${link('/galerija/')}">${esc(t('cases.all', 'Visos patikros'))}${icon('<path d="m9 5 7 7-7 7"/>', 18)}</a>`}</footer>`;
+    enliven(sh, c);
+    $('.case-sheet-close', sh).onclick = () => shut();
+    $$('[data-go]', sh).forEach(b => (b.onclick = () => turn(+b.dataset.go)));
+    const all = $('.case-sheet-all', sh);
+    if (all)
+      all.onclick = () => {
+        pushed = false;
+        shut(false);
+      };
+    if (o.pages) document.title = pageTitle(c);
     if (dir && !calm)
       $('.case-sheet-body', sh).animate(
         [
@@ -149,17 +157,22 @@ checkautoPage.sheet = (function () {
         { duration: 320, easing: 'cubic-bezier(.16,.84,.24,1)' }
       );
   }
-  const mark = c => (o.hash ? '#atvejis-' + c.id : location.href.split('#')[0] + location.hash);
-  /* set: cases to leaf through; from: the photo that was touched and part: which photo it is; hash: give the case its own address */
+  /* The case's own page if it has one, so that the open window can be shared; a case added since the pages were last written has
+     only its number. */
+  const mark = c => (o.pages ? link(c.page) : location.href.split('#')[0] + location.hash);
+  /* set: cases to leaf through; from: the photo that was touched and part: which photo it is; pages: the address and the title of
+     the page follow the open case */
   function open(c, opts = {}) {
+    if (opts.pages && !now) named = document.title;
     o = opts;
     fill(c);
     pushed = false;
-    if (opts.push !== false)
-      try {
+    try {
+      if (opts.push !== false) {
         history.pushState({ sheet: 1 }, '', mark(c));
         pushed = true;
-      } catch {}
+      } else if (o.pages) history.replaceState({ sheet: 1 }, '', mark(c));
+    } catch {}
     fade.set(calm ? 1 : 0);
     document.documentElement.style.setProperty('--scrollbar', innerWidth - document.documentElement.clientWidth + 'px');
     box.classList.add('is-open');
@@ -190,11 +203,12 @@ checkautoPage.sheet = (function () {
         try {
           history.back();
         } catch {}
-      } else if (o.hash)
+      } else if (o.pages)
         try {
-          history.replaceState({}, '', location.pathname + location.search);
+          history.replaceState({}, '', link('/galerija/') + location.search);
         } catch {}
     }
+    if (o.pages) document.title = named;
     pushed = false;
     const end = () => {
       box.classList.remove('is-open');
@@ -229,7 +243,7 @@ checkautoPage.sheet = (function () {
     const n = o.set[(o.set.indexOf(now) + k + o.set.length) % o.set.length];
     o.part = 0;
     fill(n, k);
-    if (o.hash)
+    if (o.pages)
       try {
         history.replaceState({ sheet: 1 }, '', mark(n));
       } catch {}
@@ -283,6 +297,7 @@ checkautoPage.sheet = (function () {
     shut,
     turn,
     dials,
+    enliven,
     get now() {
       return now;
     }

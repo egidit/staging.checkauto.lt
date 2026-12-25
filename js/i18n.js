@@ -3,9 +3,12 @@
    
    Lithuanian (lt) is the default language, hardcoded in HTML.
    English translations are loaded from /lang/en/common.json + per-page JSON.
+   Every page also has its own English address under /en/, already written in
+   English by tools/pages.mjs. The language can be switched on the spot in both;
+   the address, the links and the title follow.
    js/cookie-consent.js decides how long the chosen language is remembered.
-   
-   No dependencies. No build step. Pure vanilla JS.
+
+   No dependencies. Pure vanilla JS.
    ========================================================================== */
 
 (function () {
@@ -21,16 +24,18 @@
   /** Cache for merged per-page translations */
   const translations = {};
 
-  let currentLanguage = DEFAULT_LANG;
-  let currentTranslationData = null;
+  /** The language this page's file is written in; the pages under /en/ carry their scripts' English texts with them */
+  const WRITTEN = document.documentElement.getAttribute('data-written') || DEFAULT_LANG;
+  const carried = document.getElementById('translations');
+
+  let currentLanguage = WRITTEN;
+  let currentTranslationData = carried ? JSON.parse(carried.textContent) : null;
+  const writtenData = currentTranslationData;
+  let shownLanguage = WRITTEN;
   let languageRequest = 0;
 
-  /** Snapshot of original Lithuanian DOM text, captured once on init */
-  const originalTexts = {};
-  const originalPlaceholders = {};
-  const originalAriaLabels = {};
-  const originalInnerHTML = {};
-  const originalHtmlBlocks = {};
+  /** The page's texts as they were written, by language: this page's own, captured once on init, and those of its Lithuanian pair */
+  const snapshots = {};
 
   /**
    * Map URL pathname to the page-specific JSON filename (without extension).
@@ -47,12 +52,45 @@
   };
 
   /**
-   * Detect the current page key from the URL.
+   * The address of every page in English. The inspected cars have their own pages under the gallery.
    */
-  function detectPage() {
-    const path = window.location.pathname.replace(/index\.html$/, '');
-    return PAGE_MAP[path] || 'home';
+  const ENGLISH = {
+    '/':            '/en/',
+    '/paslaugos/':  '/en/services/',
+    '/galerija/':   '/en/gallery/',
+    '/apie/':       '/en/about/',
+    '/duk/':        '/en/faq/',
+    '/kontaktai/':  '/en/booking/',
+    '/privatumo-politika/': '/en/privacy-policy/',
+    '/taisykles-ir-salygos/': '/en/terms/'
+  };
+
+  /**
+   * The same place in the given language: ('/paslaugos/?a=1#b', 'en') gives '/en/services/?a=1#b'.
+   * An address that has no pair comes back as it is.
+   */
+  function address(url, lang) {
+    const path = url.replace(/[?#][\s\S]*$/, '');
+    for (const lithuanian in ENGLISH) {
+      const from = lang === 'en' ? lithuanian : ENGLISH[lithuanian];
+      const to = lang === 'en' ? ENGLISH[lithuanian] : lithuanian;
+      if (path === from || (lithuanian === '/galerija/' && path.indexOf(from) === 0)) return to + url.slice(from.length);
+    }
+    return url;
   }
+
+  function currentPath() {
+    return window.location.pathname.replace(/index\.html$/, '');
+  }
+
+  /**
+   * The page as it was opened, and its key; the address may change later, when a car is opened in the gallery.
+   */
+  const OPENED = currentPath();
+  const PAGE = (function () {
+    const path = address(OPENED, DEFAULT_LANG);
+    return PAGE_MAP[path] || (path.indexOf('/galerija/') === 0 ? 'gallery' : 'home');
+  })();
 
   /**
    * Deep-merge source into target (mutates target).
@@ -97,68 +135,56 @@
   }
 
   /**
-   * Capture the original Lithuanian text from the DOM so we can restore it
-   * when switching back from English without needing lt JSON files.
+   * Take down every text of a page as it is written, so that it can be put back later.
    */
-  function captureOriginalTexts() {
-    document.querySelectorAll('[data-i18n-html]').forEach(el => {
-      const key = el.getAttribute('data-i18n-html');
-      originalHtmlBlocks[key] = el.innerHTML;
+  function capture(root) {
+    const words = { texts: {}, markup: {}, blocks: {}, placeholders: {}, labels: {}, title: root.title };
+    root.querySelectorAll('[data-i18n-html]').forEach(el => {
+      words.blocks[el.getAttribute('data-i18n-html')] = el.innerHTML;
     });
 
-    document.querySelectorAll('[data-i18n]').forEach(el => {
+    root.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
-      if (el.children.length === 0) {
-        originalTexts[key] = el.textContent;
-      } else {
-        originalInnerHTML[key] = el.innerHTML;
-      }
+      if (el.children.length === 0) words.texts[key] = el.textContent;
+      else words.markup[key] = el.innerHTML;
     });
 
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-      const key = el.getAttribute('data-i18n-placeholder');
-      originalPlaceholders[key] = el.getAttribute('placeholder') || '';
+    root.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      words.placeholders[el.getAttribute('data-i18n-placeholder')] = el.getAttribute('placeholder') || '';
     });
 
-    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
-      const key = el.getAttribute('data-i18n-aria');
-      const attribute = accessibleTranslationAttribute(el);
-      originalAriaLabels[key] = el.getAttribute(attribute) || '';
+    root.querySelectorAll('[data-i18n-aria]').forEach(el => {
+      words.labels[el.getAttribute('data-i18n-aria')] = el.getAttribute(accessibleTranslationAttribute(el)) || '';
     });
+    return words;
   }
 
   /**
-   * Restore the original Lithuanian text from the captured snapshot.
+   * Put the captured texts back.
    */
-  function restoreOriginalTexts() {
+  function restore(words) {
     document.querySelectorAll('[data-i18n-html]').forEach(el => {
-      const key = el.getAttribute('data-i18n-html');
-      if (originalHtmlBlocks[key] !== undefined) {
-        el.innerHTML = originalHtmlBlocks[key];
-      }
+      const block = words.blocks[el.getAttribute('data-i18n-html')];
+      if (block !== undefined) el.innerHTML = block;
     });
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
-      if (el.children.length === 0 && originalTexts[key] !== undefined) {
-        el.textContent = originalTexts[key];
-      } else if (originalInnerHTML[key] !== undefined) {
-        el.innerHTML = originalInnerHTML[key];
+      if (el.children.length === 0 && words.texts[key] !== undefined) {
+        el.textContent = words.texts[key];
+      } else if (words.markup[key] !== undefined) {
+        el.innerHTML = words.markup[key];
       }
     });
 
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-      const key = el.getAttribute('data-i18n-placeholder');
-      if (originalPlaceholders[key] !== undefined) {
-        el.setAttribute('placeholder', originalPlaceholders[key]);
-      }
+      const value = words.placeholders[el.getAttribute('data-i18n-placeholder')];
+      if (value !== undefined) el.setAttribute('placeholder', value);
     });
 
     document.querySelectorAll('[data-i18n-aria]').forEach(el => {
-      const key = el.getAttribute('data-i18n-aria');
-      if (originalAriaLabels[key] !== undefined) {
-        el.setAttribute(accessibleTranslationAttribute(el), originalAriaLabels[key]);
-      }
+      const value = words.labels[el.getAttribute('data-i18n-aria')];
+      if (value !== undefined) el.setAttribute(accessibleTranslationAttribute(el), value);
     });
   }
 
@@ -243,7 +269,7 @@
     const timeout = controller
       ? window.setTimeout(function () { controller.abort(); }, TRANSLATION_TIMEOUT_MS)
       : 0;
-    return fetch('/lang/' + lang + '/' + name + '.json?v=20261225-6', controller ? { signal: controller.signal } : undefined)
+    return fetch('/lang/' + lang + '/' + name + '.json?v=f53caeda', controller ? { signal: controller.signal } : undefined)
       .then(function (res) {
         if (!res.ok) throw new Error('Translation request failed: ' + res.status);
         return res.json();
@@ -261,7 +287,7 @@
    * merged into a single object.
    */
   function loadTranslations(lang) {
-    const page = detectPage();
+    const page = PAGE;
     const mergeKey = lang + ':' + page;
     if (translations[mergeKey]) {
       return Promise.resolve(translations[mergeKey]);
@@ -279,59 +305,89 @@
   }
 
   /**
-   * Set the active language, remember it, and re-render text.
-   * Lithuanian is restored from the original DOM snapshot (no JSON needed).
-   * Other languages are fetched from /lang/{lang}/ JSON files.
+   * On a page written in English: its Lithuanian texts, from its Lithuanian pair.
    */
+  function loadLithuanian() {
+    return fetch(address(OPENED, DEFAULT_LANG)).then(function (res) {
+      if (!res.ok) throw new Error('Lithuanian page request failed: ' + res.status);
+      return res.text();
+    }).then(function (html) {
+      snapshots[DEFAULT_LANG] = capture(new DOMParser().parseFromString(html, 'text/html'));
+    });
+  }
+
+  /**
+   * The address, the links and the title follow the language, so the page can be shared or loaded again as it is.
+   */
+  function follow(lang, title) {
+    document.querySelectorAll('a[href^="/"]').forEach(link => {
+      const other = link.hasAttribute('data-language-switch');
+      link.setAttribute('href', address(link.getAttribute('href'), (lang === 'en') === other ? DEFAULT_LANG : 'en'));
+    });
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) return; // "Page not found" has no address of its own
+    const url = new URL(canonical.href);
+    canonical.href = url.origin + address(url.pathname, lang);
+    if (title) document.title = title;
+    try { history.replaceState(history.state, '', address(currentPath(), lang) + window.location.search + window.location.hash); } catch (_) {}
+  }
+
   function announceLanguageChange(lang, fallback) {
     window.dispatchEvent(new CustomEvent('checkauto:languagechange', {
       detail: { lang: lang, fallback: Boolean(fallback) }
     }));
   }
 
-  function showLithuanianFallback(requestId, error) {
-    if (requestId !== languageRequest) return;
-    restoreOriginalTexts();
-    currentLanguage = DEFAULT_LANG;
-    currentTranslationData = null;
-    updateSwitcherUI(DEFAULT_LANG);
-    document.documentElement.setAttribute('lang', DEFAULT_LANG);
-    document.documentElement.classList.remove('i18n-loading');
-    announceLanguageChange(DEFAULT_LANG, true);
-    if (window.console && typeof window.console.warn === 'function') {
-      console.warn('English translations could not be loaded; Lithuanian content remains visible.', error);
+  /**
+   * Show the page in a language whose texts are at hand: written down in a snapshot, or in data from the JSON files.
+   */
+  function show(lang, data, fallback) {
+    if (shownLanguage !== lang) {
+      if (snapshots[lang]) restore(snapshots[lang]);
+      else applyTranslations(data);
+      shownLanguage = lang;
+      follow(lang, snapshots[lang] ? snapshots[lang].title : resolve(data, 'meta.title'));
     }
+    currentLanguage = lang;
+    currentTranslationData = data;
+    updateSwitcherUI(lang);
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.classList.remove('i18n-loading');
+    announceLanguageChange(lang, fallback);
   }
 
+  /**
+   * Set the active language, remember it, and re-render text.
+   * The texts a page was written with are at hand; the other language is fetched once:
+   * English from /lang/en/, Lithuanian from the page's Lithuanian pair.
+   */
   function setLanguage(lang) {
     if (SUPPORTED_LANGS.indexOf(lang) === -1) return Promise.resolve(false);
     const requestId = ++languageRequest;
 
-    if (lang === DEFAULT_LANG) {
-      restoreOriginalTexts();
-      currentLanguage = lang;
-      currentTranslationData = null;
-      updateSwitcherUI(lang);
+    if (snapshots[lang]) {
+      show(lang, lang === DEFAULT_LANG ? null : writtenData);
       storeLanguage(lang);
-      document.documentElement.setAttribute('lang', lang);
-      document.documentElement.classList.remove('i18n-loading');
-      announceLanguageChange(lang, false);
       return Promise.resolve(true);
     }
 
-    return loadTranslations(lang).then(function (data) {
+    return (lang === DEFAULT_LANG ? loadLithuanian() : loadTranslations(lang)).then(function (data) {
       if (requestId !== languageRequest) return false;
-      applyTranslations(data);
-      currentLanguage = lang;
-      currentTranslationData = data;
-      updateSwitcherUI(lang);
+      show(lang, data || null);
       storeLanguage(lang);
-      document.documentElement.setAttribute('lang', lang);
-      document.documentElement.classList.remove('i18n-loading');
-      announceLanguageChange(lang, false);
       return true;
     }).catch(function (error) {
-      showLithuanianFallback(requestId, error);
+      if (requestId !== languageRequest) return false;
+      /* What the page was written in stays; without the Lithuanian texts its Lithuanian pair is opened instead. */
+      if (lang === DEFAULT_LANG) {
+        storeLanguage(lang);
+        window.location.assign(address(currentPath(), lang) + window.location.search + window.location.hash);
+        return false;
+      }
+      show(DEFAULT_LANG, null, true);
+      if (window.console && typeof window.console.warn === 'function') {
+        console.warn('English translations could not be loaded; Lithuanian content remains visible.', error);
+      }
       return false;
     });
   }
@@ -348,12 +404,16 @@
    * Initialize the i18n system.
    */
   function init() {
-    // Capture Lithuanian text from the DOM before any translations are applied
-    captureOriginalTexts();
+    // Take the page's own texts down before anything changes them
+    snapshots[WRITTEN] = capture(document);
 
-    const savedLang = getStoredLanguage();
-    document.documentElement.setAttribute('lang', savedLang);
-    setLanguage(savedLang);
+    // An English address is always English; elsewhere the language chosen during this visit is kept
+    const first = WRITTEN !== DEFAULT_LANG ? WRITTEN : (OPENED.indexOf('/en/') === 0 ? 'en' : getStoredLanguage());
+    if (snapshots[first]) show(first, writtenData);
+    else {
+      document.documentElement.setAttribute('lang', first);
+      setLanguage(first);
+    }
 
     function closeDropdown(dropdown, restoreFocus) {
       if (!dropdown) return;
@@ -468,6 +528,7 @@
   window.checkautoI18n = {
     setLanguage: setLanguage,
     translate: translate,
-    getLanguage: function () { return currentLanguage; }
+    getLanguage: function () { return currentLanguage; },
+    address: function (url, lang) { return address(url, lang || currentLanguage); }
   };
 })();

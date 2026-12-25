@@ -18,7 +18,7 @@ const server = http.createServer(async (req, res) => {
     const data = await fs.readFile(filename);
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(filename)] || 'application/octet-stream' }).end(data);
   } catch {
-    res.writeHead(404).end();
+    res.writeHead(404, { 'Content-Type': 'text/html' }).end(await fs.readFile(path.join(root, '404.html')));
   }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -97,7 +97,7 @@ export async function assertTranslated(html, chunk, scripts) {
   const keys = new Set([...(await fs.readFile(path.join(root, html), 'utf8')).matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)].map(match => match[1]));
   for (const script of scripts) {
     const code = await fs.readFile(path.join(root, 'js', script), 'utf8');
-    for (const [, key] of code.matchAll(/\b(?:t|say)\(\s*'([a-z][\w.]+)'/g)) keys.add(key);
+    for (const [, key] of code.matchAll(/\b(?:t|say)\(\s*'([a-z][\w.]+)'/g)) if (chunk === 'gallery' || !key.startsWith('gallery.')) keys.add(key); // js/cases.js also draws the gallery's cards
     for (const [, key] of code.matchAll(/\[\s*'((?:about|services)\.[\w.]+)',/g)) keys.add(key);
   }
   const missing = [...keys].filter(key => !has(key) && !(has(key + '_one') && has(key + '_other')));

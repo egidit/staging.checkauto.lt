@@ -165,7 +165,9 @@ try {
   await language(other, 'en');
   assert.equal(await other.evaluate(() => localStorage.getItem('checkauto-lang')), null);
   await other.reload();
-  assert.equal(await other.locator('html').getAttribute('lang'), 'lt');
+  assert.equal(await other.locator('html').getAttribute('lang'), 'en', 'The English address stays English');
+  await other.goto(base + '/privatumo-politika/');
+  assert.equal(await other.locator('html').getAttribute('lang'), 'lt', 'and nothing else remembers the language');
   console.log('Passed: reject, language switching, saved acceptance, keyboard controls, withdrawal and cross-tab enforcement.');
 
   const toggles = await context();

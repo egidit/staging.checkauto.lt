@@ -6,15 +6,16 @@
   <title>Patikrintų automobilių defektai ir atsukta rida | checkauto.lt</title>
   <meta name="description" content="Tikros patikros su nuotraukomis: ką sakė pardavėjas ir ką radome mes. Atsukta rida, glaistas po dažais, alyvos nuotėkiai ir tvarkingi automobiliai.">
 
-  <!-- Canonical & Hreflang -->
+  <!-- search: tools/pages.mjs -->
   <link rel="canonical" href="https://checkauto.lt/galerija/">
   <link rel="alternate" hreflang="lt" href="https://checkauto.lt/galerija/">
-  <link rel="alternate" hreflang="x-default" href="https://checkauto.lt/galerija/">
-
-  <!-- Open Graph -->
+  <link rel="alternate" hreflang="en" href="https://checkauto.lt/en/gallery/">
+  <link rel="alternate" hreflang="x-default" href="https://checkauto.lt/en/gallery/">
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="checkauto.lt">
   <meta property="og:locale" content="lt_LT">
+  <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:title" content="Patikrintų automobilių defektai ir atsukta rida">
   <meta property="og:description" content="Tikros patikros su nuotraukomis: ką sakė pardavėjas ir ką radome mes. Atsukta rida, glaistas po dažais, alyvos nuotėkiai ir tvarkingi automobiliai.">
   <meta property="og:url" content="https://checkauto.lt/galerija/">
@@ -22,19 +23,33 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Automobilio patikra prieš pirkimą – checkauto.lt">
-
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
+  <!-- /search -->
 
   <!-- Preload critical fonts -->
-  <link rel="preload" href="/assets/fonts/Inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/Inter-lithuanian.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="/css/styles.css?v=20261225-4">
-  <link rel="stylesheet" href="/css/menu-pages.css?v=20261225-5">
-  <link rel="stylesheet" href="/css/gallery.css?v=20261225-4">
-  <script src="/js/visit.js?v=20261225-6"></script>
-  <script src="/js/cookie-consent.js?v=20261224-1"></script>
+  <script>
+    /* The cases are asked for at once; js/cases.js takes the answers from here. */
+    window.checkautoEarly = {};
+    ['/data/gallery.json', '/data/gallery-photos.json'].forEach(function (url) {
+      window.checkautoEarly[url] = fetch(url, { cache: 'no-cache', credentials: 'same-origin' });
+      window.checkautoEarly[url].catch(function () {});
+    });
+  </script>
+  <!-- scripts: tools/pages.mjs -->
+  <link rel="preload" href="/js/i18n.js?v=27e060c3" as="script">
+  <link rel="preload" href="/js/main.js?v=f32d682c" as="script">
+  <link rel="preload" href="/js/cases.js?v=b68ed2a6" as="script">
+  <link rel="preload" href="/js/case-sheet.js?v=569c7fe1" as="script">
+  <link rel="preload" href="/js/gallery.js?v=bad67ac5" as="script">
+  <!-- /scripts -->
+  <link rel="stylesheet" href="/css/styles.css?v=ce861b7e">
+  <link rel="stylesheet" href="/css/menu-pages.css?v=b5fb56e7">
+  <link rel="stylesheet" href="/css/gallery.css?v=29afae58">
+  <script src="/js/visit.js?v=47dfb535"></script>
+  <script src="/js/cookie-consent.js?v=9a0bf0fc"></script>
 
   <script>
     (function(){var l=window.checkautoConsent ? window.checkautoConsent.getLanguage() : 'lt';if(l&&l!=='lt'){document.documentElement.lang=l;document.documentElement.classList.add('i18n-loading');}})();
@@ -47,44 +62,42 @@
 </head>
 <body>
 
-  <div id="site-header"></div>
+  <!-- header: tools/pages.mjs --><header class="site-header" role="banner"><div class="container header-inner"><a href="/" class="logo" aria-label="checkauto.lt pradžia" data-i18n-aria="a11y.home">check<span>auto</span>.lt</a><nav class="nav-desktop" aria-label="Pagrindinė navigacija" data-i18n-aria="a11y.main_navigation"><ul><li><a href="/" data-i18n="nav.home">Pradžia</a></li> <li><a href="/paslaugos/" data-i18n="nav.services">Paslaugos</a></li> <li><a href="/galerija/" aria-current="page" data-i18n="nav.gallery">Galerija</a></li> <li><a href="/apie/" data-i18n="nav.about">Apie</a></li> <li><a href="/kontaktai/" class="nav-cta" data-i18n="nav.contact">Rezervuoti</a></li></ul><div class="lang-dropdown" data-active-lang="lt"><button id="language-toggle-desktop" class="lang-dropdown-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" aria-controls="language-toggle-desktop-menu" aria-label="Pasirinkti kalbą" data-i18n-aria="a11y.language_select" data-language-toggle><span class="flag-icon flag-lt" aria-hidden="true"></span><span class="flag-icon flag-us" aria-hidden="true"></span><svg class="lang-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul id="language-toggle-desktop-menu" class="lang-dropdown-menu" role="listbox" aria-labelledby="language-toggle-desktop" data-language-menu><li role="option" aria-selected="true" tabindex="-1" data-lang="lt" class="active"><span class="flag-icon flag-lt" aria-hidden="true"></span><span>Lietuvių</span></li><li role="option" aria-selected="false" tabindex="-1" data-lang="en"><span class="flag-icon flag-us" aria-hidden="true"></span><span>English</span></li></ul></div></nav><a href="/kontaktai/" class="header-book" data-i18n="nav.contact" data-header-book>Rezervuoti</a><button class="nav-toggle" type="button" aria-label="Atidaryti meniu" data-i18n-aria="a11y.open_menu" aria-expanded="false" aria-controls="mobile-nav"><span class="nav-toggle-line"></span><span class="nav-toggle-line"></span></button></div><nav class="nav-mobile" id="mobile-nav" aria-label="Mobilusis meniu" data-i18n-aria="a11y.mobile_navigation" aria-hidden="true" hidden inert><a href="/" data-i18n="nav.home">Pradžia</a> <a href="/paslaugos/" data-i18n="nav.services">Paslaugos</a> <a href="/galerija/" aria-current="page" data-i18n="nav.gallery">Galerija</a> <a href="/apie/" data-i18n="nav.about">Apie</a> <a href="/duk/" data-i18n="nav.faq">D.U.K.</a><div class="nav-mobile-foot"><a href="tel:+37060945238" class="nav-mobile-call"><svg class="home-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5-2.5l5 2v4a2 2 0 0 1-2 2a16 16 0 0 1-15-15a2 2 0 0 1 2-2"/></svg><span>+370 609 45 238</span></a><a href="/en/gallery/" class="nav-mobile-lang" hreflang="en" lang="en" data-language-switch><span class="flag-icon flag-us" aria-hidden="true"></span><span class="flag-icon flag-lt" aria-hidden="true"></span><span data-language-name>English</span></a></div></nav></header><!-- /header -->
 
   <main class="menu-page">
-    <!-- The numbers, the filters and the list are made from /data/gallery.json (js/gallery.js) -->
+    <!-- The numbers, the filters and the list come from /data/gallery.json (js/gallery.js) -->
     <div class="gallery-head"><div class="container"><h1 id="gh">Iš <span data-gallery-total>27</span> patikrintų automobilių <b><span data-gallery-not-recommended>15</span> patarėme nepirkti</b></h1></div></div>
     <div class="gallery-bar"><div class="container" id="bar"></div></div>
-    <div class="container"><div class="gallery-wall" id="wall" aria-busy="true"></div>
-    <!-- cases: node tests/search.mjs --write -->
-    <noscript><style>#wall { display: none; }</style>
-      <article><h2>Audi A7, 3.0 TDI, 2012</h2><img src="/assets/images/cases/audia7-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Audi A7, 3.0 TDI, 2012"><p>Pardavėjas: Geros būklės, dažytos kelios kėbulo detalės.</p><p>checkauto.lt: Automobilis turi didelių trūkumų, akivaizdi ir priežiūros stoka. Kėbulo dažų matuoklis užfiksavo glaisto sluoksnį, o įvairūs gedimai ir kėbulo elementai, tokie kaip galinis žibintas, buvo tvarkyti ūkiškais metodais. Ilgą stovėjimą išduoda po kėbulo apdaila rasti širšių lizdai. Nerekomenduota pirkti.</p></article>
-      <article><h2>Volkswagen Passat, 2.0 TDI, 2016</h2><img src="/assets/images/cases/passat-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Volkswagen Passat, 2.0 TDI, 2016"><p>Pardavėjas: Nepriekaištingos būklės, naudojamas kasdien.</p><p>checkauto.lt: Prisijungus prie valdymo blokų paaiškėjo, kad automobilio rida akivaizdžiai atsukta. Taip pat nustatėme stiprų bendrą transporto priemonės nusidėvėjimą. Nerekomenduota pirkti.</p></article>
-      <article><h2>Volkswagen Passat, 2.0 TDI, 2015</h2><img src="/assets/images/cases/passat-2-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Volkswagen Passat, 2.0 TDI, 2015"><p>Pardavėjas: Standartiškai pasidėvėjęs.</p><p>checkauto.lt: Rida akivaizdžiai atsukta 104 000 km. Prietaisų skydelis to neišduoda, bet kompiuterinė diagnostika tikrąją ridą užfiksavo valdymo blokuose. Nerekomenduota pirkti.</p></article>
-      <article><h2>BMW X6, xDrive35i, 2009</h2><img src="/assets/images/cases/x6-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: BMW X6, xDrive35i, 2009"><p>Pardavėjas: Importuotas iš JAV po eismo įvykio.</p><p>checkauto.lt: Kėbulo dažų matuoklis užfiksavo glaisto sluoksnį, tačiau pats kėbulo remontas atliktas gana kokybiškai, vizualiai defektai į akis nekrenta. Kiti trūkumai nežymūs, pavyzdžiui, įskilęs priekinio žibinto stiklas. Rekomenduota pirkti.</p></article>
-      <article><h2>Honda CR-V, 1.6 i-DTEC, 2015</h2><img src="/assets/images/cases/honda-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Honda CR-V, 1.6 i-DTEC, 2015"><p>Pardavėjas: Puikios būklės, dažytos tik pora kėbulo detalių.</p><p>checkauto.lt: Kėbulo trūkumai šiek tiek didesni, nei teigė pardavėjas. Techninė būklė, atsižvelgiant į bendrą nusidėvėjimą, yra labai gera. Rekomenduota pirkti.</p></article>
-      <article><h2>BMW 6 GT, 630d, 2017</h2><img src="/assets/images/cases/6gt-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: BMW 6 GT, 630d, 2017"><p>Pardavėjas: Nepriekaištingos būklės ir puikiai išlaikytas.</p><p>checkauto.lt: Ties alsuokliu pastebėjome alyvos. Diagnostika taip pat užfiksavo klaidas, susijusias su sėdynių šildymu ir išsekusiomis padangų slėgio jutiklių baterijomis. Rekomenduota pirkti.</p></article>
-      <article><h2>BMW X1, xDrive20d, 2018</h2><img src="/assets/images/cases/f48-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: BMW X1, xDrive20d, 2018"><p>Pardavėjas: Geros techninės būklės, visapusiškai tvarkingas.</p><p>checkauto.lt: Pastebėjome kėbulo defektų, o diagnostika užfiksavo klaidą dėl parkavimo funkcijos aktyvavimo signalo. Nepaisant to, techninė automobilio būklė yra gera. Rekomenduota pirkti.</p></article>
-      <article><h2>Volkswagen Passat CC, 2.0 TDI, 2010</h2><img src="/assets/images/cases/passatcc-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Volkswagen Passat CC, 2.0 TDI, 2010"><p>Pardavėjas: Geros būklės, tik minimalūs kėbulo defektai.</p><p>checkauto.lt: Ant kėbulo detalių radome gausią koroziją. Taip pat aptikome didelį kiekį vandens bagažinės skyriuje, atsarginio rato nišoje. Nerekomenduota pirkti.</p></article>
-      <article><h2>Volkswagen Passat, 2.0 TDI, 2015</h2><img src="/assets/images/cases/passat-3-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Volkswagen Passat, 2.0 TDI, 2015"><p>Pardavėjas: Tvarkingas, prižiūrėtas, rida originali.</p><p>checkauto.lt: Rida atsukta 126 000 km – tai atskleidė kompiuterinė diagnostika. Be to, apžiūros metu variklio skyriuje aptikome žymių alyvos nuotėkių. Nerekomenduota pirkti.</p></article>
-      <article><h2>BMW 5, 520d, 2015</h2><img src="/assets/images/cases/bmwf11-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: BMW 5, 520d, 2015"><p>Pardavėjas: Prižiūrėtas, skubių investicijų nereikia, paruoštas važiuoti.</p><p>checkauto.lt: Nustatėme didelį priekinių stabdžių diskų nusidėvėjimą ir nudilusias padangas, tačiau bendra automobilio būklė gera. Rekomenduota pirkti.</p></article>
-      <article><h2>Volkswagen Passat, 2.0 TDI, 2017</h2><img src="/assets/images/cases/passat-4-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Volkswagen Passat, 2.0 TDI, 2017"><p>Pardavėjas: Visiškai gamyklinis dažymas, ideali techninė būklė, pilna serviso istorija.</p><p>checkauto.lt: Nustatėme didelį stabdžių diskų nusidėvėjimą ir nusilpusį akumuliatorių (11,3 V). Kėbulo dažų matuoklis taip pat užfiksavo kelių detalių kosmetinį perdažymą, tačiau glaisto žymių neradome. Rekomenduota pirkti.</p></article>
-      <article><h2>BMW 5, 520d, 2012</h2><img src="/assets/images/cases/bmwf11-2-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: BMW 5, 520d, 2012"><p>Pardavėjas: Ideali techninė būklė, visapusiškai tvarkingas, rida originali.</p><p>checkauto.lt: Rida atsukta 38 000 km – tai atskleidė kompiuterinė diagnostika. Tikrindami elektroniką taip pat aptikome pakaitinimo žvakių ir jų valdymo bloko (relės) gedimų. Nerekomenduota pirkti.</p></article>
-      <article><h2>Hyundai Tucson, 1.7 CRDi, 2017</h2><img src="/assets/images/cases/hyundai-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Hyundai Tucson, 1.7 CRDi, 2017"><p>Pardavėjas: Idealiai prižiūrėtas.</p><p>checkauto.lt: Nustatėme kritinį variklio priežiūros trūkumą: po alyvos įpylimo kamščiu matyti tirštas juodas dumblas, rodantis, kad alyvos keitimo intervalų buvo stipriai nepaisoma. Kėbulo dažų matuoklis taip pat užfiksavo glaisto sluoksnį, o bagažinės plastiko apdaila stipriai nusidėvėjusi ir subraižyta. Nerekomenduota pirkti.</p></article>
-      <article><h2>Mercedes-Benz C 180, 1.5 Mild Hybrid, 2022</h2><img src="/assets/images/cases/mercedes-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Mercedes-Benz C 180, 1.5 Mild Hybrid, 2022"><p>Pardavėjas: Puikios būklės, jokių paslėptų defektų, idealiai paruoštas naudojimui.</p><p>checkauto.lt: Radome tik smulkių trūkumų: užfiksuotos klaidos radaro ir kameros blokuose. Automobiliui reikalinga „Distronic“ ir saugumo sistemų asistentų kalibracija, tačiau rimtų techninių ar kėbulo defektų neradome. Rekomenduota pirkti.</p></article>
-      <article><h2>Mercedes-Benz E-Class, 2.0 Petrol/Hybrid, 2018</h2><img src="/assets/images/cases/mercedes-2-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Mercedes-Benz E-Class, 2.0 Petrol/Hybrid, 2018"><p>Pardavėjas: Prižiūrėtas autorizuotame servise, jokių techninių trūkumų, visi agregatai veikia nepriekaištingai.</p><p>checkauto.lt: Nustatėme stiprų priekinių stabdžių diskų nusidėvėjimą ir perkaitimo žymes. Kompiuterinė diagnostika užfiksavo aktyvias variklio klaidas dėl nesandarumo įsiurbimo sistemoje ir alyvos siurblio vožtuvo gedimo. Taip pat aptikome kitų elektronikos gedimų, pavyzdžiui, „Keyless-Go“ durelių rankenėlėje. Nerekomenduota pirkti.</p></article>
-      <article><h2>Skoda Superb, 2.0 TDI, 2016</h2><img src="/assets/images/cases/skoda-1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Skoda Superb, 2.0 TDI, 2016"><p>Pardavėjas: Puikiai prižiūrėtas, paslėptų defektų nėra.</p><p>checkauto.lt: Bendra automobilio būklė tvarkinga, tačiau variklio skyriuje aptikome alyvos nuotėkį. Nesandarumas yra ties vožtuvų dangteliu, o pratekanti alyva jau matyti ir ant apatinės variklio apsaugos. Rimtesnių defektų neradome. Rekomenduota pirkti.</p></article>
-      <article><h2>Honda HR-V, 1.6 i-DTEC, 2016</h2><img src="/assets/images/cases/h1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Honda HR-V, 1.6 i-DTEC, 2016"><p>Pardavėjas: Puikios būklės, jokių defektų.</p><p>checkauto.lt: Radome kosmetinių kėbulo defektų: įlenkta skarda ir subraižyta plastikinė sparno apdaila. Priekiniai žibintai stipriai pageltę ir matiniai, juos reikia poliruoti. Rimtesnių kėbulo struktūros pažeidimų neradome. Rekomenduota pirkti.</p></article>
-      <article><h2>Volkswagen T-Roc, 1.5 TSI, 2019</h2><img src="/assets/images/cases/h2-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Volkswagen T-Roc, 1.5 TSI, 2019"><p>Pardavėjas: Puikios techninės ir vizualinės būklės, be paslėptų defektų.</p><p>checkauto.lt: Nustatėme kelis kosmetinius ir techninius trūkumus. Kėbulo elemento paviršiuje yra gilesnių dažų dangos įbrėžimų, o variklio skyriuje matyti alyvos nuotėkis. Kompiuterinė diagnostika taip pat aptiko aktyvią aušinimo skysčio siurblio valdymo grandinės klaidą. Nerekomenduota pirkti.</p></article>
-      <article><h2>Volkswagen Passat, 2.0 TDI, 2017</h2><img src="/assets/images/cases/h3-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Volkswagen Passat, 2.0 TDI, 2017"><p>Pardavėjas: Tvarkingas, be eismo įvykių, jokių gedimų.</p><p>checkauto.lt: Kėbule nustatėme labai didelį glaisto sluoksnį: matuoklis užfiksavo net iki 1850 µm, o kai kuriose vietose jis toks storas, kad prietaisas viršija matavimo ribas. Prietaisų skydelyje taip pat dega pranešimas „Front Assist not available“, rodantis priekinio radaro arba avarinio stabdymo sistemos gedimą. Nerekomenduota pirkti.</p></article>
-      <article><h2>Skoda Kodiaq, 2.0 TDI, 2018</h2><img src="/assets/images/cases/h4-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Skoda Kodiaq, 2.0 TDI, 2018"><p>Pardavėjas: Puikios būklės, visa elektronika veikia be priekaištų.</p><p>checkauto.lt: Radome tik smulkių techninių ir kosmetinių trūkumų. Diagnostika užfiksavo vairuotojo durų elektronikos ir centrinio užrakto valdymo bloko klaidas, taip pat aptikome nudaužytą ratlankio kraštą ir pažeistą sėdynės apdailą. Nė vienas šių defektų nėra kritinis. Rekomenduota pirkti.</p></article>
-      <article><h2>BMW X5, 3.0d, 2011</h2><img src="/assets/images/cases/a1-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: BMW X5, 3.0d, 2011"><p>Pardavėjas: Prižiūrėtas, geros būklės, jokių rimtų variklio ar elektronikos gedimų.</p><p>checkauto.lt: Variklio valdymo bloke (DDE) diagnostika užfiksavo maitinimo valdymo klaidą, kuro filtro šildymo grandinės sutrikimą ir BSD duomenų sąsajos gedimą – trūksta alyvos būklės jutiklio signalo. Variklio skyriuje taip pat aptikome įskilusį žarnos vamzdį ir alyvos pratekėjimą ties sąvarža. Nerekomenduota pirkti.</p></article>
-      <article><h2>Peugeot 508, 2.0 BlueHDi, 2019</h2><img src="/assets/images/cases/a2-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Peugeot 508, 2.0 BlueHDi, 2019"><p>Pardavėjas: Pirktas iš Prancūzijos, naudotas asmeniniams tikslams, puikios būklės.</p><p>checkauto.lt: Automobilio praeitis buvo nuslėpta: dokumentuose užfiksuota, kad Prancūzijoje jis eksploatuotas kaip komercinis taksi („Armance Taxi Services“). Taip pat aptikome atšokusius kėbulo elementus ties sparnu, buferio nesutapimų ir stipresnį porankio bei salono dėvėjimąsi. Nerekomenduota pirkti.</p></article>
-      <article><h2>BMW 5, 520d (G30), 2020</h2><img src="/assets/images/cases/a3-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: BMW 5, 520d (G30), 2020"><p>Pardavėjas: Ideali techninė būklė, pilnai aptarnautas, investicijų nereikia.</p><p>checkauto.lt: Diagnostika užfiksavo aktyvią 2 cilindro purkštuko užterštumo arba adatos jutiklio klaidą (315C00). Akumuliatorius nusidėvėjęs, DSC bloke yra žemos įtampos klaidų, o padangų slėgio jutiklių baterijos išsekusios. Be to, automobilyje sumontuotos pigios kiniškos padangos, jos jau gumbuotos. Nerekomenduota pirkti.</p></article>
-      <article><h2>Audi Q8, 55 TFSI e, 2019</h2><img src="/assets/images/cases/a4-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Audi Q8, 55 TFSI e, 2019"><p>Pardavėjas: Rimtų techninių trūkumų nėra, paruoštas važiuoti, tik smulkūs kosmetiniai defektai.</p><p>checkauto.lt: Nustatėme kritinių hibridinės sistemos ir variklio aušinimo defektų. Diagnostika užfiksavo aukštos įtampos baterijos gedimą ir nurodo ją pakeisti („Replace Hybrid/EV Battery Pack“), o prietaisų skydelyje dega įspėjimas dėl aušinimo skysčio trūkumo ir perkaitimo pavojaus. Ant sparno yra gilių įbrėžimų. Nerekomenduota pirkti.</p></article>
-      <article><h2>Mercedes-Benz C-Class, 2.2 CDI, 2012</h2><img src="/assets/images/cases/mercc-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Mercedes-Benz C-Class, 2.2 CDI, 2012"><p>Pardavėjas: Tvarkingas, pavarų dėžė ir variklis veikia be priekaištų.</p><p>checkauto.lt: Kompiuterinė diagnostika užfiksavo kritines pavarų dėžės valdymo bloko (TCM) klaidas P0894 ir P0733: pavarų dėžė slysta, o trečia pavara sugedusi. Taip pat aptikome priekinio parkavimo daviklio (PTS) ir variklio dangčio jutiklio (SAMF) gedimus, o ant kėbulo detalių matyti gilesnių dažų dangos įbrėžimų. Nerekomenduota pirkti.</p></article>
-      <article><h2>Toyota Corolla, 1.8 Hybrid, 2022</h2><img src="/assets/images/cases/vpskibiras-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Toyota Corolla, 1.8 Hybrid, 2022"><p>Pardavėjas: Puikios būklės, jokių defektų, papildomų investicijų nereikia.</p><p>checkauto.lt: Radome tik smulkių išorės trūkumų: ties sparnu ir buferiu nežymiai nesutampa kėbulo detalių tarpai, įskilęs galinio žibinto kampas, pažeista padangos šoninė sienelė. Rimtų techninių ar struktūrinių pažeidimų neaptikome, bendra automobilio būklė gera. Rekomenduota pirkti.</p></article>
-      <article><h2>Skoda Rapid, 1.6 TDI, 2015</h2><img src="/assets/images/cases/skodasudas-car-640.webp" width="640" height="587" loading="lazy" alt="Patikrintas automobilis: Skoda Rapid, 1.6 TDI, 2015"><p>Pardavėjas: Tvarkingas, geros techninės būklės, tik smulkus kosmetinis remontas.</p><p>checkauto.lt: Kėbulo dažų storio matuoklis užfiksavo 1,15 mm glaisto sluoksnį, o ant sparno krašto aptikome smulkių įbrėžimų. Nepaisant kėbulo remonto pėdsakų, techninė automobilio būklė yra gera. Rekomenduota pirkti.</p></article>
-    </noscript>
-    <!-- /cases --><p class="gallery-empty" hidden></p></div>
+    <div class="container"><div class="gallery-wall" id="wall"><!-- cases: tools/pages.mjs -->
+      <a class="gallery-tile" href="/galerija/audi-a7-2012/" data-id="1"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/audia7-1-car.webp" alt="Patikrintas automobilis: Audi A7, 3.0 TDI, 2012" decoding="async" draggable="false" fetchpriority="high" srcset="/assets/images/cases/audia7-1-car-640.webp 640w, /assets/images/cases/audia7-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Audi A7, 2012</small> <b>Glaistas po dažais ir širšių lizdai kėbule</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/volkswagen-passat-2016/" data-id="2"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/passat-1-car.webp" alt="Patikrintas automobilis: Volkswagen Passat, 2.0 TDI, 2016" decoding="async" draggable="false" fetchpriority="high" srcset="/assets/images/cases/passat-1-car-640.webp 640w, /assets/images/cases/passat-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span><span class="tile-odo"><span><small>Tikroji rida</small> <span data-is>538 000 km</span></span></span></span> <span class="tile-text"><small>Volkswagen Passat, 2016</small> <b>Atsukta rida ir stiprus nusidėvėjimas</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/volkswagen-passat-2015/" data-id="3"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/passat-2-car.webp" alt="Patikrintas automobilis: Volkswagen Passat, 2.0 TDI, 2015" decoding="async" draggable="false"  srcset="/assets/images/cases/passat-2-car-640.webp 640w, /assets/images/cases/passat-2-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span><span class="tile-odo"><span class="tile-odo-shown"><small>Skydelis</small> <span data-was>215 000 km</span></span> <span><small>Tikroji rida</small> <span data-is>319 000 km</span></span></span></span> <span class="tile-text"><small>Volkswagen Passat, 2015</small> <b>Rida atsukta 104 000 km</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/bmw-x6-2009/" data-id="4"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/x6-1-car.webp" alt="Patikrintas automobilis: BMW X6, xDrive35i, 2009" decoding="async" draggable="false"  srcset="/assets/images/cases/x6-1-car-640.webp 640w, /assets/images/cases/x6-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>BMW X6, 2009</small> <b>Po JAV avarijos suremontuotas gana kokybiškai</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/honda-cr-v-2015/" data-id="5"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/honda-1-car.webp" alt="Patikrintas automobilis: Honda CR-V, 1.6 i-DTEC, 2015" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/honda-1-car-640.webp 640w, /assets/images/cases/honda-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Honda CR-V, 2015</small> <b>Kėbulo trūkumų daugiau, nei sakyta, bet technika labai gera</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/bmw-6-gt-2017/" data-id="6"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/6gt-1-car.webp" alt="Patikrintas automobilis: BMW 6 GT, 630d, 2017" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/6gt-1-car-640.webp 640w, /assets/images/cases/6gt-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>BMW 6 GT, 2017</small> <b>Alyva ties alsuokliu ir smulkios klaidos</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/bmw-x1-2018/" data-id="7"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/f48-1-car.webp" alt="Patikrintas automobilis: BMW X1, xDrive20d, 2018" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/f48-1-car-640.webp 640w, /assets/images/cases/f48-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>BMW X1, 2018</small> <b>Kėbulo defektai ir parkavimo funkcijos klaida</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/volkswagen-passat-cc-2010/" data-id="8"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/passatcc-1-car.webp" alt="Patikrintas automobilis: Volkswagen Passat CC, 2.0 TDI, 2010" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/passatcc-1-car-640.webp 640w, /assets/images/cases/passatcc-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Volkswagen Passat CC, 2010</small> <b>Gausi korozija ir vanduo bagažinėje</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/volkswagen-passat-2015-2/" data-id="9"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/passat-3-car.webp" alt="Patikrintas automobilis: Volkswagen Passat, 2.0 TDI, 2015" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/passat-3-car-640.webp 640w, /assets/images/cases/passat-3-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span><span class="tile-odo"><span class="tile-odo-shown"><small>Skydelis</small> <span data-was>202 000 km</span></span> <span><small>Tikroji rida</small> <span data-is>328 000 km</span></span></span></span> <span class="tile-text"><small>Volkswagen Passat, 2015</small> <b>Rida atsukta 126 000 km</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/bmw-5-2015/" data-id="10"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/bmwf11-1-car.webp" alt="Patikrintas automobilis: BMW 5, 520d, 2015" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/bmwf11-1-car-640.webp 640w, /assets/images/cases/bmwf11-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>BMW 5, 2015</small> <b>Nusidėvėję stabdžių diskai ir padangos</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/volkswagen-passat-2017/" data-id="11"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/passat-4-car.webp" alt="Patikrintas automobilis: Volkswagen Passat, 2.0 TDI, 2017" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/passat-4-car-640.webp 640w, /assets/images/cases/passat-4-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Volkswagen Passat, 2017</small> <b>Perdažytos kelios detalės, silpnas akumuliatorius</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/bmw-5-2012/" data-id="12"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/bmwf11-2-car.webp" alt="Patikrintas automobilis: BMW 5, 520d, 2012" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/bmwf11-2-car-640.webp 640w, /assets/images/cases/bmwf11-2-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span><span class="tile-odo"><span class="tile-odo-shown"><small>Skydelis</small> <span data-was>277 000 km</span></span> <span><small>Tikroji rida</small> <span data-is>315 000 km</span></span></span></span> <span class="tile-text"><small>BMW 5, 2012</small> <b>Rida atsukta 38 000 km</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/hyundai-tucson-2017/" data-id="13"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/hyundai-1-car.webp" alt="Patikrintas automobilis: Hyundai Tucson, 1.7 CRDi, 2017" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/hyundai-1-car-640.webp 640w, /assets/images/cases/hyundai-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Hyundai Tucson, 2017</small> <b>Juodas dumblas po alyvos įpylimo kamščiu</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/mercedes-benz-c-180-2022/" data-id="14"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/mercedes-1-car.webp" alt="Patikrintas automobilis: Mercedes-Benz C 180, 1.5 Mild Hybrid, 2022" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/mercedes-1-car-640.webp 640w, /assets/images/cases/mercedes-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Mercedes-Benz C 180, 2022</small> <b>Reikia kalibruoti radarą ir kamerą</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/mercedes-benz-e-class-2018/" data-id="15"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/mercedes-2-car.webp" alt="Patikrintas automobilis: Mercedes-Benz E-Class, 2.0 Petrol/Hybrid, 2018" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/mercedes-2-car-640.webp 640w, /assets/images/cases/mercedes-2-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Mercedes-Benz E-Class, 2018</small> <b>Perkaitę stabdžiai ir aktyvios variklio klaidos</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/skoda-superb-2016/" data-id="16"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/skoda-1-car.webp" alt="Patikrintas automobilis: Skoda Superb, 2.0 TDI, 2016" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/skoda-1-car-640.webp 640w, /assets/images/cases/skoda-1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Skoda Superb, 2016</small> <b>Alyva sunkiasi ties vožtuvų dangteliu</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/honda-hr-v-2016/" data-id="17"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/h1-car.webp" alt="Patikrintas automobilis: Honda HR-V, 1.6 i-DTEC, 2016" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/h1-car-640.webp 640w, /assets/images/cases/h1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Honda HR-V, 2016</small> <b>Įlenkta skarda ir pageltę žibintai</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/volkswagen-t-roc-2019/" data-id="18"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/h2-car.webp" alt="Patikrintas automobilis: Volkswagen T-Roc, 1.5 TSI, 2019" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/h2-car-640.webp 640w, /assets/images/cases/h2-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Volkswagen T-Roc, 2019</small> <b>Alyvos nuotėkis ir aušinimo siurblio klaida</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/volkswagen-passat-2017-2/" data-id="19"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/h3-car.webp" alt="Patikrintas automobilis: Volkswagen Passat, 2.0 TDI, 2017" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/h3-car-640.webp 640w, /assets/images/cases/h3-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Volkswagen Passat, 2017</small> <b>Iki 1850 µm glaisto</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/skoda-kodiaq-2018/" data-id="20"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/h4-car.webp" alt="Patikrintas automobilis: Skoda Kodiaq, 2.0 TDI, 2018" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/h4-car-640.webp 640w, /assets/images/cases/h4-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Skoda Kodiaq, 2018</small> <b>Durų elektronikos klaidos ir nudaužytas ratlankis</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/bmw-x5-2011/" data-id="21"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/a1-car.webp" alt="Patikrintas automobilis: BMW X5, 3.0d, 2011" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/a1-car-640.webp 640w, /assets/images/cases/a1-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>BMW X5, 2011</small> <b>Įskilusi žarna ir variklio bloko klaidos</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/peugeot-508-2019/" data-id="22"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/a2-car.webp" alt="Patikrintas automobilis: Peugeot 508, 2.0 BlueHDi, 2019" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/a2-car-640.webp 640w, /assets/images/cases/a2-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Peugeot 508, 2019</small> <b>Prancūzijoje dirbo taksi</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/bmw-5-2020/" data-id="23"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/a3-car.webp" alt="Patikrintas automobilis: BMW 5, 520d (G30), 2020" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/a3-car-640.webp 640w, /assets/images/cases/a3-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>BMW 5, 2020</small> <b>Purkštuko klaida ir susidėvėjęs akumuliatorius</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/audi-q8-2019/" data-id="24"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/a4-car.webp" alt="Patikrintas automobilis: Audi Q8, 55 TFSI e, 2019" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/a4-car-640.webp 640w, /assets/images/cases/a4-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Audi Q8, 2019</small> <b>Keistina hibridinė baterija</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/mercedes-benz-c-class-2012/" data-id="25"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/mercc-car.webp" alt="Patikrintas automobilis: Mercedes-Benz C-Class, 2.2 CDI, 2012" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/mercc-car-640.webp 640w, /assets/images/cases/mercc-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Mercedes-Benz C-Class, 2012</small> <b>Slystanti pavarų dėžė</b> <span class="advice advice--no"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>Nepirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/toyota-corolla-2022/" data-id="26"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/vpskibiras-car.webp" alt="Patikrintas automobilis: Toyota Corolla, 1.8 Hybrid, 2022" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/vpskibiras-car-640.webp 640w, /assets/images/cases/vpskibiras-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Toyota Corolla, 2022</small> <b>Įskilęs žibintas ir pažeista padanga</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+      <a class="gallery-tile" href="/galerija/skoda-rapid-2015/" data-id="27"><span class="tile-media"><span class="photo-frame" aria-hidden="true"><img src="/assets/images/cases/skodasudas-car.webp" alt="Patikrintas automobilis: Skoda Rapid, 1.6 TDI, 2015" decoding="async" draggable="false" loading="lazy" srcset="/assets/images/cases/skodasudas-car-640.webp 640w, /assets/images/cases/skodasudas-car.webp 1085w" sizes="(max-width: 699px) 50vw, 370px"></span></span> <span class="tile-text"><small>Skoda Rapid, 2015</small> <b>Glaistas po dažais, bet technika gera</b> <span class="advice advice--yes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Pirkti</span></span></a>
+    <!-- /cases --></div>
+    <p class="gallery-empty" hidden></p></div>
 
     <section class="final-cta section section--dark" aria-labelledby="final-cta-title">
       <div class="container">
@@ -103,16 +116,15 @@
     </section>
   </main>
 
-  <div id="site-footer"></div>
+  <!-- footer: tools/pages.mjs --><footer class="site-footer" role="contentinfo"><div class="container footer-inner"><a href="/" class="footer-logo" aria-label="checkauto.lt pradžia" data-i18n-aria="a11y.home">check<span>auto</span>.lt</a><nav class="footer-links" aria-label="Poraštės navigacija" data-i18n-aria="a11y.footer_navigation"><a href="/paslaugos/" data-i18n="nav.services">Paslaugos</a> <a href="/galerija/" aria-current="page" data-i18n="nav.gallery">Galerija</a> <a href="/apie/" data-i18n="nav.about">Apie</a> <a href="/kontaktai/" data-i18n="nav.contact">Rezervuoti</a> <a href="/duk/" data-i18n="nav.faq">D.U.K.</a> <a href="/privatumo-politika/" data-i18n="nav.privacy">Privatumo politika</a> <a href="/taisykles-ir-salygos/" data-i18n="nav.terms">Taisyklės ir sąlygos</a><button type="button" class="cookie-settings" data-cookie-settings hidden></button></nav><p class="footer-copy" data-i18n="footer.copy">© 2026 checkauto.lt. Visos teisės saugomos.</p></div></footer><!-- /footer -->
 
-  <script src="/js/components.js?v=20261224-1"></script>
-  <script src="/js/i18n.js?v=20261225-6"></script>
-  <script src="/js/main.js?v=20261224-1"></script>
-  <script src="/js/cases.js?v=20261225-6"></script>
-  <script src="/js/case-sheet.js?v=20261225-5"></script>
-  <script src="/js/gallery.js?v=20261225-6"></script>
+  <script src="/js/i18n.js?v=27e060c3"></script>
+  <script src="/js/main.js?v=f32d682c"></script>
+  <script src="/js/cases.js?v=b68ed2a6"></script>
+  <script src="/js/case-sheet.js?v=569c7fe1"></script>
+  <script src="/js/gallery.js?v=bad67ac5"></script>
 
-  <!-- Structured Data (JSON-LD) -->
+  <!-- data: tools/pages.mjs -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -135,6 +147,21 @@
         ]
       },
       {
+        "@type": "AutomotiveBusiness",
+        "@id": "https://checkauto.lt/#business",
+        "name": "checkauto.lt",
+        "url": "https://checkauto.lt/",
+        "telephone": "+37060945238",
+        "email": "info@checkauto.lt",
+        "image": "https://checkauto.lt/assets/og/automobilio-patikra.jpg",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Kaunas",
+          "addressCountry": "LT"
+        },
+        "priceRange": "nuo 20 €"
+      },
+      {
         "@type": "CollectionPage",
         "@id": "https://checkauto.lt/galerija/#page",
         "url": "https://checkauto.lt/galerija/",
@@ -145,19 +172,180 @@
         },
         "about": {
           "@id": "https://checkauto.lt/#business"
+        },
+        "mainEntity": {
+          "@type": "ItemList",
+          "numberOfItems": 27,
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "url": "https://checkauto.lt/galerija/audi-a7-2012/",
+              "name": "Audi A7 3.0 TDI 2012: glaistas po dažais ir širšių lizdai kėbule"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "url": "https://checkauto.lt/galerija/volkswagen-passat-2016/",
+              "name": "Volkswagen Passat 2016: atsukta rida ir stiprus nusidėvėjimas"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "url": "https://checkauto.lt/galerija/volkswagen-passat-2015/",
+              "name": "Volkswagen Passat 2.0 TDI 2015: rida atsukta 104 000 km"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "url": "https://checkauto.lt/galerija/bmw-x6-2009/",
+              "name": "BMW X6 2009: po JAV avarijos suremontuotas gana kokybiškai"
+            },
+            {
+              "@type": "ListItem",
+              "position": 5,
+              "url": "https://checkauto.lt/galerija/honda-cr-v-2015/",
+              "name": "Honda CR-V 2015: kėbulo trūkumų daugiau, nei sakyta, bet technika labai gera"
+            },
+            {
+              "@type": "ListItem",
+              "position": 6,
+              "url": "https://checkauto.lt/galerija/bmw-6-gt-2017/",
+              "name": "BMW 6 GT 630d 2017: alyva ties alsuokliu ir smulkios klaidos"
+            },
+            {
+              "@type": "ListItem",
+              "position": 7,
+              "url": "https://checkauto.lt/galerija/bmw-x1-2018/",
+              "name": "BMW X1 2018: kėbulo defektai ir parkavimo funkcijos klaida"
+            },
+            {
+              "@type": "ListItem",
+              "position": 8,
+              "url": "https://checkauto.lt/galerija/volkswagen-passat-cc-2010/",
+              "name": "Volkswagen Passat CC 2010: gausi korozija ir vanduo bagažinėje"
+            },
+            {
+              "@type": "ListItem",
+              "position": 9,
+              "url": "https://checkauto.lt/galerija/volkswagen-passat-2015-2/",
+              "name": "Volkswagen Passat 2.0 TDI 2015: rida atsukta 126 000 km"
+            },
+            {
+              "@type": "ListItem",
+              "position": 10,
+              "url": "https://checkauto.lt/galerija/bmw-5-2015/",
+              "name": "BMW 5 520d 2015: nusidėvėję stabdžių diskai ir padangos"
+            },
+            {
+              "@type": "ListItem",
+              "position": 11,
+              "url": "https://checkauto.lt/galerija/volkswagen-passat-2017/",
+              "name": "Volkswagen Passat 2017: perdažytos kelios detalės, silpnas akumuliatorius"
+            },
+            {
+              "@type": "ListItem",
+              "position": 12,
+              "url": "https://checkauto.lt/galerija/bmw-5-2012/",
+              "name": "BMW 5 520d 2012: rida atsukta 38 000 km"
+            },
+            {
+              "@type": "ListItem",
+              "position": 13,
+              "url": "https://checkauto.lt/galerija/hyundai-tucson-2017/",
+              "name": "Hyundai Tucson 2017: juodas dumblas po alyvos įpylimo kamščiu"
+            },
+            {
+              "@type": "ListItem",
+              "position": 14,
+              "url": "https://checkauto.lt/galerija/mercedes-benz-c-180-2022/",
+              "name": "Mercedes-Benz C 180 2022: reikia kalibruoti radarą ir kamerą"
+            },
+            {
+              "@type": "ListItem",
+              "position": 15,
+              "url": "https://checkauto.lt/galerija/mercedes-benz-e-class-2018/",
+              "name": "Mercedes-Benz E-Class 2018: perkaitę stabdžiai ir aktyvios variklio klaidos"
+            },
+            {
+              "@type": "ListItem",
+              "position": 16,
+              "url": "https://checkauto.lt/galerija/skoda-superb-2016/",
+              "name": "Skoda Superb 2.0 TDI 2016: alyva sunkiasi ties vožtuvų dangteliu"
+            },
+            {
+              "@type": "ListItem",
+              "position": 17,
+              "url": "https://checkauto.lt/galerija/honda-hr-v-2016/",
+              "name": "Honda HR-V 1.6 i-DTEC 2016: įlenkta skarda ir pageltę žibintai"
+            },
+            {
+              "@type": "ListItem",
+              "position": 18,
+              "url": "https://checkauto.lt/galerija/volkswagen-t-roc-2019/",
+              "name": "Volkswagen T-Roc 2019: alyvos nuotėkis ir aušinimo siurblio klaida"
+            },
+            {
+              "@type": "ListItem",
+              "position": 19,
+              "url": "https://checkauto.lt/galerija/volkswagen-passat-2017-2/",
+              "name": "Volkswagen Passat 2.0 TDI 2017: iki 1850 µm glaisto"
+            },
+            {
+              "@type": "ListItem",
+              "position": 20,
+              "url": "https://checkauto.lt/galerija/skoda-kodiaq-2018/",
+              "name": "Skoda Kodiaq 2018: durų elektronikos klaidos ir nudaužytas ratlankis"
+            },
+            {
+              "@type": "ListItem",
+              "position": 21,
+              "url": "https://checkauto.lt/galerija/bmw-x5-2011/",
+              "name": "BMW X5 3.0d 2011: įskilusi žarna ir variklio bloko klaidos"
+            },
+            {
+              "@type": "ListItem",
+              "position": 22,
+              "url": "https://checkauto.lt/galerija/peugeot-508-2019/",
+              "name": "Peugeot 508 2.0 BlueHDi 2019: prancūzijoje dirbo taksi"
+            },
+            {
+              "@type": "ListItem",
+              "position": 23,
+              "url": "https://checkauto.lt/galerija/bmw-5-2020/",
+              "name": "BMW 5 2020: purkštuko klaida ir susidėvėjęs akumuliatorius"
+            },
+            {
+              "@type": "ListItem",
+              "position": 24,
+              "url": "https://checkauto.lt/galerija/audi-q8-2019/",
+              "name": "Audi Q8 55 TFSI e 2019: keistina hibridinė baterija"
+            },
+            {
+              "@type": "ListItem",
+              "position": 25,
+              "url": "https://checkauto.lt/galerija/mercedes-benz-c-class-2012/",
+              "name": "Mercedes-Benz C-Class 2.2 CDI 2012: slystanti pavarų dėžė"
+            },
+            {
+              "@type": "ListItem",
+              "position": 26,
+              "url": "https://checkauto.lt/galerija/toyota-corolla-2022/",
+              "name": "Toyota Corolla 2022: įskilęs žibintas ir pažeista padanga"
+            },
+            {
+              "@type": "ListItem",
+              "position": 27,
+              "url": "https://checkauto.lt/galerija/skoda-rapid-2015/",
+              "name": "Skoda Rapid 1.6 TDI 2015: glaistas po dažais, bet technika gera"
+            }
+          ]
         }
-      },
-      {
-        "@type": "AutomotiveBusiness",
-        "@id": "https://checkauto.lt/#business",
-        "name": "checkauto.lt",
-        "url": "https://checkauto.lt/",
-        "telephone": "+37060945238",
-        "email": "info@checkauto.lt"
       }
     ]
   }
   </script>
+  <!-- /data -->
 
 </body>
 </html>

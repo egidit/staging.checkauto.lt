@@ -1,8 +1,10 @@
 (function () {
   'use strict';
-  const { $, $$, calm, t: say, speak, clamp, mix, nb, esc, spring, seen, cases, photo, lighter, cutPhotos, icon, verdict, sheet } = checkautoPage;
+  const { $, $$, calm, t: say, speak, link, clamp, mix, esc, spring, seen, cases, photo, tile, cutPhotos, icon, sheet } = checkautoPage;
   const wall = $('#wall'),
     bar = $('#bar');
+  /* The list is written in the page (tools/pages.mjs), and every card leads to the page of its case. */
+  const pages = new Map($$('.gallery-tile', wall).map(e => [+e.dataset.id, e.getAttribute('href')]));
   const narrow = matchMedia('(max-width: 699px)');
   let all = [],
     list = [],
@@ -14,18 +16,16 @@
 
   /* ---------- List: every card is one cell, so the eye can run along the rows ---------- */
   /* the detail behind the car shows under a mouse; a phone has no use for it */
-  const lazy = 'loading="lazy"',
-    hover = matchMedia('(hover: hover)').matches;
+  const hover = matchMedia('(hover: hover)').matches;
   function build() {
     T.clear();
-    wall.innerHTML = all
-      .map(
-        /* The first photos are on the screen at once, so they do not wait. The button's text names the car, so the photo's words are
-           only for search engines, and so are the messages: a tap on the card shows them. */
-        (c, i) =>
-          `<button type="button" class="gallery-tile" data-id="${c.id}" style="opacity:0"><span class="tile-media"><span class="photo-frame" aria-hidden="true">${photo(c, 0, (i < 4 ? 'fetchpriority="high"' : lazy) + lighter(c, '(max-width: 699px) 50vw, 370px'), say('gallery.photo_alt', 'Patikrintas automobilis: {car}', { car: c.title }))}${hover ? photo(c, c.key, lazy) : ''}</span>${c.odo ? `<span class="tile-odo">${c.odo.shown ? `<span class="tile-odo-shown"><small>${esc(say('gallery.dashboard', 'Skydelis'))}</small><span data-was></span></span>` : ''}<span><small>${esc(say('cases.actual', 'Tikroji rida'))}</small><span data-is></span></span></span>` : ''}</span><span class="tile-text"><small>${esc(c.name)}</small><b>${esc(nb(c.headline))}</b>${verdict(c.yes, short(c.yes))}</span><span hidden>${esc(c.seller)} ${esc(c.found)} ${esc(c.verdict)}</span></button>`
-      )
-      .join('');
+    for (const c of all) c.page = link(pages.get(c.id) || '/galerija/#atvejis-' + c.id);
+    /* The cards that are there already stay, unless the cases or the language have changed. */
+    const made = document.createElement('template'),
+      html = root => [...root.children].map(e => e.outerHTML).join('');
+    made.innerHTML = all.map(tile).join('');
+    if (html(wall) !== html(made.content)) wall.innerHTML = made.innerHTML;
+    if (hover) all.forEach((c, i) => $('.photo-frame', wall.children[i]).insertAdjacentHTML('beforeend', photo(c, c.key, 'loading="lazy"')));
     for (const c of all) {
       const e = $(`[data-id="${c.id}"]`, wall),
         t = { c, e, on: false };
@@ -47,6 +47,7 @@
     const W = wall.clientWidth;
     stale = !W;
     if (stale) return;
+    wall.classList.add('is-live');
     const cols = W < 700 ? 2 : 3,
       gap = W < 700 ? 8 : 16,
       cell = (W - gap * (cols - 1)) / cols,
@@ -184,7 +185,7 @@
   const show = (c, push) =>
     sheet.open(c, {
       set: list.includes(c) ? list : all,
-      hash: true,
+      pages: true,
       push,
       from: c => {
         const t = T.get(c.id);
@@ -223,12 +224,12 @@
         : say('gallery.title_inspected', single ? 'Iš {total} patikrinto automobilio' : 'Iš {total} patikrintų automobilių', { total: n });
     put(first, no ? say('gallery.title_advised', '{no} patarėme nepirkti', { no }) : say('gallery.all_good', 'visus patarėme pirkti'), !no);
   }
-  /* Links from other pages: #nepirkti, #pirkti or #atvejis-9 */
+  /* Links from other pages: #nepirkti, #pirkti or #atvejis-9. With an open case the address is that of its page. */
   let started = false,
     width = 0;
   function route() {
     const h = location.hash.slice(1),
-      c = all.find(c => 'atvejis-' + c.id === h),
+      c = all.find(c => 'atvejis-' + c.id === h || c.page === location.pathname),
       kind = h === 'nepirkti' || h === 'pirkti';
     if (kind) Object.assign(f, { v: h === 'pirkti' ? 'yes' : 'no', make: '', cat: '' });
     if (!started || kind) apply(true);
@@ -238,9 +239,12 @@
   function start() {
     wall.onclick = e => {
       const t = e.target.closest('[data-id]');
-      if (t) show(all.find(c => c.id === +t.dataset.id));
+      if (!t || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      show(all.find(c => c.id === +t.dataset.id));
     };
     addEventListener('hashchange', route);
+    addEventListener('popstate', () => location.hash || route());
     route();
     started = true;
     width = innerWidth;
@@ -258,24 +262,10 @@
       .then(items => {
         all = items;
         build();
-        wall.removeAttribute('aria-busy');
         if (started) apply(true);
         else start();
       })
-      .catch(e => {
-        console.error(e);
-        wall.removeAttribute('aria-busy');
-        wall.innerHTML = '';
-        bar.innerHTML = '';
-        const n = $('.gallery-empty');
-        n.hidden = false;
-        n.textContent = say('gallery.error', 'Patikrų nepavyko įkelti.') + ' ';
-        const again = document.createElement('button');
-        again.type = 'button';
-        again.className = 'btn btn-secondary';
-        again.textContent = say('gallery.retry', 'Bandyti dar kartą');
-        again.onclick = () => location.reload();
-        n.append(again);
-      })
+      /* Without the data there are no filters and no window, but the list is there and its cards lead to the pages. */
+      .catch(console.error)
   );
 })();

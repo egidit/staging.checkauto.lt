@@ -24,6 +24,7 @@
     price,
     onPrice,
     icon,
+    link,
     verdict,
     sheet,
     deck
@@ -37,7 +38,7 @@
     { code: 'full_inspection', book: ['services.s1.cta', 'Rezervuoti išsamią patikrą'] },
     { code: 'computer_diagnostics', book: ['services.s2.cta', 'Rezervuoti diagnostiką'] }
   ];
-  const BOOK = code => `/kontaktai/?service=${code}#booking-form`,
+  const BOOK = code => link(`/kontaktai/?service=${code}#booking-form`),
     book = i => t(...SERVICES[i].book);
   /* The steps of each service are written in the page. This says what the car shows meanwhile. pin: the place on the car, in the
    illustration's pixels; card: where its finding hangs from there; view: what the camera looks at and how close; tag: a reading;
@@ -488,7 +489,6 @@
     cab = $('#cab'),
     sums = $$('.town-service p'),
     spokenPrices = $('.town-fare [aria-live]');
-  $('#town option[value=other]').insertAdjacentHTML('beforebegin', TOWNS.map(n => `<option>${n}</option>`).join(''));
   let town = '',
     trip = null;
   const show = (extra, word) =>

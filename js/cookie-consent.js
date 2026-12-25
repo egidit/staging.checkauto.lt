@@ -106,6 +106,7 @@
     });
     banner.querySelector('[data-consent-error]').hidden = !saveFailed;
     document.querySelectorAll('[data-cookie-settings]').forEach(function (button) {
+      button.hidden = false;
       button.textContent = copy.settings;
       button.setAttribute('aria-controls', 'cookie-consent');
       button.setAttribute('aria-expanded', String(!banner.hidden));
@@ -262,7 +263,7 @@
   }
 
   /* Without the window: the language lasts as long as the visit, records from the window's time are removed,
-     and nothing on the page leads to its settings. */
+     and the button that leads to its settings stays hidden. */
   function runWithoutWindow() {
     var visit = window.checkautoVisit || { get: function () {}, set: function () {} };
     try {
@@ -276,9 +277,6 @@
       rememberLanguage: function (language) { visit.set('lang', language === 'en' ? 'en' : ''); },
       openSettings: function () {}
     };
-    document.addEventListener('DOMContentLoaded', function () {
-      document.querySelectorAll('[data-cookie-settings]').forEach(function (button) { button.hidden = true; });
-    });
   }
 
   if (!WINDOW_ON) {

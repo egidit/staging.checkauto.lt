@@ -134,7 +134,7 @@ async function menu() {
   await toggle.click();
   await until(page, () => document.body.classList.contains('nav-open'));
   await page.waitForTimeout(400);
-  assert.deepEqual((await page.locator('#mobile-nav a').allInnerTexts()).map(text), ['Pradžia', 'Paslaugos', 'Galerija', 'Apie', 'D.U.K.', '+370 609 45 238']);
+  assert.deepEqual((await page.locator('#mobile-nav a:not([data-language-switch])').allInnerTexts()).map(text), ['Pradžia', 'Paslaugos', 'Galerija', 'Apie', 'D.U.K.', '+370 609 45 238']);
   assert.equal(await page.locator('[data-header-book]').isVisible(), true, 'Booking stays at hand above the menu');
   const languages = page.locator('[data-language-switch]');
   assert.equal(text(await languages.innerText()), 'English');

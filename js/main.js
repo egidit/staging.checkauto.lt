@@ -97,7 +97,7 @@
     });
 
     nav.addEventListener('click', function (event) {
-      if (event.target.closest('a[href]')) closeNav(false);
+      if (event.target.closest('a[href]:not([data-language-switch])')) closeNav(false);
     });
 
     document.addEventListener('keydown', function (event) {
@@ -266,7 +266,7 @@
   function initHeaderBooking() {
     var button = document.querySelector('[data-header-book]');
     if (!button) return;
-    var own = Array.prototype.slice.call(document.querySelectorAll('main a[href*="/kontaktai/"]'));
+    var own = Array.prototype.slice.call(document.querySelectorAll('main a[href*="/kontaktai/"], main a[href*="/en/booking/"]'));
     var onScreen = new Set();
     function update() {
       var covered = document.body.classList.contains('nav-open') || document.body.classList.contains('case-open');
@@ -290,19 +290,23 @@
     new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
 
-  /* Two languages need no list: the button names the other one. */
+  /* Two languages need no list: the link names the other one. It leads to the same page in that language, and here the
+     texts change on the spot, so nothing that has been filled in is lost. */
   function initLanguageSwitch() {
-    var buttons = document.querySelectorAll('[data-language-switch]');
+    var links = document.querySelectorAll('[data-language-switch]');
     function update() {
       var english = document.documentElement.lang === 'en';
-      buttons.forEach(function (button) {
-        button.dataset.to = english ? 'lt' : 'en';
-        button.lang = english ? 'lt' : 'en';
-        button.querySelector('[data-language-name]').textContent = english ? 'Lietuviškai' : 'English';
+      links.forEach(function (link) {
+        link.lang = link.hreflang = english ? 'lt' : 'en';
+        link.querySelector('[data-language-name]').textContent = english ? 'Lietuviškai' : 'English';
       });
     }
-    buttons.forEach(function (button) {
-      button.addEventListener('click', function () { window.checkautoI18n.setLanguage(button.dataset.to); });
+    links.forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.checkautoI18n.setLanguage(link.hreflang);
+      });
     });
     window.addEventListener('checkauto:languagechange', update);
     update();

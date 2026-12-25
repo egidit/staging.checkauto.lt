@@ -92,11 +92,31 @@
   font-size: var(--font-size-xs);
   line-height: 1.35;
 }
-.odo-card small + .odo {
+.odo-card small + :is([data-was], [data-is]) {
   margin-top: 0.4rem;
 }
-.odo-card .odo + small {
+.odo-card [data-was] + small {
   margin-top: 0.9rem;
+}
+/* The readings are written out in the page; until the counters take their place the numbers wait unseen, at most four seconds. */
+:is([data-was], [data-is]):not(.odo) {
+  display: inline-flex;
+  min-width: 5.99em; /* as wide as a counter of six digits */
+  height: 1.25em;
+  color: #f5f5f7;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+@media (scripting: enabled) {
+  :is([data-was], [data-is]):not(.odo) {
+    animation: reading-waits 4s step-end;
+  }
+}
+@keyframes reading-waits {
+  from {
+    color: transparent;
+  }
 }
 .odo {
   display: inline-flex;
@@ -254,7 +274,7 @@ body.case-open {
   gap: 0.5rem 0.9rem;
   padding: 1.15rem 4.6rem 1rem 1.5rem;
 }
-.case-sheet h2 {
+.case-sheet :is(h1, h2) {
   font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
   font-weight: 600;
   line-height: 1.25;
@@ -263,7 +283,7 @@ body.case-open {
 .case-sheet h2:focus {
   outline: none;
 }
-.case-sheet h2 small {
+.case-sheet :is(h1, h2) small {
   color: var(--color-text-secondary);
   font-size: 0.78em;
   font-weight: 500;
@@ -351,7 +371,7 @@ body.case-open {
   flex-wrap: wrap;
   gap: 0.6rem 1rem;
 }
-.case-bubble .odo-card .odo {
+.case-bubble .odo-card :is([data-was], [data-is]) {
   margin-top: 0.3rem;
   font-size: 1.25rem;
 }
@@ -367,7 +387,7 @@ body.case-open {
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
 }
-.case-sheet footer button {
+.case-sheet footer :is(button, a) {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -467,7 +487,7 @@ body.case-open {
     padding: 1.3rem 4.4rem 0.8rem 1.15rem;
     touch-action: none;
   }
-  .case-sheet h2 small {
+  .case-sheet :is(h1, h2) small {
     display: block;
     margin-top: 0.1rem;
   }
@@ -532,28 +552,82 @@ body.case-open {
   .case-sheet-close:hover {
     background: #f0f0f3;
   }
-  .case-sheet footer button:hover {
+  .case-sheet footer :is(button, a):hover {
     background: #eaf3ff;
   }
   .case-sheet-photos button:not(.is-front):hover {
     box-shadow: 0 0 0 3px var(--color-accent);
   }
 }
-.case-sheet footer .case-sheet-all {
-  display: inline-flex;
-  align-items: center;
+/* The only thing in the window's last row, where there is nothing to leaf through */
+.case-sheet footer .case-sheet-all:only-child {
   gap: 0.4rem;
-  min-height: 44px;
   margin-left: auto;
-  padding: 0 0.8rem;
-  border-radius: 99px;
-  color: #0066cc;
-  font-size: 0.95rem;
-  font-weight: 600;
 }
-@media (hover: hover) {
-  .case-sheet footer .case-sheet-all:hover {
-    background: #eaf3ff;
+
+/* ---------- A case's own page: what the window shows, standing in the page (js/case-page.js) ---------- */
+.case-page > .container {
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) 0;
+}
+.case-page .case-sheet {
+  width: auto;
+  max-width: 1080px;
+  max-height: none;
+  margin-inline: auto;
+  box-shadow: none;
+  opacity: 1;
+}
+.case-page .case-sheet header {
+  padding-right: 1.5rem;
+}
+/* The way to all cases stays in the middle, however long the words beside it are. */
+.case-page .case-sheet footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.case-page .case-sheet footer > :first-child {
+  justify-self: start;
+}
+.case-page .case-sheet footer > :last-child {
+  justify-self: end;
+}
+.menu-page.case-page .final-cta {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+@media (max-width: 759px) {
+  .case-page > .container {
+    padding: 0.5rem 0 0;
+  }
+  .case-page .case-sheet {
+    height: auto;
+    border-radius: 26px;
+  }
+  .case-page .case-sheet header {
+    padding: 1.15rem 1.15rem 0.8rem;
+    touch-action: auto;
+  }
+  .case-page .case-sheet header::before {
+    content: none;
+  }
+}
+@media (max-width: 389px) {
+  .case-page .case-sheet footer a {
+    gap: 0.35rem;
+    padding-inline: 0.5rem;
+  }
+}
+/* The narrowest phones: arrows alone; their words are still said aloud. */
+@media (max-width: 359px) {
+  .case-page .case-sheet footer a:not(.case-sheet-all) {
+    justify-content: center;
+    width: 44px;
+  }
+  .case-page .case-sheet footer a:not(.case-sheet-all) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 

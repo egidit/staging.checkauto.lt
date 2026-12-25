@@ -1,4 +1,8 @@
 {
+  "meta": {
+    "title": "Book a car inspection online in Lithuania | checkauto.lt",
+    "description": "Choose your town, the service and a free time, and we will come to wherever the car is. Nothing to pay now. Questions: +370 609 45 238."
+  },
   "contact": {
     "title": "Book an inspection",
     "intro": "Four short steps, and we’ll come to wherever the car is.",
@@ -30,6 +34,8 @@
       "town_label": "Town",
       "town_placeholder": "Choose",
       "town_other": "Another town",
+      "address_label": "Address",
+      "address_hint": "(if you know it)",
       "address_placeholder": "Street, car lot, dealership",
       "name_label": "Full name",
       "phone_label": "Phone",
@@ -59,6 +65,8 @@
     },
     "done": {
       "title": "Request received",
+      "intro": "We’re holding your chosen time for you.",
+      "next_1": "We’ll review your request and confirm it by email. Your booking is valid from then.",
       "next_title": "What happens next?",
       "next_2": "We’ll come to the car at the agreed time. You can join us and ask any questions you have.",
       "next_3": "You’ll get the results and a clear conclusion. You pay after the inspection."

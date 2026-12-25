@@ -1,4 +1,8 @@
 {
+  "meta": {
+    "title": "Inspected cars: hidden defects, rolled-back mileage | checkauto.lt",
+    "description": "Real inspections with photos: what the seller said and what we found. Rolled-back mileage, filler under the paint, oil leaks, and good cars too."
+  },
   "gallery": {
     "title_inspected": "Of {total} inspected cars,",
     "title_advised": "we advised against buying {no}",
@@ -11,8 +15,6 @@
     "showing": "Showing {shown} of {total}",
     "clear": "Clear",
     "empty": "We have not published any inspections like that yet.",
-    "error": "The inspections could not be loaded.",
-    "retry": "Try again",
     "verdict": "Verdict",
     "all_verdicts": "All verdicts",
     "advised_no": "we advised against",

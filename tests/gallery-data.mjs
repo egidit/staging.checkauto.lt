@@ -43,11 +43,12 @@ for (const [index, item] of data.items.entries()) {
   if ('spot' in item && !(SPOTS.includes(item.spot?.at) && isDetail(item.spot.photo) && isText(item.spot.lt) && isText(item.spot.en))) {
     errors.push(`${name}: "spot" needs "at" (${SPOTS.join(', ')}), "photo" (1, 2 or 3), "lt" and "en"`);
   }
-  for (const field of ['headline', 'report']) {
+  for (const field of ['headline', 'report', 'photos']) {
     if ((field in item.lt) !== (field in item.en)) errors.push(`${name}: "${field}" must be given in both languages, or in neither`);
   }
   for (const lang of ['lt', 'en']) {
     if ('headline' in item[lang] && !isText(item[lang].headline)) errors.push(`${name}: "${lang}.headline" is empty`);
+    if ('photos' in item[lang] && !(Array.isArray(item[lang].photos) && item[lang].photos.length === 3 && item[lang].photos.every(isText))) errors.push(`${name}: "${lang}.photos" must describe all three detail photos`);
     const report = item[lang].report;
     if (report && !(Array.isArray(report) && report.length && report.every(row => Array.isArray(row) && isDetail(row[0]) && isText(row[1]) && isText(row[2])))) errors.push(`${name}: "${lang}.report" must be a list of [photo, "title", "text"]`);
   }
