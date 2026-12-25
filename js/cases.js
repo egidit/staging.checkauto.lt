@@ -447,7 +447,8 @@ window.checkautoPage = (function () {
     root.addEventListener(
       'animationend',
       e => {
-        if (e.animationName === 'deck-fill') go(Math.round(pos.to) + 1);
+        /* Safari also reports an end, after 0 seconds, at the moment a waiting clock starts. */
+        if (e.animationName === 'deck-fill' && e.elapsedTime) go(Math.round(pos.to) + 1);
       },
       { signal }
     );
