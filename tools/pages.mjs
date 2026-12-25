@@ -30,7 +30,8 @@ export const PAGES = [
   { address: '/kontaktai/', words: 'contact', main: true },
   { address: '/privatumo-politika/', words: 'privacy' },
   { address: '/taisykles-ir-salygos/', words: 'terms' },
-  { address: '/sutarties-atsisakymas/', words: 'withdrawal' }
+  { address: '/sutarties-atsisakymas/', words: 'withdrawal' },
+  { address: '/vizitas/', words: 'my-visit', hidden: true } // opened from our emails: nothing for search engines
 ];
 /* Pages with one address, whose header, footer and versions are kept up to date all the same */
 const OTHERS = ['404.html', 'unsubscribe/index.html', 'kainos/index.html'];
@@ -210,7 +211,7 @@ const SAYS = {
 const MORE = { site: SITE + '/#website', business: SITE + '/#business' };
 const PHONE = '+37060945238', EMAIL = 'info@checkauto.lt', CODES = ['full_inspection', 'computer_diagnostics'];
 
-function head({ lang, address, pair, title, description, type = 'website', picture, pictureSize = [1200, 630], pictureText }) {
+function head({ lang, address, pair, title, description, type = 'website', picture, pictureSize = [1200, 630], pictureText, hidden }) {
   const say = SAYS[lang], other = SAYS[lang === 'en' ? 'lt' : 'en'], [lt, en] = lang === 'en' ? [pair, address] : [address, pair];
   const name = title.replace(/ \| checkauto\.lt$/, '');
   const lines = [
@@ -218,7 +219,7 @@ function head({ lang, address, pair, title, description, type = 'website', pictu
     `<link rel="alternate" hreflang="lt" href="${SITE}${lt}">`,
     `<link rel="alternate" hreflang="en" href="${SITE}${en}">`,
     `<link rel="alternate" hreflang="x-default" href="${SITE}${en}">`,
-    '<meta name="robots" content="max-snippet:-1, max-image-preview:large">',
+    `<meta name="robots" content="${hidden ? 'noindex' : 'max-snippet:-1, max-image-preview:large'}">`,
     `<meta property="og:type" content="${type}">`,
     '<meta property="og:site_name" content="checkauto.lt">',
     `<meta property="og:locale" content="${say.locale}">`,
@@ -428,11 +429,11 @@ export async function make() {
 
   /* The pages */
   const tiles = lang => '\n      ' + cases[lang].map(sites[lang].tile).join('\n      ') + '\n    ';
-  for (const { address, words } of PAGES) {
+  for (const { address, words, hidden } of PAGES) {
     const file = fileOf(address), pair = sites.en.link(address), frame = sites.lt.frame(address);
     let html = (await read(file)).replace(/\r\n/g, '\n');
     const title = plain(one(html, /<title>([^<]*)<\/title>/)), description = plain(one(html, /<meta name="description" content="([^"]*)"/));
-    html = put(html, 'search', head({ lang: 'lt', address, pair, title, description }), file);
+    html = put(html, 'search', head({ lang: 'lt', address, pair, title, description, hidden }), file);
     html = put(html, 'header', frame.header, file);
     html = put(html, 'footer', frame.footer, file);
     if (words === 'gallery') html = put(html, 'cases', tiles('lt'), file);
@@ -451,7 +452,7 @@ export async function make() {
       .replace(/<title>[^<]*/, () => '<title>' + escape(told.title))
       .replace(/(<meta name="description" content=")[^"]*/, (_, before) => before + escape(told.description))
       .replace(/\n\s*<script>\s*\(function\(\)\{var l=[\s\S]*?<\/script>/, '');
-    page = put(page, 'search', head({ lang: 'en', address: pair, pair: address, ...told }), file);
+    page = put(page, 'search', head({ lang: 'en', address: pair, pair: address, ...told, hidden }), file);
     if (page.includes('<!-- data: ')) page = put(page, 'data', data(words, { lang: 'en', address: pair, ...told, html: page, items: cases.en, site: en }), file);
     page = page.replace(/\n\s*<script src="\/js\/i18n\.js/, match => carried(en, words) + match);
     made.set(fileOf(pair), page);

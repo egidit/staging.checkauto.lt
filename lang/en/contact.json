@@ -7,7 +7,9 @@
     "title": "Book an inspection",
     "intro": "Four short steps, and we’ll come to wherever the car is.",
     "info": {
-      "title": "Need help?"
+      "title": "Need help?",
+      "booked": "Already booked?",
+      "my_visit": "Change or cancel the visit"
     },
     "steps": {
       "service_title": "Where and what do we inspect?",

@@ -20,10 +20,12 @@
 - [Privacy Policy](https://checkauto.lt/en/privacy-policy/): checkauto.lt privacy policy: the data controller, the data we process, purposes, legal bases, recipients, retention periods and your rights. (Lithuanian: https://checkauto.lt/privatumo-politika/)
 - [Terms and Conditions](https://checkauto.lt/en/terms/): checkauto.lt terms of service: what the inspection covers, booking, consumer and business terms, payment, cancellation, the 14-day right and liability. (Lithuanian: https://checkauto.lt/taisykles-ir-salygos/)
 - [Withdraw from a contract within 14 days](https://checkauto.lt/en/withdrawal/): Booked an inspection online and changed your mind? Withdraw from the contract within 14 days: fill in a short form and get the acknowledgement by email. (Lithuanian: https://checkauto.lt/sutarties-atsisakymas/)
+- [My visit – change the time or cancel](https://checkauto.lt/en/visit/): Booked a car inspection and your plans changed? Change the time of your visit or cancel it here in a minute, without calling. (Lithuanian: https://checkauto.lt/vizitas/)
 
 ## Questions
 
 - **How do I book an inspection?** Choose a service and an available time on the booking page, then provide the vehicle details. The appointment is valid once we confirm it by email.
+- **Can I change the time or cancel the visit?** Yes. Use the link in our email, or enter your booking number and email on the page . You can change the time until 2 hours before the visit and cancel at any moment before it begins.
 - **How long does the inspection take?** A full inspection usually takes about 1.5–2 hours. The exact time depends on the car's condition and whether a test drive is possible.
 - **Can I attend the inspection?** Yes. You can observe and ask questions on site when the location's rules allow it.
 - **What is the difference between a full inspection and diagnostics?** Computer diagnostics covers control-unit faults and key parameters. A full inspection also covers the body, mechanical components, a test drive, and a photo report.

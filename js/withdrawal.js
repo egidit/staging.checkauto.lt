@@ -1,11 +1,11 @@
 /* Withdrawing from a contract within 14 days, as Article 6.228-10 of the Civil Code (parts 11–15) wants it: three fields, a separate
    confirmation, and an acknowledgement by email with the statement, its date and time.
-   The function contract-withdrawal of the booking system sends the acknowledgement and tells us. When it does not answer,
-   the visitor gets a ready email instead, so that nobody is ever left unable to withdraw. */
+   The function manage-booking of the booking system cancels the visit when the number and the address fit one, tells us, and sends the
+   acknowledgement. When it does not answer, the visitor gets a ready email instead, so that nobody is ever left unable to withdraw. */
 (function () {
   'use strict';
 
-  var ENDPOINT = 'https://ddhhhieitupjixynjrry.supabase.co/functions/v1/contract-withdrawal';
+  var ENDPOINT = 'https://ddhhhieitupjixynjrry.supabase.co/functions/v1/manage-booking';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_E-TFw7kuSofnw-xDmBk54w_0Ld0HTyC';
   var ADDRESS = 'info@checkauto.lt';
   var page = document.querySelector('[data-withdrawal]');
@@ -18,6 +18,7 @@
   var copyButton = find('[data-withdrawal-copy]');
   var operation = null; // the same statement sent twice stays one statement
   var receivedAt = null;
+  var visitAt = null; // the visit that was cancelled with it
 
   function value(field) { return field.value.replace(/\s+/g, ' ').trim(); }
 
@@ -55,6 +56,8 @@
     if (receivedAt) {
       find('[data-received]').textContent = new Intl.DateTimeFormat(language() === 'en' ? 'en-GB' : 'lt-LT', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Vilnius' }).format(receivedAt);
     }
+    find('[data-visit-cancelled]').hidden = !visitAt;
+    if (visitAt) find('[data-visit-at]').textContent = new Intl.DateTimeFormat(language() === 'en' ? 'en-GB' : 'lt-LT', { weekday: 'long', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Vilnius' }).format(visitAt);
     var letter = find('[data-letter]');
     letter.textContent = '';
     Array.prototype.forEach.call(find('[data-statement]').children, function (part) { letter.appendChild(part.cloneNode(true)); });
@@ -97,9 +100,9 @@
     try {
       var response = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          operationId: operation, name: value(fields[0]), booking: value(fields[1]), email: value(fields[2]),
+          action: 'withdraw', operationId: operation, name: value(fields[0]), booking: value(fields[1]), email: value(fields[2]),
           website: form.elements.website.value, language: language()
         }),
         signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
@@ -107,6 +110,7 @@
       var answer = await response.json();
       if (!response.ok || !answer.receivedAt) throw Error(answer.error || response.status);
       receivedAt = new Date(answer.receivedAt);
+      visitAt = answer.cancelled && answer.startAt ? new Date(answer.startAt) : null;
       draw();
       show('done');
     } catch (_) {

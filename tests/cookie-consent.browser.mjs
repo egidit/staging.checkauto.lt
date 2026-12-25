@@ -252,7 +252,7 @@ try {
   await bookingPage.locator('[data-contact-form-submit]').click();
   await bookingPage.locator('[data-booking-done]').getByText('COOKIE-TEST', { exact: true }).waitFor();
   assert.equal(submitted.privacyTextVersion, 'privacy-2026-12-25');
-  assert.equal(submitted.termsTextVersion, 'terms-2026-12-25');
+  assert.equal(submitted.termsTextVersion, 'terms-2026-12-26');
   assert.equal(submitted.earlyServiceConsent, true);
   assert.equal(submitted.earlyServiceConsentTextVersion, 'early-service-consent-2026-10-19');
   assert.equal(JSON.parse(operationAtSubmission).id, submitted.operationId);

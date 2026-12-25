@@ -49,7 +49,8 @@
     '/galerija/':   'gallery',
     '/privatumo-politika/': 'privacy',
     '/taisykles-ir-salygos/': 'terms',
-    '/sutarties-atsisakymas/': 'withdrawal'
+    '/sutarties-atsisakymas/': 'withdrawal',
+    '/vizitas/': 'my-visit'
   };
 
   /**
@@ -64,7 +65,8 @@
     '/kontaktai/':  '/en/booking/',
     '/privatumo-politika/': '/en/privacy-policy/',
     '/taisykles-ir-salygos/': '/en/terms/',
-    '/sutarties-atsisakymas/': '/en/withdrawal/'
+    '/sutarties-atsisakymas/': '/en/withdrawal/',
+    '/vizitas/': '/en/visit/'
   };
 
   /**
@@ -271,7 +273,7 @@
     const timeout = controller
       ? window.setTimeout(function () { controller.abort(); }, TRANSLATION_TIMEOUT_MS)
       : 0;
-    return fetch('/lang/' + lang + '/' + name + '.json?v=7ba13126', controller ? { signal: controller.signal } : undefined)
+    return fetch('/lang/' + lang + '/' + name + '.json?v=676e1b0d', controller ? { signal: controller.signal } : undefined)
       .then(function (res) {
         if (!res.ok) throw new Error('Translation request failed: ' + res.status);
         return res.json();

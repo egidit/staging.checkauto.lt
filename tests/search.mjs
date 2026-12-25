@@ -19,7 +19,7 @@ assert.deepEqual(await leftovers(made), [], 'These folders belong to cases that 
 /* ---------- Every page, in both languages ---------- */
 const { items } = JSON.parse(await read('data/gallery.json'));
 const pairs = [...(await read('sitemap.xml')).matchAll(/<loc>([^<]*)<\/loc>[\s\S]*?hreflang="lt" href="([^"]*)"[\s\S]*?hreflang="en" href="([^"]*)"/g)].map(([, ...addresses]) => addresses.map(address => address.slice(SITE.length)));
-const addresses = [...new Set([...PAGES.map(page => page.address), ...pairs.flat(), '/en/privacy-policy/', '/en/terms/', '/en/withdrawal/'])];
+const addresses = [...new Set([...PAGES.map(page => page.address), ...pairs.flat(), '/en/privacy-policy/', '/en/terms/', '/en/withdrawal/', '/en/visit/'])];
 assert.equal(addresses.length, 2 * (PAGES.length + items.length), 'Every page and every case has an address in both languages');
 const seen = { title: new Map(), description: new Map() }, schema = {}, links = new Set();
 for (const address of addresses) {
@@ -60,7 +60,7 @@ for (const address of addresses) {
   schema[address] = all(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).flatMap(text => JSON.parse(text)['@graph']);
 }
 for (const link of links) assert.ok(await exists(fileOf(link)), `A link leads to ${link}, which is not there`);
-for (const file of ['404.html', 'unsubscribe/index.html']) assert.match(await read(file), /<meta name="robots" content="noindex/, `${file} is not for search engines`);
+for (const file of ['404.html', 'unsubscribe/index.html', 'vizitas/index.html', 'en/visit/index.html']) assert.match(await read(file), /<meta name="robots" content="noindex/, `${file} is not for search engines`);
 assert.match(await read('kainos/index.html'), /http-equiv="refresh" content="0; url=\/paslaugos\/"/, 'The old prices page leads to the services');
 
 /* ---------- The gallery and the cases say in plain text what a visitor sees ---------- */

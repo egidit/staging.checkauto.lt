@@ -14,7 +14,7 @@
 
   var BOOKING_ENDPOINT = 'https://ddhhhieitupjixynjrry.supabase.co/functions/v1/public-booking';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_E-TFw7kuSofnw-xDmBk54w_0Ld0HTyC';
-  var TERMS_TEXT_VERSION = 'terms-2026-12-25';
+  var TERMS_TEXT_VERSION = 'terms-2026-12-26';
   var PRIVACY_TEXT_VERSION = 'privacy-2026-12-25';
   var MARKETING_CONSENT_TEXT_VERSION = 'booking-form-2026-07-02';
   /* The exact words stand in /data/legal-consents.json, as evidence. New words need a new version there and here. */
@@ -22,21 +22,12 @@
 
   var MESSAGES = {
     lt: {
-      today: 'Šiandien',
-      tomorrow: 'Rytoj',
-      busyToday: 'Šiandien esame užimti',
-      busyTomorrow: 'Rytoj esame užimti',
-      busyDay: 'Šią dieną esame užimti',
-      arrangeDirectly: 'Paskambinkite arba parašykite, rasime jums tinkamą laiką.',
-      timesUnavailable: 'Nepavyko įkelti laikų',
-      noTimes: 'Suderinkime laiką tiesiogiai',
       carOrLink: 'Skelbimas arba automobilis',
       carOnly: 'Automobilis',
       carOrLinkExample: 'autoplius.lt/… arba VW Passat, 2015',
       carOnlyExample: 'Markė, modelis, metai',
       linkAdded: 'Skelbimas iš {host}',
       emailSuggestion: 'Ar turėjote omenyje {email}?',
-      hasTimes: 'yra laisvų laikų',
       noService: 'Čia matysite savo pasirinkimus ir kainą.',
       serviceLabel: 'Patikros tipas',
       timeLabel: 'Laikas',
@@ -59,7 +50,6 @@
       travelIncluded: 'Su kelione. Tikslią kainą suderinsime prieš vizitą.',
       travelAgreed: 'Tikslią kainą su kelione suderinsime prieš vizitą.',
       sending: 'Rezervuojama...',
-      loadingSlots: 'Kraunami galimi laikai...',
       chooseSlot: 'Pasirinkite vieną iš galimų laikų.',
       chooseLegal: 'Sutikite su taisyklėmis ir privatumo politika.',
       chooseEarlyService: 'Pažymėkite, kad prašote paslaugos pasirinktu laiku.',
@@ -70,10 +60,6 @@
       emailInvalid: 'Įveskite tinkamą el. pašto adresą.',
       vehicleRequired: 'Įrašykite, kokį automobilį tikrinsime.',
       townRequired: 'Pasirinkite miestą.',
-      availabilityError: 'Laisvų laikų nepavyko įkelti dėl techninės klaidos. Bandykite dar kartą.',
-      connectionError: 'Nepavyko susisiekti su rezervacijos sistema. Patikrinkite interneto ryšį ir bandykite dar kartą.',
-      slotUnavailable: 'Pasirinktas laikas nebėra prieinamas. Pasirinkite kitą laiką.',
-      lastSlotTaken: 'Pasirinktas laikas nebėra prieinamas.',
       duplicateRequest: 'Šiam laikui rezervacijos užklausa jau pateikta. Patikrinkite el. paštą dėl jos numerio.',
       requestRejected: 'Rezervacijos duomenų nepavyko priimti. Patikrinkite laukus ir bandykite dar kartą.',
       successReference: 'Užklausos numeris',
@@ -87,21 +73,12 @@
       bookingError: 'Rezervacijos užklausos nepavyko išsiųsti dėl techninės klaidos. Bandykite dar kartą arba rašykite info@checkauto.lt.'
     },
     en: {
-      today: 'Today',
-      tomorrow: 'Tomorrow',
-      busyToday: 'We’re busy today',
-      busyTomorrow: 'We’re busy tomorrow',
-      busyDay: 'We’re busy that day',
-      arrangeDirectly: 'Call or write to us, and we’ll find a time that suits you.',
-      timesUnavailable: 'The times could not be loaded',
-      noTimes: 'Let’s arrange a time directly',
       carOrLink: 'Listing or car',
       carOnly: 'Car',
       carOrLinkExample: 'autoplius.lt/… or VW Passat, 2015',
       carOnlyExample: 'Make, model, year',
       linkAdded: 'Listing from {host}',
       emailSuggestion: 'Did you mean {email}?',
-      hasTimes: 'times available',
       noService: 'Your choices and the price will appear here.',
       serviceLabel: 'Inspection type',
       timeLabel: 'Time',
@@ -124,7 +101,6 @@
       travelIncluded: 'Includes travel. We’ll agree the exact price before the visit.',
       travelAgreed: 'We’ll agree the exact price with travel before the visit.',
       sending: 'Reserving...',
-      loadingSlots: 'Loading available times...',
       chooseSlot: 'Choose one available time.',
       chooseLegal: 'Accept the Terms and Conditions and acknowledge the Privacy Policy.',
       chooseEarlyService: 'Confirm that you request the service at the selected time.',
@@ -135,10 +111,6 @@
       emailInvalid: 'Enter a valid email address.',
       vehicleRequired: 'Enter which car we should inspect.',
       townRequired: 'Choose a town.',
-      availabilityError: 'Available times could not be loaded because of a technical error. Please try again.',
-      connectionError: 'Could not connect to the booking system. Check your internet connection and try again.',
-      slotUnavailable: 'The selected time is no longer available. Please choose another time.',
-      lastSlotTaken: 'The selected time is no longer available.',
       duplicateRequest: 'A booking request for this time has already been submitted. Check your email for its reference.',
       requestRejected: 'The booking details could not be accepted. Review the form and try again.',
       successReference: 'Request reference',
@@ -156,22 +128,14 @@
   var pricing = window.checkautoPricing;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var availabilityController = null;
-
-  function getActiveLang() {
-    return document.documentElement.lang === 'en' ? 'en' : 'lt';
-  }
+  /* The calendar, its words and its dates: js/calendar.js. The page "Mano vizitas" has the same one. */
+  var times = window.checkautoCalendar;
+  var getActiveLang = times.language, locale = times.locale, capitalize = times.capitalize, formatTime = times.formatTime, dayOf = times.dayOf,
+    addDays = times.addDays, formatDay = times.formatDay, formatVisit = times.formatVisit, formatDeadline = times.formatDeadline;
 
   function message(key) {
     var lang = getActiveLang();
-    return MESSAGES[lang][key] || MESSAGES.lt[key];
-  }
-
-  function locale() {
-    return getActiveLang() === 'en' ? 'en-GB' : 'lt-LT';
-  }
-
-  function capitalize(text) {
-    return text ? text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1) : '';
+    return MESSAGES[lang][key] || MESSAGES.lt[key] || times.message(key);
   }
 
   function formatMoney(value) {
@@ -181,72 +145,6 @@
       minimumFractionDigits: 0,
       maximumFractionDigits: 2
     }).format(value);
-  }
-
-  function formatTime(value) {
-    return new Intl.DateTimeFormat(getActiveLang() === 'en' ? 'en-GB' : 'lt-LT', {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'Europe/Vilnius'
-    }).format(new Date(value));
-  }
-
-  /* Calendar days are "YYYY-MM-DD" strings in Lithuanian time, wherever the visitor is. */
-  function dayOf(value) {
-    var parts = {};
-    new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Vilnius' })
-      .formatToParts(new Date(value))
-      .forEach(function (part) { parts[part.type] = part.value; });
-    return parts.year + '-' + parts.month + '-' + parts.day;
-  }
-
-  function dayToDate(day) {
-    return new Date(day + 'T12:00:00Z');
-  }
-
-  function addDays(day, count) {
-    var date = dayToDate(day);
-    date.setUTCDate(date.getUTCDate() + count);
-    return date.toISOString().slice(0, 10);
-  }
-
-  function addMonths(month, count) {
-    var date = dayToDate(month + '-01');
-    date.setUTCMonth(date.getUTCMonth() + count);
-    return date.toISOString().slice(0, 7);
-  }
-
-  function dayText(day, options) {
-    return new Intl.DateTimeFormat(locale(), Object.assign({ timeZone: 'UTC' }, options)).format(dayToDate(day));
-  }
-
-  /* "Gruodžio 23 d." and "23 December" */
-  function formatDay(day) {
-    return capitalize(dayText(day, { month: 'long', day: 'numeric' }));
-  }
-
-  /* "Gruodžio 23 d., trečiadienis" and "Wednesday, 23 December" */
-  function formatFullDay(day) {
-    var weekday = dayText(day, { weekday: 'long' });
-    return getActiveLang() === 'en' ? weekday + ', ' + formatDay(day) : formatDay(day) + ', ' + weekday;
-  }
-
-  function formatVisit(value) {
-    return formatFullDay(dayOf(value)) + ', ' + formatTime(value);
-  }
-
-  /* A deadline, because the answer can come any time before it: "šiandien iki 12:30", "iki rytojaus 11:20",
-     "iki pirmadienio 11:00", "iki sausio 12 d. 11:00". */
-  function formatDeadline(value) {
-    var day = dayOf(value);
-    var time = formatTime(value);
-    var days = Math.round((dayToDate(day) - dayToDate(dayOf(Date.now()))) / 864e5);
-    var english = getActiveLang() === 'en';
-    if (days < 1) return english ? 'by ' + time + ' today' : 'šiandien iki ' + time;
-    var name = days < 2 ? (english ? 'tomorrow' : 'rytojaus')
-      : days < 7 ? dayText(day, { weekday: 'long' }).replace(/is$/, 'io')
-        : dayText(day, { month: 'long', day: 'numeric' });
-    return english ? 'by ' + name + ', ' + time : 'iki ' + name + ' ' + time;
   }
 
   /* "2015 m." and "2.0 l" stay on one line. */
@@ -336,33 +234,6 @@
     var right = MAILBOXES.find(function (box) { return isSlip(parts[2], box); }) ||
       (/^(gmail|icloud)(\.[a-z]*)?$/.test(parts[2]) ? parts[2].split('.')[0] + '.com' : '');
     return right ? parts[1] + '@' + right : '';
-  }
-
-  function getHeaders() {
-    return {
-      'Content-Type': 'application/json',
-      apikey: SUPABASE_PUBLISHABLE_KEY,
-      Authorization: 'Bearer ' + SUPABASE_PUBLISHABLE_KEY
-    };
-  }
-
-  function uniqueAvailabilityTimes(slots) {
-    var byTime = {};
-    (Array.isArray(slots) ? slots : []).forEach(function (slot) {
-      var key = [
-        String(slot.service_code || ''),
-        String(slot.start_at || ''),
-        String(slot.end_at || '')
-      ].join('|');
-      var current = byTime[key];
-      if (!current || String(slot.slot_id || '').localeCompare(String(current.slot_id || '')) < 0) {
-        byTime[key] = slot;
-      }
-    });
-    return Object.keys(byTime).map(function (key) { return byTime[key]; }).sort(function (a, b) {
-      return String(a.start_at || '').localeCompare(String(b.start_at || '')) ||
-        String(a.end_at || '').localeCompare(String(b.end_at || ''));
-    });
   }
 
   /* The price of the visit as it is shown: { text, note }, or null before a service is chosen. */
@@ -468,11 +339,8 @@
     var serviceButtons = Array.prototype.slice.call(form.querySelectorAll('[data-service-option]'));
     var selectedSlotInput = find('[data-booking-slot-id]');
     var calendar = find('[data-booking-slots]');
-    var daysEl = find('[data-days]');
     var slotOptionsEl = find('[data-booking-slot-options]');
     var noticeEl = find('[data-booking-notice]');
-    var previousMonth = find('[data-month-previous]');
-    var nextMonth = find('[data-month-next]');
     var nearestButton = find('[data-nearest]');
     var retryButton = find('[data-booking-slot-retry]');
     var linkInput = document.getElementById('contact-listing-url');
@@ -506,8 +374,18 @@
     var observedServiceValue = '';
     var submitted = null;
     var settleTimer = 0;
-    /* What the calendar shows. status: idle, loading, ready, availabilityError or connectionError. */
-    var view = { status: 'idle', slots: [], day: '', notice: '', loadedAt: 0 };
+    var month = times.create(calendar, {
+      selected: function () { return selectedSlotInput.value; },
+      /* Choosing another day also clears the time, so the summary never shows a time from a day that is not on screen. */
+      beforeDay: function (day) {
+        if (day === view.day || !selectedSlotInput.value) return;
+        selectedSlotInput.value = '';
+        renderChoices();
+      },
+      onDay: saveDraft,
+      afterDay: showTimes
+    });
+    var view = month.view, slotsOn = month.slotsOn, renderCalendar = month.render, showDay = month.showDay;
     var compact = window.matchMedia('(max-width: 559px)');
     /* From here up "Your booking" stands beside the steps and holds every answer. */
     var hasCard = window.matchMedia('(min-width: 940px)');
@@ -762,7 +640,7 @@
       var id = unansweredRequest();
       if (!id) return;
       try {
-        var response = await fetch(BOOKING_ENDPOINT + '?operationId=' + encodeURIComponent(id), { headers: getHeaders(), cache: 'no-store' });
+        var response = await fetch(BOOKING_ENDPOINT + '?operationId=' + encodeURIComponent(id), { headers: times.headers(), cache: 'no-store' });
         var result = await response.json();
         if (submitted || isSubmitting || !response.ok || !result.booking || !result.booking.reference) return;
         showDone(result.booking);
@@ -780,169 +658,6 @@
 
     /* ---------- Calendar ---------- */
 
-    function slotsOn(day) {
-      return view.slots.filter(function (slot) { return dayOf(slot.start_at) === day; });
-    }
-
-    /* The first day with free times after the given one, or the first of all. */
-    function nearestDay(after) {
-      var days = view.slots.map(function (slot) { return dayOf(slot.start_at); });
-      return days.find(function (day) { return day > after; }) || days[0] || '';
-    }
-
-    function dayName(day, today) {
-      if (day === today) return message('today');
-      if (day === addDays(today, 1)) return message('tomorrow');
-      return capitalize(dayText(day, { weekday: 'long' }));
-    }
-
-    /* When the clocks go back, two times can look the same; those also show their offset. */
-    function timeLabel(slot, slots) {
-      var label = formatTime(slot.start_at);
-      var isRepeated = slots.filter(function (other) { return formatTime(other.start_at) === label; }).length > 1;
-      if (!isRepeated) return label;
-      var offset = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Vilnius', timeZoneName: 'shortOffset' })
-        .formatToParts(new Date(slot.start_at))
-        .find(function (part) { return part.type === 'timeZoneName'; });
-      return label + ' (' + (offset && offset.value || '') + ')';
-    }
-
-    function mondayOf(day) {
-      return addDays(day, -((dayToDate(day).getUTCDay() + 6) % 7));
-    }
-
-    /* The weeks of a month that are not over yet. Days of the neighbouring months complete the first and the last week,
-       and a month that is almost over still shows two weeks. */
-    function weeksOf(month, today) {
-      var first = mondayOf(month + '-01');
-      if (first < mondayOf(today)) first = mondayOf(today);
-      var last = addDays(mondayOf(addDays(addMonths(month, 1) + '-01', -1)), 6);
-      return { first: first, last: last > addDays(first, 13) ? last : addDays(first, 13) };
-    }
-
-    /* The tab is the chosen day's month, so a tap on a paler day of the next month turns to that month. */
-    function renderDays(today, lastMonth) {
-      var isReady = view.status === 'ready';
-      var month = view.day.slice(0, 7);
-      var weeks = weeksOf(month, today);
-      var free = {};
-      view.slots.forEach(function (slot) { free[dayOf(slot.start_at)] = true; });
-      var hadFocus = daysEl.contains(document.activeElement);
-
-      clearElement(daysEl);
-      for (var day = weeks.first; day <= weeks.last; day = addDays(day, 1)) {
-        var button = document.createElement('button');
-        var isSelected = isReady && day === view.day;
-        button.type = 'button';
-        button.dataset.day = day;
-        button.textContent = Number(day.slice(8));
-        button.className = 'booking-day' + (free[day] ? ' has-times' : '') + (day === today ? ' is-today' : '') +
-          (day.slice(0, 7) === month ? '' : ' is-other-month');
-        button.disabled = !isReady || (day < today && !free[day]) || day.slice(0, 7) > lastMonth;
-        button.tabIndex = isSelected ? 0 : -1;
-        button.setAttribute('aria-pressed', String(isSelected));
-        button.setAttribute('aria-label', (day === today ? message('today') + ', ' : '') + formatFullDay(day) + (free[day] ? ', ' + message('hasTimes') : ''));
-        daysEl.append(button);
-        if (isSelected && hadFocus) button.focus({ preventScroll: true });
-      }
-
-      /* The month slides in from the side it lies on. */
-      var before = daysEl.dataset.month;
-      daysEl.dataset.month = month;
-      daysEl.classList.remove('is-next', 'is-previous');
-      if (isReady && before && before !== month && calendar.getAttribute('aria-busy') !== 'true') {
-        void daysEl.offsetWidth;
-        daysEl.classList.add(month > before ? 'is-next' : 'is-previous');
-      }
-    }
-
-    function renderTimes(today) {
-      var title = find('[data-times-title]');
-      var text = find('[data-times-text]');
-      var direct = find('[data-direct]');
-      var slots = view.status === 'ready' ? slotsOn(view.day) : [];
-      var nearest = view.status === 'ready' && !slots.length ? nearestDay(view.day) : '';
-      var hasFailed = view.status === 'availabilityError' || view.status === 'connectionError';
-
-      clearElement(slotOptionsEl);
-      slotOptionsEl.classList.toggle('is-loading', view.status === 'loading');
-      slotOptionsEl.dataset.columns = view.status === 'loading' || slots.length === 4 || slots.length > 6 ? 4 : slots.length < 3 ? 2 : 3;
-      /* With nothing left to choose from, the notice only says what happened. */
-      var notice = view.notice;
-      if (view.status === 'ready' && !view.slots.length) notice = notice === 'slotUnavailable' ? 'lastSlotTaken' : '';
-      noticeEl.hidden = !notice;
-      noticeEl.textContent = notice ? message(notice) : '';
-
-      if (view.status === 'loading') {
-        title.textContent = '';
-        text.textContent = message('loadingSlots');
-        for (var index = 0; index < 4; index++) slotOptionsEl.append(document.createElement('span'));
-      } else if (hasFailed) {
-        title.textContent = message('timesUnavailable');
-        text.textContent = message(view.status);
-      } else if (slots.length) {
-        title.textContent = dayName(view.day, today);
-        text.textContent = view.day <= addDays(today, 1) ? formatFullDay(view.day) : formatDay(view.day);
-        slots.forEach(function (slot) {
-          var button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'booking-time';
-          button.dataset.slotId = String(slot.slot_id || '');
-          button.setAttribute('aria-pressed', String(button.dataset.slotId === selectedSlotInput.value));
-          button.textContent = timeLabel(slot, slots);
-          slotOptionsEl.append(button);
-        });
-      } else if (view.status === 'ready') {
-        title.textContent = message(!view.slots.length ? 'noTimes' : view.day === today ? 'busyToday' : view.day === addDays(today, 1) ? 'busyTomorrow' : 'busyDay');
-        text.textContent = nearest ? formatFullDay(view.day) : message('arrangeDirectly');
-      } else {
-        title.textContent = '';
-        text.textContent = '';
-      }
-
-      find('[data-busy]').hidden = !nearest;
-      if (nearest) {
-        nearestButton.dataset.day = nearest;
-        find('[data-nearest-time]').textContent =
-          (nearest === today ? message('today') : nearest === addDays(today, 1) ? message('tomorrow') : formatDay(nearest)) +
-          ', ' + formatTime(slotsOn(nearest)[0].start_at);
-      }
-
-      direct.hidden = !(hasFailed || (view.status === 'ready' && !slots.length && !nearest));
-      /* Without any times the calendar has nothing to say, and only the ways to reach us are left. */
-      calendar.classList.toggle('is-empty', !direct.hidden);
-      retryButton.hidden = !hasFailed;
-      find('[data-direct-phone]').hidden = hasFailed;
-    }
-
-    function renderCalendar() {
-      var today = dayOf(Date.now());
-      var days = view.slots.map(function (slot) { return dayOf(slot.start_at); });
-      if (!view.day || (view.day < today && !slotsOn(view.day).length)) view.day = days[0] || today;
-
-      var month = view.day.slice(0, 7);
-      var thisMonth = today.slice(0, 7);
-      var lastMonth = [addMonths(thisMonth, 1)].concat(days.map(function (day) { return day.slice(0, 7); })).sort().pop();
-      var year = document.createElement('span');
-      year.textContent = month.slice(0, 4);
-      find('[data-month-title]').replaceChildren(capitalize(dayText(month + '-01', { month: 'long' })) + ' ', year);
-      previousMonth.disabled = view.status !== 'ready' || month <= thisMonth;
-      nextMonth.disabled = view.status !== 'ready' || month >= lastMonth;
-
-      var weekdays = find('[data-weekdays]');
-      clearElement(weekdays);
-      for (var index = 0; index < 7; index++) {
-        var weekday = document.createElement('span');
-        /* 5 January 2026 is a Monday. */
-        weekday.textContent = capitalize(dayText(addDays('2026-01-05', index), { weekday: 'short' }));
-        weekdays.append(weekday);
-      }
-
-      renderDays(today, lastMonth);
-      calendar.setAttribute('aria-busy', String(view.status === 'loading'));
-      renderTimes(today);
-    }
-
     /* On phones a long month pushes the times down. The page follows, as far as the month's name stays in sight.
        While the steps are still folding nothing has its place yet; the step asks again once it has settled. */
     function showTimes() {
@@ -952,30 +667,6 @@
       var room = place.top - document.querySelector('.site-header').offsetHeight - 4;
       var distance = Math.min(hidden, room);
       if (distance > 3) moveBy(distance);
-    }
-
-    /* Choosing another day also clears the time, so the summary never shows a time from a day that is not on screen. */
-    function showDay(day, shouldFocus) {
-      if (day !== view.day && selectedSlotInput.value) {
-        selectedSlotInput.value = '';
-        renderChoices();
-      }
-      view.day = day;
-      view.notice = '';
-      saveDraft();
-      renderCalendar();
-      if (shouldFocus) daysEl.querySelector('[data-day="' + day + '"]').focus({ preventScroll: true });
-      showTimes();
-    }
-
-    function showMonth(change) {
-      var today = dayOf(Date.now());
-      var month = addMonths(view.day.slice(0, 7), change);
-      var freeDay = view.slots.map(function (slot) { return dayOf(slot.start_at); })
-        .find(function (day) { return day.slice(0, 7) === month; });
-      showDay(freeDay || (month === today.slice(0, 7) ? today : month + '-01'));
-      var button = change > 0 ? nextMonth : previousMonth;
-      (button.disabled ? (change > 0 ? previousMonth : nextMonth) : button).focus({ preventScroll: true });
     }
 
     /* A refresh asks the same again quietly: what is on the screen stays until the answer, and without one. */
@@ -1007,7 +698,7 @@
       try {
         var response = await fetch(BOOKING_ENDPOINT + '?service=' + encodeURIComponent(serviceCode), {
           method: 'GET',
-          headers: getHeaders(),
+          headers: times.headers(),
           signal: controller.signal
         });
 
@@ -1016,14 +707,14 @@
         var data = await response.json();
         if (!data || !Array.isArray(data.slots)) throw new Error('availabilityError');
         if (isRefresh) chosen = selectedSlot();
-        view.slots = uniqueAvailabilityTimes(data.slots);
+        view.slots = times.unique(data.slots);
         view.status = 'ready';
         view.loadedAt = Date.now();
         if (chosen) {
           var same = view.slots.find(function (slot) { return slot.start_at === chosen.start_at; });
           if (!same && (isSubmitting || unansweredRequest())) {
             same = chosen;
-            view.slots = uniqueAvailabilityTimes(view.slots.concat(chosen));
+            view.slots = times.unique(view.slots.concat(chosen));
           }
           selectedSlotInput.value = same ? same.slot_id : '';
           isLost = !same;
@@ -1246,8 +937,6 @@
       });
     });
 
-    previousMonth.addEventListener('click', function () { showMonth(-1); });
-    nextMonth.addEventListener('click', function () { showMonth(1); });
     /* The button names a day and a time, so it books exactly that. */
     nearestButton.addEventListener('click', function () {
       var slot = slotsOn(nearestButton.dataset.day)[0];
@@ -1255,22 +944,6 @@
       chooseTime(String(slot.slot_id));
     });
     retryButton.addEventListener('click', function () { loadAvailability(selectedSlot()); });
-
-    daysEl.addEventListener('click', function (event) {
-      var button = event.target.closest('[data-day]');
-      if (button) showDay(button.dataset.day, true);
-    });
-
-    daysEl.addEventListener('keydown', function (event) {
-      var change = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
-      if (!change || !event.target.dataset.day) return;
-      event.preventDefault();
-      var day = addDays(event.target.dataset.day, change);
-      var month = day.slice(0, 7);
-      if (day < dayOf(Date.now()) && !slotsOn(day).length) return;
-      if ((month < view.day.slice(0, 7) && previousMonth.disabled) || (month > view.day.slice(0, 7) && nextMonth.disabled)) return;
-      showDay(day, true);
-    });
 
     slotOptionsEl.addEventListener('click', function (event) {
       var button = event.target.closest('[data-slot-id]');
@@ -1352,20 +1025,6 @@
       }
     });
 
-    /* A swipe over the days turns the month, like in the phone's own calendar. */
-    var swipeStart = null;
-    calendar.querySelector('.booking-month').addEventListener('touchstart', function (event) {
-      swipeStart = event.touches.length === 1 ? event.touches[0] : null;
-    }, { passive: true });
-    calendar.querySelector('.booking-month').addEventListener('touchend', function (event) {
-      if (!swipeStart) return;
-      var x = event.changedTouches[0].clientX - swipeStart.clientX;
-      var y = event.changedTouches[0].clientY - swipeStart.clientY;
-      swipeStart = null;
-      if (Math.abs(x) < 48 || Math.abs(x) < Math.abs(y) * 1.5) return;
-      var button = x < 0 ? nextMonth : previousMonth;
-      if (!button.disabled) button.click();
-    });
     [compact, hasCard].forEach(function (query) {
       if (query.addEventListener) query.addEventListener('change', renderSteps);
     });
@@ -1468,7 +1127,7 @@
 
         var response = await fetch(BOOKING_ENDPOINT, {
           method: 'POST',
-          headers: getHeaders(),
+          headers: times.headers(),
           body: JSON.stringify(payload)
         });
 

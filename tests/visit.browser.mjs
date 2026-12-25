@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { base, finish, open, phone, press, root, setLanguage, until } from './site.mjs';
 
-const TRANSLATED = ['/', '/paslaugos/', '/galerija/', '/apie/', '/duk/', '/kontaktai/', '/privatumo-politika/', '/taisykles-ir-salygos/', '/sutarties-atsisakymas/', '/404.html'];
+const TRANSLATED = ['/', '/paslaugos/', '/galerija/', '/apie/', '/duk/', '/kontaktai/', '/privatumo-politika/', '/taisykles-ir-salygos/', '/sutarties-atsisakymas/', '/vizitas/', '/404.html'];
 const PAGES = [...TRANSLATED, '/unsubscribe/'];
 const text = value => value.replace(/\s+/g, ' ').trim();
 const kept = page => page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookies: document.cookie }));

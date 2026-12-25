@@ -182,7 +182,7 @@ const tests = {
     assert.deepEqual(rest, {
       slotId: 'full_inspection-a', serviceCode: 'full_inspection', name: 'Vardas Pavardė', email: 'a@example.com', phone: '+370 600 00000',
       vehicle: 'Volkswagen Passat, 2016', vehicleLocation: 'Vilnius, Ukmergės g. 1', listingUrl: 'https://example.com/a?b=1', message: 'Pastaba', website: '',
-      pageUrl: base + '/kontaktai/', language: 'lt', termsAccepted: true, termsTextVersion: 'terms-2026-12-25', privacyAccepted: true, privacyTextVersion: 'privacy-2026-12-25',
+      pageUrl: base + '/kontaktai/', language: 'lt', termsAccepted: true, termsTextVersion: 'terms-2026-12-26', privacyAccepted: true, privacyTextVersion: 'privacy-2026-12-25',
       earlyServiceConsent: true, earlyServiceConsentTextVersion: 'early-service-consent-2026-10-19',
       marketingConsent: true, marketingConsentTextVersion: 'booking-form-2026-07-02',
     });

@@ -34,6 +34,8 @@
     "mail_open": "Open the email",
     "copy": "Copy the statement",
     "copied": "Copied",
-    "mail_subject": "Withdrawal from contract"
+    "mail_subject": "Withdrawal from contract",
+    "change_time": "Change it here",
+    "visit_cancelled": "The visit is cancelled:"
   }
 }

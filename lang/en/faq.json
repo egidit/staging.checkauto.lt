@@ -41,6 +41,8 @@
     "cta": {
       "title": "Didn't find your answer? Call or email us.",
       "button": "Send an email"
-    }
+    },
+    "q16": "Can I change the time or cancel the visit?",
+    "a16": "Yes. Use the link in our email, or enter your booking number and email on the page <a href='/vizitas/'>“My visit”</a>. You can change the time until 2 hours before the visit and cancel at any moment before it begins."
   }
 }

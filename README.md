@@ -29,7 +29,11 @@ Change the files on the right, never the made ones: they are written over. In th
   it is saved with every booking.
 - The words next to the tick for beginning within 14 days are kept in `data/legal-consents.json`, version by version, as evidence.
 - `sutarties-atsisakymas/` is the page for withdrawing from a contract (Civil Code, Article 6.228-10). It sends the statement to the
-  function `contract-withdrawal` of the booking system; while that does not answer, it prepares an email instead.
+  function `manage-booking` of the booking system, which also cancels the visit when the booking number and the email address fit one;
+  while that does not answer, the page prepares an email instead.
+- `vizitas/` ("Mano vizitas") is where a customer changes the time of a visit or cancels it: through the link in the emails, which carries
+  a key (`?v=`), or with the booking number and the email address. It uses the same function and the booking page's calendar
+  (`js/calendar.js`). It is not in the sitemap, and the terms (section 10) promise what it does: change them together.
 
 ## After a new version is on checkauto.lt
 

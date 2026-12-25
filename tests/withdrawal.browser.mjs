@@ -9,7 +9,7 @@ const shown = (page, view) => page.locator(`[data-view="${view}"]`).waitFor();
 /* reply: an answer of the booking system, or 'offline' */
 async function visit(url, reply, options) {
   const sent = [];
-  const before = page => page.route('**/functions/v1/contract-withdrawal', route => {
+  const before = page => page.route('**/functions/v1/manage-booking', route => {
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     sent.push(route.request().postDataJSON());
@@ -20,7 +20,8 @@ async function visit(url, reply, options) {
   const go = () => opened.page.locator('[data-withdrawal-form] [type="submit"]').click();
   return { ...opened, sent, fill, go };
 }
-const received = { status: 200, body: JSON.stringify({ ok: true, receivedAt: '2026-12-28T14:05:09Z' }) };
+const received = { status: 200, body: JSON.stringify({ ok: true, receivedAt: '2026-12-28T14:05:09Z', cancelled: false, startAt: null }) };
+const cancelled = { status: 200, body: JSON.stringify({ ok: true, receivedAt: '2026-12-28T14:05:09Z', cancelled: true, startAt: '2027-01-08T08:00:00Z' }) };
 
 /* ---------- Three fields, a look at the statement, a confirmation ---------- */
 async function withdraw() {
@@ -51,12 +52,23 @@ async function withdraw() {
   assert.equal(text(await page.locator('[data-view="done"]').innerText()), 'Sutarties atsisakėte Pareiškimą gavome 2026 m. gruodžio 28 d. 16:05. Patvirtinimą siunčiame adresu vardas@example.com. Jei jau sumokėjote, pinigus grąžinsime ne vėliau kaip per 14 dienų.');
   const [{ operationId, ...rest }] = sent;
   assert.match(operationId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-  assert.deepEqual(rest, { ...PERSON, website: '', language: 'lt' });
+  assert.deepEqual(rest, { action: 'withdraw', ...PERSON, website: '', language: 'lt' });
   assert.equal(sent.length, 1);
   await setLanguage(page, 'en');
   assert.match(text(await page.locator('[data-view="done"]').innerText()), /^You have withdrawn from the contract We received your statement on 28 December 2026 at 16:05\. The acknowledgement is on its way to vardas@example\.com\./);
   assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage).filter(key => key !== 'checkauto-visit')]), [[], []], 'Nothing of it stays in the browser');
   assert.deepEqual(errors, []);
+  await context.close();
+}
+
+/* ---------- The number and the address fit a visit: it is cancelled at once ---------- */
+async function visitCancelled() {
+  const { page, context, fill, go } = await visit('/sutarties-atsisakymas/', cancelled, phone);
+  await fill();
+  await go();
+  await page.locator('[data-withdrawal-confirm]').click();
+  await shown(page, 'done');
+  assert.match(text(await page.locator('[data-view="done"]').innerText()), /Vizitas atšauktas: sausio 8 d\., penktadienis \d\d:\d\d\./);
   await context.close();
 }
 
@@ -113,5 +125,5 @@ async function screens() {
   }
 }
 
-await Promise.all([withdraw(), without('offline'), without({ status: 503, body: '{"error":"x"}' }), without({ status: 404, body: '{"message":"no such function"}' }), found(), screens()]);
+await Promise.all([withdraw(), visitCancelled(), without('offline'), without({ status: 503, body: '{"error":"x"}' }), without({ status: 404, body: '{"message":"no such function"}' }), found(), screens()]);
 await finish('Passed: withdrawing from a contract — statement, confirmation, acknowledgement, the email that stands in, both languages, every screen.');
