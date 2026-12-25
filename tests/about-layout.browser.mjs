@@ -34,6 +34,8 @@ async function listing() {
   await to(page, '.about-listing');
   await until(page, () => document.querySelector('.listing').classList.contains('is-known'), undefined, 9000);
   assert.match(text(await page.locator('.listing-finding').innerText()), /Rida atsukta 126 000 km/);
+  assert.equal(await page.locator('.listing .case-avatar').isVisible(), true, 'The seller has the same picture as everywhere');
+  assert.match(text(await page.locator('.listing .case-bubble').innerText()), /^pardavėjas sakė \S/i, 'and speaks in the same bubble');
   await page.locator('.listing-photo input').focus();
   await page.keyboard.press('End');
   await until(page, () => !document.querySelector('.listing').classList.contains('is-known'));

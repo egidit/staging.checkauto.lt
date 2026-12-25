@@ -176,31 +176,23 @@
   letter-spacing: -0.028em;
 }
 .listing-text h3 small {
+  /* goes to the next line as a whole */
+  display: inline-block;
   color: var(--soft);
   font-size: 0.72em;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
-.listing-text .listing-caption {
-  margin-top: 1.25rem;
-  color: var(--soft);
-  font-size: var(--font-size-sm);
-}
-.listing-text .listing-quote {
-  margin-top: 0.45rem;
-  padding: 0.8rem 1.05rem 0.9rem;
-  border-radius: 6px 20px 20px;
-  background: #fff;
-  box-shadow: 0 8px 20px rgb(0 0 0/0.05);
-  font-size: var(--font-size-base);
-  line-height: 1.5;
-  color: var(--ink);
+.listing-text .case-said {
+  align-self: stretch;
+  margin-top: 1.2rem;
 }
 .listing-text .odo-card {
-  margin-top: 0.6rem;
+  margin-top: 0.9rem;
 }
 /* What only the inspection shows waits for it; its place is kept, so the page never moves */
 .listing-finding {
+  margin-top: 1.4rem;
   opacity: 0;
   visibility: hidden;
   transform: translateY(12px);
@@ -248,11 +240,10 @@
   font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.05rem);
 }
 .listing-text .listing-headline {
-  margin-top: 0.35rem;
   font-size: var(--font-size-md);
   font-weight: 600;
   line-height: 1.35;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 .listing-text .advice {
@@ -269,6 +260,10 @@
   }
   .listing-text {
     padding: 1.5rem clamp(1.4rem, 3vw, 2.6rem);
+  }
+  /* As in the case window: the figures stand under the seller's words. */
+  .listing-text .odo-card {
+    margin-left: calc(var(--case-avatar) + 0.75rem);
   }
 }
 

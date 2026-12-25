@@ -22,6 +22,7 @@
     cutPhotos,
     onPrice,
     verdict,
+    said,
     sheet,
     deck
   } = checkautoPage;
@@ -43,7 +44,8 @@
         [1, 62, 66.5]
       ];
     ad.innerHTML = `<div class="listing-photo"><div class="listing-before">${photo(c, 0)}</div><div class="listing-after">${photo(c, 0)}</div><span class="listing-label is-left">${esc(t('about.listing.ad', 'Skelbimas'))}</span><span class="listing-label is-right">${esc(t('about.listing.inspection', 'Patikra'))}</span>${spots.map(([i, x, y]) => `<div class="listing-detail" style="left:${x}%;top:${y}%"><div class="photo-frame photo-natural">${photo(c, i)}</div></div>`).join('')}<span class="listing-edge"></span><input type="range" min="0" max="100" value="100" aria-label="${esc(t('about.listing.slider', 'Riba tarp skelbimo ir patikros'))}"></div>
-  <div class="listing-text"><h3>${esc(name)} <small>${esc(rest.join(', '))}</small></h3><p class="listing-caption">${esc(t('cases.seller_said', 'Pardavėjas sakė'))}</p><p class="listing-quote">${esc(c.seller)}</p><div class="odo-card"><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span><small>${esc(t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is class="is-unknown"></span></div><div class="listing-finding"><p class="listing-caption">${esc(t('cases.we_found', 'Ką radome'))}</p><p class="listing-headline">${esc(nb(c.headline))}</p>${verdict(c.yes, c.verdict)}</div></div>`;
+  <div class="listing-text case-words"><h3>${esc(name)} <small>${esc(rest.join(', '))}</small></h3>${said(c.seller)}<div class="odo-card"><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span><small>${esc(t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is class="is-unknown"></span></div><div class="listing-finding"><div class="case-note"><p class="gallery-detail-label">${esc(t('cases.we_found', 'Ką radome'))}</p><p class="listing-headline">${esc(nb(c.headline))}</p></div>${verdict(c.yes, c.verdict)}</div></div>`;
+    ad.classList.toggle('gallery-card--recommended', c.yes);
     cutPhotos(ad);
     const pic = $('.listing-photo', ad),
       inp = $('input', ad),

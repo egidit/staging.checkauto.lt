@@ -128,6 +128,36 @@ async function onPhone() {
   await context.close();
 }
 
+/* ---------- A case opened from the middle of the list: the header stays, and nothing moves behind the window ---------- */
+async function fromTheMiddle() {
+  for (const options of [phone, {}]) {
+    const { page, errors, context } = await open('/galerija/', options);
+    await until(page, () => document.querySelectorAll('.gallery-tile').length > 0);
+    const tile = page.locator('.gallery-tile').nth(11);
+    await tile.scrollIntoViewIfNeeded();
+    const look = () => page.evaluate(() => {
+      const header = document.querySelector('.site-header').getBoundingClientRect(), tile = document.querySelectorAll('.gallery-tile')[11].getBoundingClientRect();
+      return { header: Math.round(header.top), width: Math.round(header.width), scroll: Math.round(scrollY), tile: Math.round(tile.left) };
+    });
+    await still(page, tile);
+    const before = await look();
+    assert.ok(before.scroll > 300, 'The page is scrolled');
+    await press(page, tile, options === phone);
+    await until(page, () => document.querySelector('.case-modal.is-open'));
+    await still(page, page.locator('.case-sheet'));
+    assert.deepEqual(await look(), before, `${options === phone ? 'Phone' : 'Desktop'}: the page behind an open case stands still, its header included`);
+    if (options === phone) {
+      const top = await page.evaluate(() => {
+        const book = document.querySelector('.header-book').getBoundingClientRect();
+        return { booking: document.elementFromPoint(book.left + book.width / 2, book.top + book.height / 2).className.includes('header-book'), tint: getComputedStyle(document.querySelector('.case-modal-backdrop')).backgroundColor };
+      });
+      assert.deepEqual(top, { booking: true, tint: 'rgb(255, 255, 255)' }, 'The booking button is in reach, and no dark line shows under the header');
+    }
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+}
+
 /* ---------- What the owner may do with data/gallery.json ---------- */
 async function data() {
   /* a new case with nothing but the required fields and one collage; one without a photo; one whose photo is missing */
@@ -191,5 +221,5 @@ async function sizes() {
   await context.close();
 }
 
-await Promise.all([filters(), caseWindow(), onPhone(), data(), remembered(), sizes()]);
+await Promise.all([filters(), caseWindow(), onPhone(), fromTheMiddle(), data(), remembered(), sizes()]);
 await finish('Passed: gallery filters in both languages, case window with its own address and back button, phone, new and missing photos, 320–2560px.');

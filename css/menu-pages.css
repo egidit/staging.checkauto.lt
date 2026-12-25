@@ -209,8 +209,10 @@
 }
 
 /* One case, on a sheet above the page; css shared by every page that can open one */
-/* the scrollbar goes, its room stays, so nothing moves sideways */
-html:has(.case-modal.is-open) {
+/* The page behind stands still, and the room of its scrollbar stays, so nothing moves sideways. The lock belongs on
+   the body, like the phone menu's: on html it makes the body a scrolling box of its own, and the sticky header,
+   which then sticks to that box, leaves the screen as soon as the page is scrolled. */
+body.case-open {
   overflow: hidden;
   padding-right: var(--scrollbar, 0px);
 }
@@ -338,23 +340,29 @@ html:has(.case-modal.is-open) {
 .case-sheet-count {
   display: none;
 }
-.case-sheet-text {
+/* The seller's words and our finding, in the case window and on the about page */
+.case-words {
   --case-avatar: 2.5rem;
   --case-hang: 1rem;
-  display: grid;
-  gap: 1.6rem 2.5rem;
-  padding: 1.4rem 1rem 0;
 }
-.case-sheet-text .case-said {
+.case-words .case-said {
   align-self: start;
   margin-top: 0;
 }
-.case-sheet-text .case-avatar {
+.case-words .case-avatar {
   border: 0;
   box-shadow: none;
 }
-.case-sheet-text .case-bubble {
+.case-words .case-bubble {
   box-shadow: none;
+}
+.case-words .gallery-detail-label {
+  margin-bottom: 0.25rem;
+}
+.case-sheet-text {
+  display: grid;
+  gap: 1.6rem 2.5rem;
+  padding: 1.4rem 1rem 0;
 }
 .case-sheet-text .case-sheet-finding {
   display: flex;
@@ -362,9 +370,6 @@ html:has(.case-modal.is-open) {
   align-items: flex-start;
   gap: 1.35rem;
   min-width: 0;
-}
-.case-sheet-text .gallery-detail-label {
-  margin-bottom: 0.25rem;
 }
 .case-sheet-text .case-note h3 {
   font-size: var(--font-size-md);
@@ -445,6 +450,10 @@ html:has(.case-modal.is-open) {
     z-index: 990;
     place-items: end stretch;
     overflow: hidden;
+  }
+  /* Between the white header and the light window a dark tint would only be a dirty line. */
+  .case-modal .case-modal-backdrop {
+    background: var(--color-bg);
   }
   .case-sheet {
     width: 100%;
