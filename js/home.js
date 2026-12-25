@@ -215,7 +215,7 @@
         var content = entry.item[currentLanguage()] || entry.item.lt;
         caseDetails[index].querySelector('.home-evidence-car').textContent = content.title;
         caseDetails[index].querySelector('.home-evidence-verdict').textContent = content.verdict;
-        caseButtons[index].setAttribute('aria-label', translate('home.evidence.case_aria', '{car}: nuslėpta {km} km')
+        caseButtons[index].setAttribute('aria-label', translate('home.evidence.case_aria', '{car}: rida atsukta {km} km')
           .replace('{car}', content.title)
           .replace('{km}', formatNumber(entry.hidden)));
       });

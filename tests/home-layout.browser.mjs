@@ -318,12 +318,12 @@ try {
   assert.deepEqual(grown.buttons, ['Atsukta 180 000', '+126 000', '+104 000'], 'Hero shows the three largest rollbacks');
   assert.equal(grown.pressed, '101');
   assert.equal(grown.car, template.lt.title);
-  assert.equal(grown.label, `${template.lt.title}: nuslėpta 180 000 km`);
+  assert.equal(grown.label, `${template.lt.title}: rida atsukta 180 000 km`);
 
   const grownEnglish = await figuresFor([...gallery.items, ...extra], 'en');
   assert.deepEqual(grownEnglish.tally, ['31 | published inspections', '16 | times we advised not to buy', '15 | times we advised buying', '5 | rolled-back odometers found']);
   assert.equal(grownEnglish.link, 'All 31 cases in the gallery');
-  assert.equal(grownEnglish.label, `${template.en.title}: 180,000 km hidden`);
+  assert.equal(grownEnglish.label, `${template.en.title}: mileage rolled back by 180,000 km`);
 
   const unavailable = await figuresFor(null, 'en');
   assert.deepEqual(unavailable.tally, ['27 | published inspections', '15 | times we advised not to buy', '12 | times we advised buying', '4 | rolled-back odometers found'], 'HTML figures remain when gallery.json cannot load');

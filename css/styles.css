@@ -1483,6 +1483,95 @@ p {
   line-height: var(--line-height-snug);
 }
 
+/* Withdrawing from a contract: the fields and the cards of booking, in one narrow column */
+.withdrawal .container > section {
+  max-width: 38rem;
+  margin-inline: auto;
+}
+
+.withdrawal h2 {
+  font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.withdrawal .booking-step {
+  margin-top: 1.6rem;
+}
+
+.withdrawal .booking-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.withdrawal .booking-submit {
+  margin-top: 1.1rem;
+}
+
+.withdrawal-help {
+  margin-top: 0.45rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+.withdrawal .withdrawal-more {
+  display: inline-block;
+  padding-block: 0.7rem;
+  font-weight: 500;
+}
+
+.withdrawal-values {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.1rem;
+}
+
+.withdrawal-values dt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+.withdrawal-values dd {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.withdrawal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.4rem;
+}
+
+.withdrawal-second {
+  min-height: 54px;
+  margin-top: 1.1rem;
+  padding-inline: 1rem;
+  color: #0066cc;
+  font-size: 1rem;
+}
+
+.withdrawal .booking-intro :is(a, strong) {
+  color: var(--color-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 559px) {
+  .withdrawal .btn {
+    width: 100%;
+  }
+
+  .withdrawal-second {
+    margin-top: 0;
+  }
+}
+
 /* --------------------------------------------------------------------------
    15. FOOTER
    -------------------------------------------------------------------------- */
@@ -4891,8 +4980,13 @@ html:has(.booking-page) body {
 }
 
 @media (max-width: 939px) {
+  /* On the smallest phones the words take two lines. */
   .booking-submit {
     justify-self: stretch;
+    padding-inline: 1.1rem;
+    white-space: normal;
+    line-height: 1.3;
+    text-wrap: balance;
   }
 
   /* Room for the bar under the footer's last line. */

@@ -19,7 +19,7 @@ assert.deepEqual(await leftovers(made), [], 'These folders belong to cases that 
 /* ---------- Every page, in both languages ---------- */
 const { items } = JSON.parse(await read('data/gallery.json'));
 const pairs = [...(await read('sitemap.xml')).matchAll(/<loc>([^<]*)<\/loc>[\s\S]*?hreflang="lt" href="([^"]*)"[\s\S]*?hreflang="en" href="([^"]*)"/g)].map(([, ...addresses]) => addresses.map(address => address.slice(SITE.length)));
-const addresses = [...new Set([...PAGES.map(page => page.address), ...pairs.flat(), '/en/privacy-policy/', '/en/terms/'])];
+const addresses = [...new Set([...PAGES.map(page => page.address), ...pairs.flat(), '/en/privacy-policy/', '/en/terms/', '/en/withdrawal/'])];
 assert.equal(addresses.length, 2 * (PAGES.length + items.length), 'Every page and every case has an address in both languages');
 const seen = { title: new Map(), description: new Map() }, schema = {}, links = new Set();
 for (const address of addresses) {

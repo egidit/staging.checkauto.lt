@@ -68,6 +68,9 @@ async function open({ query = '', lang = 'lt', replies = [], slots = freeTimes, 
   if (storage) await page.addInitScript(value => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('checkauto-booking-operation', value); sessionStorage.setItem('seeded', '1'); } }, storage);
   if (visit) await page.addInitScript(value => { if (!sessionStorage.getItem('checkauto-visit')) sessionStorage.setItem('checkauto-visit', value); }, JSON.stringify(visit));
   if (before) await page.addInitScript(before);
+  /* The test tool scrolls to what it is about to click. With the site's smooth scrolling Safari's engine glides there and the click lands beside
+     it, which never happens to a finger; the page's own moves stay smooth. */
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.scrollBehavior = 'auto'; }));
   await page.goto(base + '/kontaktai/' + query);
   if (lang !== 'lt') await page.evaluate(lang => window.checkautoI18n.setLanguage(lang), lang);
   const step = async number => {
@@ -105,6 +108,7 @@ async function open({ query = '', lang = 'lt', replies = [], slots = freeTimes, 
       await page.fill('#contact-phone', phone);
       await page.fill('#contact-email', email);
       await page.locator('[data-terms-consent]').check();
+      await page.locator('[data-early-service-consent]').check();
     },
     send: () => page.locator('[data-contact-form-submit]').click(),
   };
@@ -178,7 +182,8 @@ const tests = {
     assert.deepEqual(rest, {
       slotId: 'full_inspection-a', serviceCode: 'full_inspection', name: 'Vardas Pavardė', email: 'a@example.com', phone: '+370 600 00000',
       vehicle: 'Volkswagen Passat, 2016', vehicleLocation: 'Vilnius, Ukmergės g. 1', listingUrl: 'https://example.com/a?b=1', message: 'Pastaba', website: '',
-      pageUrl: base + '/kontaktai/', language: 'lt', termsAccepted: true, termsTextVersion: 'terms-2026-10-20.2', privacyAccepted: true, privacyTextVersion: 'privacy-2026-12-24',
+      pageUrl: base + '/kontaktai/', language: 'lt', termsAccepted: true, termsTextVersion: 'terms-2026-12-25', privacyAccepted: true, privacyTextVersion: 'privacy-2026-12-25',
+      earlyServiceConsent: true, earlyServiceConsentTextVersion: 'early-service-consent-2026-10-19',
       marketingConsent: true, marketingConsentTextVersion: 'booking-form-2026-07-02',
     });
     assert.equal(await operation(page), null, 'A finished booking leaves nothing to recover');
@@ -271,7 +276,7 @@ const tests = {
       await send();
       await page.locator('[data-contact-form-status]').getByText(message, { exact: true }).waitFor();
       assert.equal(Boolean(await operation(page)), isRecoverable, message);
-      assert.equal(await page.locator('[data-contact-form-submit]').innerText(), 'Rezervuoti laiką');
+      assert.equal(await page.locator('[data-contact-form-submit]').innerText(), 'Rezervuoti ir mokėti po patikros');
       await page.locator('[data-contact-form-submit]:enabled').waitFor();
     }
     await send();
@@ -469,13 +474,18 @@ const tests = {
     await page.keyboard.press('Enter');
     await step(4);
     await send();
-    assert.deepEqual(await errors(), ['Įveskite vardą ir pavardę.', 'Įveskite telefono numerį.', 'Įveskite el. pašto adresą.', 'Sutikite su taisyklėmis ir privatumo politika.']);
+    assert.deepEqual(await errors(), ['Įveskite vardą ir pavardę.', 'Įveskite telefono numerį.', 'Įveskite el. pašto adresą.', 'Sutikite su taisyklėmis ir privatumo politika.', 'Pažymėkite, kad prašote paslaugos pasirinktu laiku.']);
     assert.equal(posts(requests).length, 0);
     for (const [phone, isValid] of [['1234567', false], ['abcdefgh', false], ['a@example.com', false], ['+370 600 00000', true], ['(8-600) 00 000', true], ['860000000', true]]) {
       await page.fill('#contact-phone', phone);
       assert.equal((await errors()).includes('Įveskite tinkamą telefono numerį.'), !isValid, phone);
     }
     await introduce();
+    await page.locator('[data-early-service-consent]').uncheck();
+    await send();
+    assert.deepEqual(await errors(), ['Pažymėkite, kad prašote paslaugos pasirinktu laiku.'], 'The request to begin within 14 days cannot be passed over');
+    assert.equal(posts(requests).length, 0);
+    await page.locator('[data-early-service-consent]').check();
     assert.deepEqual(await errors(), []);
     await send();
     await page.locator('[data-booking-done]').waitFor();
@@ -611,7 +621,7 @@ const tests = {
     await step(4);
     assert.deepEqual(await answers(), before);
     assert.equal(await summary(page), inSummary);
-    assert.equal(await page.locator('[data-terms-consent]').isChecked(), false, 'Consents are given anew');
+    for (const consent of ['terms', 'early-service']) assert.equal(await page.locator(`[data-${consent}-consent]`).isChecked(), false, 'Consents are given anew');
     await page.locator('a[href="/taisykles-ir-salygos/"]').first().evaluate(link => { link.removeAttribute('target'); link.click(); });
     await page.waitForURL('**/taisykles-ir-salygos/');
     await page.goBack();

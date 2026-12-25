@@ -22,6 +22,16 @@ It writes everything that is made from other files, so that the site can be read
 Change the files on the right, never the made ones: they are written over. In the Lithuanian pages, what stands between
 `<!-- name: tools/pages.mjs -->` and `<!-- /name -->` is made too.
 
+## Legal texts
+
+- The terms and the privacy policy are written in `taisykles-ir-salygos/`, `privatumo-politika/` and, in English, `lang/en/terms.json` and
+  `lang/en/privacy.json`. After a change of meaning, give the document a new version in both languages and in `js/contact-form.js`:
+  it is saved with every booking.
+- The words next to the tick for beginning within 14 days are kept in `data/legal-consents.json`, version by version, as evidence.
+- `sutarties-atsisakymas/` is the page for withdrawing from a contract (Civil Code, Article 6.228-10). It sends the statement to the
+  function `contract-withdrawal` of the booking system; while that does not answer, it prepares an email instead.
+- Photos changed by AI carry `"ai": true` in `data/gallery.json`, which shows a note on them (AI Act, Article 50).
+
 ## After a new version is on checkauto.lt
 
 ```bash

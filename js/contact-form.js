@@ -14,9 +14,11 @@
 
   var BOOKING_ENDPOINT = 'https://ddhhhieitupjixynjrry.supabase.co/functions/v1/public-booking';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_E-TFw7kuSofnw-xDmBk54w_0Ld0HTyC';
-  var TERMS_TEXT_VERSION = 'terms-2026-10-20.2';
-  var PRIVACY_TEXT_VERSION = 'privacy-2026-12-24';
+  var TERMS_TEXT_VERSION = 'terms-2026-12-25';
+  var PRIVACY_TEXT_VERSION = 'privacy-2026-12-25';
   var MARKETING_CONSENT_TEXT_VERSION = 'booking-form-2026-07-02';
+  /* The exact words stand in /data/legal-consents.json, as evidence. New words need a new version there and here. */
+  var EARLY_SERVICE_CONSENT_TEXT_VERSION = 'early-service-consent-2026-10-19';
 
   var MESSAGES = {
     lt: {
@@ -60,6 +62,7 @@
       loadingSlots: 'Kraunami galimi laikai...',
       chooseSlot: 'Pasirinkite vieną iš galimų laikų.',
       chooseLegal: 'Sutikite su taisyklėmis ir privatumo politika.',
+      chooseEarlyService: 'Pažymėkite, kad prašote paslaugos pasirinktu laiku.',
       nameRequired: 'Įveskite vardą ir pavardę.',
       phoneRequired: 'Įveskite telefono numerį.',
       phoneInvalid: 'Įveskite tinkamą telefono numerį.',
@@ -124,6 +127,7 @@
       loadingSlots: 'Loading available times...',
       chooseSlot: 'Choose one available time.',
       chooseLegal: 'Accept the Terms and Conditions and acknowledge the Privacy Policy.',
+      chooseEarlyService: 'Confirm that you request the service at the selected time.',
       nameRequired: 'Enter your full name.',
       phoneRequired: 'Enter your phone number.',
       phoneInvalid: 'Enter a valid phone number.',
@@ -482,6 +486,7 @@
     var locationInput = find('[data-booking-location]');
     var noteInput = document.getElementById('contact-message');
     var termsConsent = find('[data-terms-consent]');
+    var earlyServiceConsent = find('[data-early-service-consent]');
     var submitButton = find('[data-contact-form-submit]');
     var submitLabel = find('[data-contact-submit-label]');
     var statusEl = find('[data-contact-form-status]');
@@ -493,7 +498,7 @@
     var stepControls = {
       1: [townSelect],
       3: [vehicleInput, addressInput],
-      4: ['contact-name', 'contact-phone', 'contact-email'].map(function (id) { return document.getElementById(id); }).concat(termsConsent)
+      4: ['contact-name', 'contact-phone', 'contact-email'].map(function (id) { return document.getElementById(id); }).concat(termsConsent, earlyServiceConsent)
     };
 
     var openStep = 1;
@@ -1103,6 +1108,7 @@
       if (control === townSelect) return 'townRequired';
       if (control === addressInput) return 'locationRequired';
       if (control === termsConsent) return 'chooseLegal';
+      if (control === earlyServiceConsent) return 'chooseEarlyService';
       if (control.id === 'contact-phone') return isEmpty ? 'phoneRequired' : 'phoneInvalid';
       if (control.id === 'contact-email') return isEmpty ? 'emailRequired' : 'emailInvalid';
       return 'nameRequired';
@@ -1428,6 +1434,7 @@
       try {
         var formData = new FormData(form);
         var termsAccepted = formData.get('termsConsent') === 'on';
+        var earlyServiceAccepted = formData.get('earlyServiceConsent') === 'on';
         var marketingAccepted = formData.get('marketingConsent') === 'on';
         var payload = {
           slotId: selectedSlotInput.value,
@@ -1446,6 +1453,8 @@
           termsTextVersion: TERMS_TEXT_VERSION,
           privacyAccepted: termsAccepted,
           privacyTextVersion: PRIVACY_TEXT_VERSION,
+          earlyServiceConsent: earlyServiceAccepted,
+          earlyServiceConsentTextVersion: EARLY_SERVICE_CONSENT_TEXT_VERSION,
           marketingConsent: marketingAccepted,
           marketingConsentTextVersion: MARKETING_CONSENT_TEXT_VERSION
         };

@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { base, finish, open, phone, press, root, setLanguage, until } from './site.mjs';
 
-const TRANSLATED = ['/', '/paslaugos/', '/galerija/', '/apie/', '/duk/', '/kontaktai/', '/privatumo-politika/', '/taisykles-ir-salygos/', '/404.html'];
+const TRANSLATED = ['/', '/paslaugos/', '/galerija/', '/apie/', '/duk/', '/kontaktai/', '/privatumo-politika/', '/taisykles-ir-salygos/', '/sutarties-atsisakymas/', '/404.html'];
 const PAGES = [...TRANSLATED, '/unsubscribe/'];
 const text = value => value.replace(/\s+/g, ' ').trim();
 const kept = page => page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookies: document.cookie }));
@@ -213,6 +213,9 @@ async function policy() {
     const version = code.match(new RegExp(`${name}_TEXT_VERSION = '([^']+)'`))[1];
     for (const file of files) assert.ok((await read(file)).includes(version), `${file} is ${version}`);
   }
+  /* The words that were agreed to are kept as evidence, version by version. */
+  const kept = JSON.parse(await read('data/legal-consents.json'))[code.match(/EARLY_SERVICE_CONSENT_TEXT_VERSION = '([^']+)'/)[1]];
+  assert.ok((await read('kontaktai/index.html')).includes(`>${kept.lt}<`) && (await read('en/booking/index.html')).includes(`>${kept.en}<`), 'The request to begin within 14 days is written as in data/legal-consents.json');
 }
 
 await Promise.all([nothingToAsk(), language(), town(), menu(), blocked(), missingFile(), policy()]);

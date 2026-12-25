@@ -248,7 +248,8 @@ window.checkautoPage = (function () {
       captions: l.photos || [],
       plate: x.plate || '',
       vin: x.vin || '',
-      company: x.company || ''
+      company: x.company || '',
+      ai: x.ai === true
     };
   }
   const early = window.checkautoEarly || {}; // the gallery asks for the cases before this script has arrived
@@ -600,7 +601,7 @@ window.checkautoPage = (function () {
   const photoAlt = (c, k) => (k ? caption(c, k) && `${c.title}: ${caption(c, k)}` : c.title + plate(c, true));
   /* Under the car's name: the four photos, beginning with the given one, and the conversation */
   const album = (c, first = 0, attrs = () => '') =>
-    `<div class="case-sheet-count" aria-hidden="true">1 / 4</div><div class="case-sheet-photos" role="group" aria-label="${esc(t('cases.photos', 'Nuotraukos'))}">${[first, ...[0, 1, 2, 3].filter(k => k !== first)].map((k, n) => `<button type="button" data-p="${k}"${n ? '' : ' class="is-front"'} aria-label="${esc(photoLabel(c, k))}">${photo(c, k, attrs(k), photoAlt(c, k))}</button>`).join('')}</div>`;
+    `<div class="case-sheet-count" aria-hidden="true">1 / 4</div>${c.ai ? `<p class="case-sheet-ai">${esc(t('cases.ai', 'Nuotraukos apdorotos DI'))}</p>` : ''}<div class="case-sheet-photos" role="group" aria-label="${esc(t('cases.photos', 'Nuotraukos'))}">${[first, ...[0, 1, 2, 3].filter(k => k !== first)].map((k, n) => `<button type="button" data-p="${k}"${n ? '' : ' class="is-front"'} aria-label="${esc(photoLabel(c, k))}">${photo(c, k, attrs(k), photoAlt(c, k))}</button>`).join('')}</div>`;
   const talk = c => {
     const { shown, actual } = c.odo || {},
       figures = c.odo

@@ -42,6 +42,7 @@
     "photo_detail": "Detail photo {n} of 3",
     "photo_car": "Photo of the car",
     "plate": "number plate {plate}",
+    "ai": "Photos edited with AI",
     "previous": "Previous",
     "next": "Next",
     "position": "{i} of {n}",

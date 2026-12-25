@@ -29,7 +29,8 @@ export const PAGES = [
   { address: '/duk/', words: 'faq', main: true },
   { address: '/kontaktai/', words: 'contact', main: true },
   { address: '/privatumo-politika/', words: 'privacy' },
-  { address: '/taisykles-ir-salygos/', words: 'terms' }
+  { address: '/taisykles-ir-salygos/', words: 'terms' },
+  { address: '/sutarties-atsisakymas/', words: 'withdrawal' }
 ];
 /* Pages with one address, whose header, footer and versions are kept up to date all the same */
 const OTHERS = ['404.html', 'unsubscribe/index.html', 'kainos/index.html'];
@@ -296,7 +297,7 @@ function data(kind, { lang, address, title, description, html, items, site }) {
     contact: () => [way([say.contact, '/kontaktai/']), business, page('ContactPage', say.contactPage)],
     case(item) {
       const [name, ...rest] = item.title.split(', '), year = rest.pop(), car = `${SITE}${address}#car`;
-      const pictures = item.photos.map((photo, k) => ({ '@type': 'ImageObject', contentUrl: SITE + photo, caption: site.photoAlt(item, k) || item.title, creditText: 'checkauto.lt', copyrightNotice: 'checkauto.lt', creator: { '@type': 'Organization', name: 'checkauto.lt' } }));
+      const pictures = item.photos.map((photo, k) => ({ '@type': 'ImageObject', contentUrl: SITE + photo, caption: site.photoAlt(item, k) || item.title, creditText: 'checkauto.lt', copyrightNotice: 'checkauto.lt', creator: { '@type': 'Organization', name: 'checkauto.lt' }, ...(item.ai && { digitalSourceType: 'https://schema.org/CompositeWithTrainedAlgorithmicMediaDigitalSource' }) }));
       return [
         way([say.gallery, '/galerija/'], [item.title, item.page]), business,
         page('WebPage', title.replace(/ \| checkauto\.lt$/, ''), { description, primaryImageOfPage: pictures[0], about: { '@id': car }, mainEntity: { '@id': `${SITE}${address}#report` } }),

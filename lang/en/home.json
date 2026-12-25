@@ -22,10 +22,10 @@
       "case9_car": "Volkswagen Passat, 2.0 TDI, 2015",
       "case3_car": "Volkswagen Passat, 2.0 TDI, 2015",
       "case12_car": "BMW 5, 520d, 2012",
-      "case9_aria": "Volkswagen Passat, 2.0 TDI, 2015: 126,000 km hidden",
-      "case3_aria": "Volkswagen Passat, 2.0 TDI, 2015: 104,000 km hidden",
-      "case12_aria": "BMW 5, 520d, 2012: 38,000 km hidden",
-      "case_aria": "{car}: {km} km hidden",
+      "case9_aria": "Volkswagen Passat, 2.0 TDI, 2015: mileage rolled back by 126,000 km",
+      "case3_aria": "Volkswagen Passat, 2.0 TDI, 2015: mileage rolled back by 104,000 km",
+      "case12_aria": "BMW 5, 520d, 2012: mileage rolled back by 38,000 km",
+      "case_aria": "{car}: mileage rolled back by {km} km",
       "rolled_back": "Hidden {km}"
     },
     "tally": {

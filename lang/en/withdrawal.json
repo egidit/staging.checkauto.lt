@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "title": "Withdraw from a contract within 14 days | checkauto.lt",
+    "description": "Booked an inspection online and changed your mind? Withdraw from the contract within 14 days: fill in a short form and get the acknowledgement by email."
+  },
+  "withdrawal": {
+    "title": "Withdraw from contract",
+    "intro": "You can withdraw within 14 days of your visit being confirmed, without giving a reason. Once the inspection has been carried out and its result given to you, this right is gone.",
+    "name": "Full name",
+    "name_error": "Enter your full name.",
+    "name_example": "Jane Smith",
+    "booking": "Booking number",
+    "booking_error": "Enter the booking number, or the car and the date of the visit.",
+    "booking_help": "No number? Enter the car and the visit date.",
+    "email": "Email",
+    "email_hint": "(we will send the acknowledgement here)",
+    "email_error": "Enter a valid email address.",
+    "email_example": "name@example.com",
+    "submit": "Withdraw from contract",
+    "later": "Just need another time?",
+    "more": "More about this right",
+    "check": "Is everything correct?",
+    "statement": "I hereby give notice that I withdraw from my contract for the provision of car inspection services.",
+    "confirm": "Confirm withdrawal",
+    "change": "Change",
+    "sending": "Sending…",
+    "done": "You have withdrawn from the contract",
+    "received": "We received your statement on",
+    "sent_to": "The acknowledgement is on its way to",
+    "refund": "If you have already paid, we will refund you within 14 days at the latest.",
+    "mail_title": "One step left: send the statement",
+    "mail_text": "We have prepared an email. Send it to",
+    "mail_after": "and we will reply with an acknowledgement.",
+    "mail_open": "Open the email",
+    "copy": "Copy the statement",
+    "copied": "Copied",
+    "mail_subject": "Withdrawal from contract"
+  }
+}

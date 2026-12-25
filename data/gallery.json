@@ -19,7 +19,7 @@
     "                 \"actual\" – tikroji rida, užfiksuota valdymo blokuose, km.",
     "                 Pvz.: \"odometer\": { \"shown\": 202000, \"actual\": 328000 },",
     "                 Jei prietaisų skydelio rida nežinoma, rašykite \"shown\": null.",
-    "                 Toks atvejis įskaičiuojamas į atsuktų ridų skaičių, bet ne į didžiausią nuslėptą ridą.",
+    "                 Toks atvejis įskaičiuojamas į atsuktų ridų skaičių, bet ne į didžiausią ridos skirtumą.",
     "                 Skaičius rašykite be kabučių ir be tarpų: 202000, ne \"202 000\".",
     "",
     "  NEPRIVALOMI LAUKAI (be jų kortelė taip pat veikia):",
@@ -28,6 +28,10 @@
     "  \"plate\", \"vin\", \"company\" – valstybinis numeris, VIN kodas ir įmonės pavadinimas, jei nuotraukose jie aiškiai matyti.",
     "                Puslapyje nerodoma: įrašoma į nuotraukų aprašymus ir automobilio duomenis, kad ieškantieji pagal numerį rastų šį atvejį.",
     "                Rašykite tik tai, dėl ko esate visiškai tikri: suklydus vienu ženklu, atvejis būtų priskirtas svetimam automobiliui.",
+    "                Jei savininkas ar įmonė paprašo pašalinti, ištrinkite šiuos laukus ir paslėpkite numerį nuotraukoje – tai pažadėta Privatumo politikos 4.7 dalyje.",
+    "  \"ai\"        – true, jei nuotraukas keitė dirbtinis intelektas (matomas Gemini ženklas, iškraipyti užrašai). Prie nuotraukų rodoma pastaba:",
+    "                to reikalauja ES dirbtinio intelekto akto 50 straipsnis. Įkėlę tikras nuotraukas, lauką ištrinkite.",
+    "                Neapdorotų nuotraukų visada išsaugokite originalus – jei kas ginčytų radinį, jie yra įrodymas.",
     "  \"spot\"      – radinys, rodomas prie automobilio puslapyje „Paslaugos“. \"at\" – vieta: \"paint\", \"brakes\", \"mileage\",",
     "                \"dash\", \"radar\" arba \"battery\"; \"photo\" – detalės nuotrauka (1–3); \"lt\" ir \"en\" – trumpas pavadinimas.",
     "                Kiekvienai vietai rodomas pirmas sąraše jai pažymėtas atvejis.",
@@ -61,7 +65,7 @@
     "PAGRINDINIS PUSLAPIS:",
     "  Skaičiai pagrindiniame puslapyje skaičiuojami automatiškai iš šio failo:",
     "  paskelbtų patikrų skaičius (visi įrašai), kiek kartų patarėme nepirkti (\"recommended\": false),",
-    "  kiek kartų radome atsuktą ridą (kategorija \"mileage\") ir didžiausia nuslėpta rida (\"actual\" − \"shown\").",
+    "  kiek kartų radome atsuktą ridą (kategorija \"mileage\") ir didžiausias ridos skirtumas (\"actual\" − \"shown\").",
     "  Trys didžiausi ridos atsukimo atvejai rodomi pirmoje pagrindinio puslapio kortelėje.",
     "  Galerijos antraštė ir puslapio „Apie“ skaičiai (kiek kartų patarėme nepirkti ir kiek – pirkti) taip pat skaičiuojami automatiškai.",
     "  Programuotojui: node tests/gallery-data.mjs patikrina šį failą ir atsarginius skaičius index.html, galerija/index.html bei apie/index.html failuose.",
@@ -530,6 +534,7 @@
       "image": "/assets/images/h1.jpg",
       "imageAvailable": true,
       "recommended": true,
+      "ai": true,
       "key": 1,
       "lt": {
         "tag": "Kėbulas",
@@ -556,6 +561,7 @@
       "image": "/assets/images/h2.jpg",
       "imageAvailable": true,
       "recommended": false,
+      "ai": true,
       "key": 3,
       "lt": {
         "tag": "Elektronika",
@@ -582,6 +588,7 @@
       "image": "/assets/images/h3.jpg",
       "imageAvailable": true,
       "recommended": false,
+      "ai": true,
       "key": 2,
       "spot": {"at": "radar", "photo": 1, "lt": "Avarinio stabdymo sistemos gedimas", "en": "Emergency braking system fault"},
       "lt": {
@@ -609,6 +616,7 @@
       "image": "/assets/images/h4.jpg",
       "imageAvailable": true,
       "recommended": true,
+      "ai": true,
       "key": 3,
       "lt": {
         "tag": "Elektronika",
@@ -670,7 +678,7 @@
         "title": "Peugeot 508, 2.0 BlueHDi, 2019",
         "headline": "Prancūzijoje dirbo taksi",
         "seller": "Pirktas iš Prancūzijos, naudotas asmeniniams tikslams, puikios būklės.",
-        "found": "Automobilio praeitis buvo nuslėpta: dokumentuose užfiksuota, kad Prancūzijoje jis eksploatuotas kaip komercinis taksi („Armance Taxi Services“). Taip pat aptikome atšokusius kėbulo elementus ties sparnu, buferio nesutapimų ir stipresnį porankio bei salono dėvėjimąsi.",
+        "found": "Automobilio praeitis kitokia, nei teigta: dokumentuose užfiksuota, kad Prancūzijoje jis eksploatuotas kaip komercinis taksi („Armance Taxi Services“). Taip pat aptikome atšokusius kėbulo elementus ties sparnu, buferio nesutapimų ir stipresnį porankio bei salono dėvėjimąsi.",
         "verdict": "Nerekomenduota pirkti",
         "photos": ["prancūziškas dokumentas: „Armance Taxi Services“, numeris FD-441-NN, VIN VR3FHEHZRKY008796", "susidėvėjęs porankis", "atšokęs kėbulo elementas ties sparnu"]
       },
@@ -679,7 +687,7 @@
         "title": "Peugeot 508, 2.0 BlueHDi, 2019",
         "headline": "Used as a taxi in France",
         "seller": "Bought from France, used privately, excellent condition.",
-        "found": "The car’s past had been hidden: the documents show that it was operated as a commercial taxi in France (“Armance Taxi Services”). We also found body trim that has come loose near the wing, a misaligned bumper, and heavier wear on the armrest and interior.",
+        "found": "The car’s past is not what was claimed: the documents show that it was operated as a commercial taxi in France (“Armance Taxi Services”). We also found body trim that has come loose near the wing, a misaligned bumper, and heavier wear on the armrest and interior.",
         "verdict": "Not recommended",
         "photos": ["a French document: Armance Taxi Services, number plate FD-441-NN, VIN VR3FHEHZRKY008796", "a worn armrest", "a body part standing out by the wing"]
       }
@@ -767,7 +775,7 @@
     {
       "id": 26,
       "category": "body",
-      "image": "/assets/images/vpskibiras.jpg",
+      "image": "/assets/images/corolla_1.jpg",
       "imageAvailable": true,
       "recommended": true,
       "plate": "GH 053 PJ",
@@ -794,7 +802,7 @@
     {
       "id": 27,
       "category": "body",
-      "image": "/assets/images/skodasudas.jpg",
+      "image": "/assets/images/rapid_1.jpg",
       "imageAvailable": true,
       "recommended": true,
       "plate": "MZE 522",
