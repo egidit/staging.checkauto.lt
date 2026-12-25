@@ -416,6 +416,8 @@
     });
   });
 
+  /* Every view begins at its top. Otherwise the browser would scroll back to where the button was, past "Vizitas atšauktas". */
+  try { history.scrollRestoration = 'manual'; } catch (_) {}
   window.addEventListener('popstate', function (event) {
     if (ignoreBack) { ignoreBack = false; return; }
     if (!visit) return;

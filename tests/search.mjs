@@ -61,6 +61,9 @@ for (const address of addresses) {
 }
 for (const link of links) assert.ok(await exists(fileOf(link)), `A link leads to ${link}, which is not there`);
 for (const file of ['404.html', 'unsubscribe/index.html', 'vizitas/index.html', 'en/visit/index.html']) assert.match(await read(file), /<meta name="robots" content="noindex/, `${file} is not for search engines`);
+/* A script or style without its version would stay in browsers in an old copy. */
+for (const file of new Set([...pairs.flat().map(fileOf), '404.html', 'unsubscribe/index.html', 'vizitas/index.html', 'en/visit/index.html'])) assert.deepEqual((await read(file)).match(/"\/(?:js|css)\/[\w./-]+\.(?:js|css)"/g), null, `${file}: every script and style has a version`);
+
 assert.match(await read('kainos/index.html'), /http-equiv="refresh" content="0; url=\/paslaugos\/"/, 'The old prices page leads to the services');
 
 /* ---------- The gallery and the cases say in plain text what a visitor sees ---------- */

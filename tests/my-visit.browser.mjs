@@ -112,6 +112,33 @@ async function cancel() {
   await context.close();
 }
 
+/* ---------- On a low screen the news is in sight, wherever the button was ---------- */
+async function inSight() {
+  const { page, context, on, press } = await visit(`/vizitas/?v=${KEY}`, {}, { ...phone, viewport: { width: 390, height: 520 } });
+  const seen = selector => until(page, selector => { const { top, bottom } = document.querySelector(selector).getBoundingClientRect(); return scrollY === 0 && top >= 0 && bottom <= innerHeight; }, selector);
+  const scrolled = () => page.evaluate(() => scrollY > 40);
+  await on('visit');
+  await press('[data-visit-change]');
+  await seen('#visit-change-title');
+  await page.locator('.booking-time').first().click();
+  await press('[data-visit-move]');
+  await on('visit');
+  await page.waitForTimeout(300);
+  await seen('[data-visit-news]');
+  await press('[data-visit-cancel]');
+  await seen('#visit-cancel-title');
+  await page.goBack();
+  await seen('#visit-title');
+  await press('[data-visit-cancel]');
+  await page.locator('[data-visit-cancel-yes]').scrollIntoViewIfNeeded();
+  await press('[data-visit-cancel-yes]');
+  await until(page, () => document.querySelector('#visit-title').textContent === 'Vizitas atšauktas');
+  await page.waitForTimeout(300);
+  await seen('#visit-title');
+  assert.equal(await scrolled(), false);
+  await context.close();
+}
+
 /* ---------- What can get in the way ---------- */
 async function trouble() {
   const { page, context, state, on, press, read } = await visit(`/vizitas/?v=${KEY}`);
@@ -238,6 +265,6 @@ async function around() {
 }
 
 await assertTranslated('vizitas/index.html', 'my-visit', ['my-visit.js']);
-const parts = { move, cancel, trouble, find, states, around }, only = process.argv[2];
+const parts = { move, cancel, inSight, trouble, find, states, around }, only = process.argv[2];
 await Promise.all(Object.entries(parts).filter(([name]) => !only || name === only).map(([, part]) => part()));
 await finish('Passed: changing the time and cancelling from the email’s link and with number and address, every state of a visit, lost connections and taken times, LT/EN, 320–1440px.');
