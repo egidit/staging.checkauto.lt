@@ -108,14 +108,15 @@ async function onPhone() {
   await page.waitForTimeout(900);
   const opened = await page.evaluate(() => {
     const box = selector => document.querySelector(selector).getBoundingClientRect();
-    const book = box('.header-book'), sheet = box('.case-sheet'), name = box('.case-sheet h2'), verdict = box('.case-sheet-verdict'), close = box('.case-sheet-close');
+    const book = box('.header-book'), sheet = box('.case-sheet'), name = box('.case-sheet h2'), close = box('.case-sheet-close');
     return {
       underHeader: sheet.top >= box('.site-header').bottom,
       bookingInReach: document.elementFromPoint(book.left + book.width / 2, book.top + book.height / 2)?.className.includes('header-book'),
-      verdictBesideName: verdict.top < name.bottom && verdict.left >= name.right && verdict.right <= close.left,
+      nameInFull: name.right <= close.left && document.querySelector('.case-sheet h2').scrollWidth <= Math.ceil(name.width),
+      adviceOnce: document.querySelectorAll('.case-sheet .advice').length === 1,
     };
   });
-  assert.deepEqual(opened, { underHeader: true, bookingInReach: true, verdictBesideName: true }, 'A case opens under the header and starts with the verdict');
+  assert.deepEqual(opened, { underHeader: true, bookingInReach: true, nameInFull: true, adviceOnce: true }, 'A case opens under the header, and says our advice once');
   assert.equal(await page.locator('.case-sheet-count').innerText(), '1 / 4');
   await assertConversation(page, '.case-sheet', '.case-sheet-photos', 'Phone: the conversation stands under the photos');
   await page.locator('.case-sheet-photos').evaluate(row => row.scrollTo({ left: row.scrollWidth, behavior: 'instant' }));

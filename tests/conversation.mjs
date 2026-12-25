@@ -13,7 +13,7 @@ export async function assertConversation(page, root, photos, name) {
     return {
       names: near(sellersName.left, seller[1].left) && near(ourName.right, us[1].right) && [[sellersName, seller], [ourName, us]].every(([name, [picture]]) => name.top >= picture.top - 1 && name.bottom < picture.bottom),
       onlyWords: !element.querySelector('.case-bubble :is(h2, h3, h4, strong)'),
-      advice: !!element.querySelector('.case-said--ours .case-bubble > :is(.case-verdict, .advice):last-child'),
+      advice: !!element.querySelector('.case-said--ours .case-bubble > :is(.case-verdict, .advice):last-child')?.getClientRects().length,
       width: [...element.querySelectorAll('.case-bubble p')].every(words => {
         /* as wide as the words; as wide as the row only when they need more than one line */
         const said = words.closest('.case-said'), bubble = box(words.closest('.case-bubble')), row = Math.min(544, box(said).width - box(said.querySelector('.case-avatar')).width - parseFloat(getComputedStyle(said).columnGap));

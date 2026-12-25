@@ -269,9 +269,6 @@ body.case-open {
   font-weight: 500;
   letter-spacing: -0.01em;
 }
-.case-sheet-verdict {
-  display: none;
-}
 .case-sheet-close {
   position: absolute;
   z-index: 3;
@@ -465,24 +462,14 @@ body.case-open {
     height: calc(100dvh - var(--header-height) - 0.5rem);
     border-radius: 26px 26px 0 0;
   }
-  /* The name on the left, what we advised beside it. The top is also the handle that pulls the window down,
-     and without touch-action the browser takes a finger's pull for itself. */
+  /* The top is also the handle that pulls the window down, and without touch-action the browser takes a finger's pull for itself. */
   .case-sheet header {
-    flex-wrap: nowrap;
-    justify-content: space-between;
     padding: 1.3rem 4.4rem 0.8rem 1.15rem;
     touch-action: none;
   }
   .case-sheet h2 small {
     display: block;
     margin-top: 0.1rem;
-  }
-  .case-sheet-text .case-bubble > .advice {
-    display: none;
-  }
-  .case-sheet-verdict {
-    display: block;
-    flex: none;
   }
   .case-sheet header::before {
     content: '';
