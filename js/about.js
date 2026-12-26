@@ -1,386 +1,405 @@
+// The about page: a listing next to its inspection, the scale of verdicts and the cases behind them.
 (function () {
   'use strict';
   const {
     $,
     $$,
-    calm,
+    prefersReducedMotion,
     t,
     plural,
-    speak,
+    onLanguage,
     clamp,
-    mix,
-    smooth,
-    nb,
-    money,
-    esc,
+    lerp,
+    smoothstep,
+    keepTogether,
+    formatMoney,
+    escapeHtml,
     spring,
-    tick,
-    seen,
+    onEachFrame,
+    onceVisible,
     odometer,
-    cases,
-    photo,
+    loadCases,
+    photoHtml,
     cutPhotos,
-    onPrice,
-    verdict,
-    said,
-    answered,
+    onPriceChange,
+    verdictLabel,
+    sellerMessage,
+    ourMessage,
     sheet,
     deck
   } = checkautoPage;
-  /* The parts below are written again when the language changes; what the old ones left running is stopped first. */
-  let undo = [];
-  const chip = yes => verdict(yes, yes ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'));
+  // The parts below are written again when the language changes; the cleanups stop what the old ones left running.
+  let cleanups = [];
+  const verdictChip = isAdvised => verdictLabel(isAdvised, isAdvised ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'));
 
-  /* ---------- Listing and inspection: plays once by itself, then waits for your hand ---------- */
-  /* The biggest rollback we have published, with the reading on the dashboard known. */
-  const biggest = all => all.filter(x => x.odo && x.odo.gap && x.image).sort((a, b) => b.odo.gap - a.odo.gap)[0];
-  function listing(all, again) {
-    const c = biggest(all),
-      ad = $('#ad');
-    $('.about-listing').hidden = !c;
-    if (!c) return;
-    const [name, ...rest] = c.title.split(', '),
-      spots = [
-        [3, 62, 18.5],
-        [2, 62, 42.5],
-        [1, 62, 66.5]
-      ];
-    ad.innerHTML = `<div class="listing-photo"><div class="listing-before">${photo(c, 0)}</div><div class="listing-after">${photo(c, 0)}</div><span class="listing-label is-left">${esc(t('about.listing.ad', 'Skelbimas'))}</span><span class="listing-label is-right">${esc(t('about.listing.inspection', 'Patikra'))}</span>${spots.map(([i, x, y]) => `<div class="listing-detail" style="left:${x}%;top:${y}%"><div class="photo-frame photo-natural">${photo(c, i)}</div></div>`).join('')}<span class="listing-edge"></span><input type="range" min="0" max="100" value="100" aria-label="${esc(t('about.listing.slider', 'Riba tarp skelbimo ir patikros'))}"></div>
-  <div class="listing-text"><h3>${esc(name)} <small>${esc(rest.join(', '))}</small></h3><div class="case-chat">${said(c.seller)}${answered(c.found, `<div class="odo-card"><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span><small>${esc(t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is></span></div>`, verdict(c.yes, c.verdict))}</div></div>`;
+  // ---------- Listing and inspection: plays once by itself, then follows the visitor ----------
+  // The biggest rollback we have published, with the reading on the dashboard known.
+  const findBiggestRollback = all => all.filter(item => item.odo && item.odo.gap && item.image).sort((a, b) => b.odo.gap - a.odo.gap)[0];
+  function showListing(all, isAgain) {
+    const item = findBiggestRollback(all);
+    const ad = $('#ad');
+    $('.about-listing').hidden = !item;
+    if (!item) return;
+    const [name, ...rest] = item.title.split(', ');
+    const spots = [
+      [3, 62, 18.5],
+      [2, 62, 42.5],
+      [1, 62, 66.5]
+    ];
+    ad.innerHTML = `<div class="listing-photo"><div class="listing-before">${photoHtml(item, 0)}</div><div class="listing-after">${photoHtml(item, 0)}</div><span class="listing-label is-left">${escapeHtml(t('about.listing.ad', 'Skelbimas'))}</span><span class="listing-label is-right">${escapeHtml(t('about.listing.inspection', 'Patikra'))}</span>${spots.map(([part, x, y]) => `<div class="listing-detail" style="left:${x}%;top:${y}%"><div class="photo-frame photo-natural">${photoHtml(item, part)}</div></div>`).join('')}<span class="listing-edge"></span><input type="range" min="0" max="100" value="100" aria-label="${escapeHtml(t('about.listing.slider', 'Riba tarp skelbimo ir patikros'))}"></div>
+  <div class="listing-text"><h3>${escapeHtml(name)} <small>${escapeHtml(rest.join(', '))}</small></h3><div class="case-chat">${sellerMessage(item.seller)}${ourMessage(item.found, `<div class="odo-card"><small>${escapeHtml(t('cases.shown', 'Prietaisų skydelyje'))}</small><span data-was></span><small>${escapeHtml(t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small><span data-is></span></div>`, verdictLabel(item.yes, item.verdict))}</div></div>`;
     cutPhotos(ad);
-    const pic = $('.listing-photo', ad),
-      inp = $('input', ad),
-      prs = $$('.listing-detail', ad),
-      is = odometer($('[data-is]', ad), 'km', 6),
-      was = $('[data-was]', ad),
-      tg = $$('.listing-label', ad),
-      REST = 34;
-    let own = false;
-    odometer(was, 'km', 6).set(c.odo.shown);
-    was.classList.add('is-crossed');
-    is.say(c.odo.actual);
-    const pops = prs.map(e =>
+    const picture = $('.listing-photo', ad);
+    const slider = $('input', ad);
+    const details = $$('.listing-detail', ad);
+    const actualOdometer = odometer($('[data-is]', ad), 'km', 6);
+    const shownReading = $('[data-was]', ad);
+    const labels = $$('.listing-label', ad);
+    const REST_POSITION = 34;
+    let isTakenOver = false;
+    odometer(shownReading, 'km', 6).set(item.odo.shown);
+    shownReading.classList.add('is-crossed');
+    actualOdometer.say(item.odo.actual);
+    const detailSprings = details.map(element =>
       spring(
         0,
-        v => {
-          const o = clamp(v);
-          e.style.visibility = o > 0.01 ? 'visible' : '';
-          e.style.opacity = o;
-          e.style.transform = `translateY(${(1 - v) * 18}px) scale(${mix(0.86, 1, v)})`;
+        value => {
+          const opacity = clamp(value);
+          element.style.visibility = opacity > 0.01 ? 'visible' : '';
+          element.style.opacity = opacity;
+          element.style.transform = `translateY(${(1 - value) * 18}px) scale(${lerp(0.86, 1, value)})`;
         },
         240
       )
     );
-    /* Until the inspection is uncovered our side of the conversation is only being typed. */
-    $('.case-said--ours', ad).insertAdjacentHTML('beforeend', '<span class="listing-typing" aria-hidden="true"><i></i><i></i><i></i></span>');
-    let known = null,
-      wait;
-    const reveal = k => {
-      if (k === known) return;
-      known = k;
-      clearTimeout(wait);
-      ad.classList.toggle('is-known', k);
-      was.style.setProperty('--cut', k ? 1 : 0);
-      if (!k) return;
-      is.set(0);
-      wait = setTimeout(() => is.roll(c.odo.actual), calm ? 0 : 450);
+    // Until the inspection is uncovered our side of the conversation is only being typed.
+    $('.case-said--ours', ad).insertAdjacentHTML(
+      'beforeend',
+      '<span class="listing-typing" aria-hidden="true"><i></i><i></i><i></i></span>'
+    );
+    let isKnown = null;
+    let timer;
+    const reveal = isNowKnown => {
+      if (isNowKnown === isKnown) return;
+      isKnown = isNowKnown;
+      clearTimeout(timer);
+      ad.classList.toggle('is-known', isNowKnown);
+      shownReading.style.setProperty('--cut', isNowKnown ? 1 : 0);
+      if (!isNowKnown) return;
+      actualOdometer.set(0);
+      timer = setTimeout(() => actualOdometer.roll(item.odo.actual), prefersReducedMotion ? 0 : 450);
     };
-    const show = x => {
-      pic.style.setProperty('--x', x + '%');
-      inp.value = x;
-      tg[0].style.opacity = x > 24 ? 1 : 0;
-      tg[1].style.opacity = x < 74 ? 1 : 0;
-      reveal(x < 72);
-      pops.forEach((p, i) => {
-        const on = x < [60, 55, 50][i] ? 1 : 0;
-        if (p.to !== on) p.go(on);
+    const showEdge = position => {
+      picture.style.setProperty('--x', `${position}%`);
+      slider.value = position;
+      labels[0].style.opacity = position > 24 ? 1 : 0;
+      labels[1].style.opacity = position < 74 ? 1 : 0;
+      reveal(position < 72);
+      detailSprings.forEach((detailSpring, i) => {
+        const target = position < [60, 55, 50][i] ? 1 : 0;
+        if (detailSpring.to !== target) detailSpring.go(target);
       });
     };
-    const s = spring(100, show, 60),
-      at = e => {
-        const r = pic.getBoundingClientRect();
-        return clamp(((e.clientX - r.left) / r.width) * 100, 4, 96);
-      };
-    let g = null;
-    show(100);
-    const take = e => {
-      g.on = own = true;
-      pic.classList.add('is-held');
+    const edgeSpring = spring(100, showEdge, 60);
+    const positionAt = event => {
+      const rect = picture.getBoundingClientRect();
+      return clamp(((event.clientX - rect.left) / rect.width) * 100, 4, 96);
+    };
+    let drag = null;
+    showEdge(100);
+    const startDrag = event => {
+      drag.on = isTakenOver = true;
+      picture.classList.add('is-held');
       try {
-        pic.setPointerCapture(e.pointerId);
+        picture.setPointerCapture(event.pointerId);
       } catch {}
     };
-    pic.addEventListener('pointerdown', e => {
-      if (e.button) return;
-      g = { x: e.clientX, y: e.clientY, on: false };
-      if (e.pointerType === 'mouse') {
-        take(e);
-        s.go(at(e), 420);
+    picture.addEventListener('pointerdown', event => {
+      if (event.button) return;
+      drag = { x: event.clientX, y: event.clientY, on: false };
+      if (event.pointerType === 'mouse') {
+        startDrag(event);
+        edgeSpring.go(positionAt(event), 420);
       }
     });
-    pic.addEventListener('pointermove', e => {
-      if (!g) return;
-      const dx = Math.abs(e.clientX - g.x);
-      if (!g.on && dx > 6 && dx > Math.abs(e.clientY - g.y)) take(e);
-      if (g.on) s.go(at(e), 900);
+    picture.addEventListener('pointermove', event => {
+      if (!drag) return;
+      const distance = Math.abs(event.clientX - drag.x);
+      if (!drag.on && distance > 6 && distance > Math.abs(event.clientY - drag.y)) startDrag(event);
+      if (drag.on) edgeSpring.go(positionAt(event), 900);
     });
-    for (const n of ['pointerup', 'pointercancel'])
-      pic.addEventListener(n, () => {
-        g = null;
-        pic.classList.remove('is-held');
+    for (const eventName of ['pointerup', 'pointercancel'])
+      picture.addEventListener(eventName, () => {
+        drag = null;
+        picture.classList.remove('is-held');
       });
-    inp.addEventListener('input', () => {
-      own = true;
-      s.go(clamp(+inp.value, 4, 96), 420);
+    slider.addEventListener('input', () => {
+      isTakenOver = true;
+      edgeSpring.go(clamp(+slider.value, 4, 96), 420);
     });
-    if (calm || again) {
-      own = true;
-      s.set(REST);
+    if (prefersReducedMotion || isAgain) {
+      isTakenOver = true;
+      edgeSpring.set(REST_POSITION);
     } else {
-      /* Whichever is reached first, the photo or the conversation under it */
-      const start = () => setTimeout(() => own || s.go(REST, 9), 700);
-      seen(pic, start, 0.7);
-      seen($('.case-said--ours', ad), start, 0.5);
+      // Whichever is reached first, the photo or the conversation under it.
+      const play = () => setTimeout(() => isTakenOver || edgeSpring.go(REST_POSITION, 9), 700);
+      onceVisible(picture, play, 0.7);
+      onceVisible($('.case-said--ours', ad), play, 0.5);
     }
   }
 
-  let prices = () => {};
-  onPrice(() => prices());
+  let updatePrices = () => {};
+  onPriceChange(() => updatePrices());
 
-  /* ---------- The scale: whatever the verdict, the inspection costs the same, so it always comes back to level ---------- */
-  function weigh(all, again) {
-    const box = $('#scale'),
-      part = (n, [l, t, w, h], more = '') =>
-        `<img class="scale-${more || n}" src="/assets/images/scale/${n}.webp" width="${Math.round(w * 150)}" height="${Math.round(h * 150)}" alt="" decoding="async" draggable="false" style="--l:${l};--t:${t};--w:${w}">`;
-    const CAR = [-1.8377 + 2.75, -1.6771 + 1.0087, 3.5812, 2.2478];
-    const side = (k, yes, car) =>
-      `<div class="scale-side ${k}"><div class="scale-side-art">${part('empty', [0, 0, 5.5, 3.2])}${part('pan', [0, 0, 5.5, 3.2], 'loaded')}${part(car, CAR, 'car')}</div><div class="scale-tag"><span>${chip(yes)}<b class="scale-price"></b></span></div></div>`;
-    const counts = [all.filter(c => !c.yes).length, all.filter(c => c.yes).length];
-    box.innerHTML = `<div class="scale-balance" aria-hidden="true"><div class="scale-stage">${part('stand', [0, 0, 13, 5.2])}${part('link', [3.1533, 3.0933, 6.6933, 0.22])}${part('beam', [3.1, 1.0533, 6.8, 1.6333])}${side('is-left', false, 'car-a')}${side('is-right', true, 'car-b')}${part('hub', [6.14, 2.1133, 0.72, 1.26])}</div></div>`;
+  // ---------- The scale: the inspection costs the same whatever the verdict, so it always comes back to level ----------
+  function showScale(all, isAgain) {
+    const box = $('#scale');
+    const partHtml = (name, [left, top, width, height], className = '') =>
+      `<img class="scale-${className || name}" src="/assets/images/scale/${name}.webp" width="${Math.round(width * 150)}" height="${Math.round(height * 150)}" alt="" decoding="async" draggable="false" style="--l:${left};--t:${top};--w:${width}">`;
+    const CAR_BOX = [-1.8377 + 2.75, -1.6771 + 1.0087, 3.5812, 2.2478];
+    const sideHtml = (className, isAdvised, car) =>
+      `<div class="scale-side ${className}"><div class="scale-side-art">${partHtml('empty', [0, 0, 5.5, 3.2])}${partHtml('pan', [0, 0, 5.5, 3.2], 'loaded')}${partHtml(car, CAR_BOX, 'car')}</div><div class="scale-tag"><span>${verdictChip(isAdvised)}<b class="scale-price"></b></span></div></div>`;
+    const counts = [all.filter(item => !item.yes).length, all.filter(item => item.yes).length];
+    box.innerHTML = `<div class="scale-balance" aria-hidden="true"><div class="scale-stage">${partHtml('stand', [0, 0, 13, 5.2])}${partHtml('link', [3.1533, 3.0933, 6.6933, 0.22])}${partHtml('beam', [3.1, 1.0533, 6.8, 1.6333])}${sideHtml('is-left', false, 'car-a')}${sideHtml('is-right', true, 'car-b')}${partHtml('hub', [6.14, 2.1133, 0.72, 1.26])}</div></div>`;
     [
       ['about.scale.no', { one: '{n} kartą patarėme nepirkti', few: '{n} kartus patarėme nepirkti', other: '{n} kartų patarėme nepirkti' }],
       ['about.scale.yes', { one: '{n} kartą patarėme pirkti', few: '{n} kartus patarėme pirkti', other: '{n} kartų patarėme pirkti' }]
     ].forEach(([key, forms], i) => {
       $$('#says a>span:first-child')[i].textContent = plural(counts[i], key, forms);
     });
-    const label = () => $$('.scale-price', box).forEach(p => (p.textContent = money(checkautoPricing.base('full_inspection'))));
-    label();
-    prices = label;
+    const showPrices = () =>
+      $$('.scale-price', box).forEach(price => (price.textContent = formatMoney(checkautoPricing.base('full_inspection'))));
+    showPrices();
+    updatePrices = showPrices;
 
-    /* The model's own measures: arm, height of the two joints, and how much the camera's angle flattens a height. */
-    const ARM = 3.25,
-      FLAT = 0.9537,
-      HUB = 2.409,
-      bal = $('.scale-balance', box),
-      beam = $('.scale-beam', box),
-      link = $('.scale-link', box);
-    beam.style.transformOrigin = `50% ${((HUB - 1.0533) / 1.6333) * 100}%`;
+    // Measured in the 3D model the pictures come from. FLATTENING: how much the camera's angle shortens a height.
+    const ARM_LENGTH = 3.25;
+    const FLATTENING = 0.9537;
+    const HUB_HEIGHT = 2.409;
+    const balance = $('.scale-balance', box);
+    const beam = $('.scale-beam', box);
+    const link = $('.scale-link', box);
+    beam.style.transformOrigin = `50% ${((HUB_HEIGHT - 1.0533) / 1.6333) * 100}%`;
     link.style.transformOrigin = '50% 50%';
-    const pls = $$('.scale-side', box).map(e => ({
-      e,
-      on: $('.scale-loaded', e),
-      car: $('.scale-car', e),
-      tag: $('.scale-tag', e),
+    const sides = $$('.scale-side', box).map(element => ({
+      element,
+      on: $('.scale-loaded', element),
+      car: $('.scale-car', element),
+      tag: $('.scale-tag', element),
       h: 1,
-      q: 0,
+      squash: 0,
       load: 0,
       push: 0
     }));
     const stage = $('.scale-stage', box);
-    let ang = 0,
-      vel = 0,
-      time = 0,
-      thud = 0,
-      run = null;
+    let angle = 0;
+    let velocity = 0;
+    let time = 0;
+    let thud = 0;
+    let stopLoop = null;
     const draw = () => {
-      const c = Math.cos(ang),
-        s = Math.sin(ang),
-        u = bal.clientWidth / 11.75,
-        turn = `matrix(${c},${s * FLAT},${-s / FLAT},${c},0,0)`;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const unit = balance.clientWidth / 11.75;
+      const turn = `matrix(${cos},${sin * FLATTENING},${-sin / FLATTENING},${cos},0,0)`;
       beam.style.transform = link.style.transform = turn;
-      pls.forEach((p, i) => {
-        const k = i ? 1 : -1;
-        p.e.style.transform = `translate3d(${(k * ARM * (c - 1) * u).toFixed(2)}px,${(k * ARM * s * FLAT * u).toFixed(2)}px,0)`;
-        p.car.style.transform = `translate3d(0,${(-p.h * 2.3 * u).toFixed(2)}px,0) scale(${1 + p.q * 0.35},${1 - p.q})`;
-        p.car.style.opacity = smooth(1, 0.86, p.h);
-        p.on.style.opacity = smooth(0.4, 0, p.h);
+      sides.forEach((side, i) => {
+        const direction = i ? 1 : -1;
+        side.element.style.transform = `translate3d(${(direction * ARM_LENGTH * (cos - 1) * unit).toFixed(2)}px,${(direction * ARM_LENGTH * sin * FLATTENING * unit).toFixed(2)}px,0)`;
+        side.car.style.transform = `translate3d(0,${(-side.h * 2.3 * unit).toFixed(2)}px,0) scale(${1 + side.squash * 0.35},${1 - side.squash})`;
+        side.car.style.opacity = smoothstep(1, 0.86, side.h);
+        side.on.style.opacity = smoothstep(0.4, 0, side.h);
       });
-      stage.style.transform = thud ? `translateY(${(thud * u).toFixed(2)}px)` : '';
+      stage.style.transform = thud ? `translateY(${(thud * unit).toFixed(2)}px)` : '';
     };
-    const rest = () => {
-      pls.forEach(p => {
-        p.h = 0;
-        p.load = 1;
-        p.tag.style.opacity = 1;
-        p.tag.style.transform = 'translate(-50%,-100%)';
+    const settle = () => {
+      sides.forEach(side => {
+        side.h = 0;
+        side.load = 1;
+        side.tag.style.opacity = 1;
+        side.tag.style.transform = 'translate(-50%,-100%)';
       });
-      ang = vel = 0;
+      angle = velocity = 0;
       time = 99;
       draw();
     };
-    const size = new ResizeObserver(draw);
-    undo.push(() => {
-      size.disconnect();
-      run && run();
+    const sizeObserver = new ResizeObserver(draw);
+    cleanups.push(() => {
+      sizeObserver.disconnect();
+      stopLoop && stopLoop();
     });
-    if (calm) {
-      rest();
-      return size.observe(bal);
+    if (prefersReducedMotion) {
+      settle();
+      return sizeObserver.observe(balance);
     }
-    /* Each car falls, faster and faster, and stops dead on its platform. The blow throws the beam past where the weight alone would
-     hold it; the second blow throws it back across the middle, and it swings out on its own. Cars never hop. */
-    const START = [0.08, 0.62],
-      FALL = 0.38,
-      HOLD = 0.135,
-      KICK = 1.25,
-      press = t => (t > 0 ? (t / 0.05) * Math.exp(1 - t / 0.05) : 0);
-    const go = () => {
-      if (!run) run = tick(step);
+    // Each car falls and stops dead on its platform. The blow throws the beam past where the weight alone would hold it;
+    // the second one throws it back across the middle, and it swings out on its own.
+    const START_SECONDS = [0.08, 0.62];
+    const FALL_SECONDS = 0.38;
+    const HOLD_ANGLE = 0.135;
+    const KICK_SPEED = 1.25;
+    const pressAt = seconds => (seconds > 0 ? (seconds / 0.05) * Math.exp(1 - seconds / 0.05) : 0);
+    const startLoop = () => {
+      if (!stopLoop) stopLoop = onEachFrame(step);
     };
-    function step(dt) {
-      time += dt;
+    function step(seconds) {
+      time += seconds;
       thud = 0;
-      pls.forEach((p, i) => {
-        const t = time - START[i];
-        p.h = 1 - clamp(t / FALL) ** 2;
-        if (t >= FALL && !p.load) {
-          p.load = 1;
-          vel += (i ? 1 : -1) * KICK;
-          p.tag.classList.add('is-shown');
+      sides.forEach((side, i) => {
+        const sideTime = time - START_SECONDS[i];
+        side.h = 1 - clamp(sideTime / FALL_SECONDS) ** 2;
+        if (sideTime >= FALL_SECONDS && !side.load) {
+          side.load = 1;
+          velocity += (i ? 1 : -1) * KICK_SPEED;
+          side.tag.classList.add('is-shown');
         }
-        p.q = 0.045 * press(t - FALL);
-        thud += 0.04 * press(t - FALL);
+        side.squash = 0.045 * pressAt(sideTime - FALL_SECONDS);
+        thud += 0.04 * pressAt(sideTime - FALL_SECONDS);
       });
-      const goal = clamp((pls[1].load + pls[1].push - pls[0].load - pls[0].push) * HOLD, -0.15, 0.15),
-        n = Math.ceil(dt / 0.004),
-        q = dt / n;
-      for (let i = 0; i < n; i++) {
-        vel += (88 * (goal - ang) - 6.4 * vel) * q;
-        ang += vel * q;
+      const targetAngle = clamp((sides[1].load + sides[1].push - sides[0].load - sides[0].push) * HOLD_ANGLE, -0.15, 0.15);
+      const steps = Math.ceil(seconds / 0.004);
+      const stepSeconds = seconds / steps;
+      for (let j = 0; j < steps; j++) {
+        velocity += (88 * (targetAngle - angle) - 6.4 * velocity) * stepSeconds;
+        angle += velocity * stepSeconds;
       }
       draw();
-      if (time > START[1] + FALL + 0.6 && !pls.some(p => p.push) && Math.abs(vel) < 6e-4 && Math.abs(ang) < 4e-4) {
-        ang = vel = 0;
+      if (
+        time > START_SECONDS[1] + FALL_SECONDS + 0.6 &&
+        !sides.some(side => side.push) &&
+        Math.abs(velocity) < 6e-4 &&
+        Math.abs(angle) < 4e-4
+      ) {
+        angle = velocity = 0;
         draw();
-        run = null;
+        stopLoop = null;
         return false;
       }
     }
     draw();
-    size.observe(bal);
-    if (again) rest();
-    else Promise.all($$('img', bal).map(i => i.decode().catch(() => {}))).then(() => seen(bal, go, 0.55));
-    /* A platform gives way under a finger or the mouse, and levels out again when it is let go. */
-    for (const p of pls) {
-      p.e.addEventListener('pointerdown', () => {
-        if (time > START[1] + FALL + 0.6) {
-          p.push = 0.85;
-          go();
+    sizeObserver.observe(balance);
+    if (isAgain) settle();
+    else Promise.all($$('img', balance).map(image => image.decode().catch(() => {}))).then(() => onceVisible(balance, startLoop, 0.55));
+    // A platform gives way while it is pressed.
+    for (const side of sides) {
+      side.element.addEventListener('pointerdown', () => {
+        if (time > START_SECONDS[1] + FALL_SECONDS + 0.6) {
+          side.push = 0.85;
+          startLoop();
         }
       });
     }
-    for (const n of ['pointerup', 'pointercancel', 'blur']) {
-      const up = () => pls.forEach(p => (p.push = 0));
-      addEventListener(n, up);
-      undo.push(() => removeEventListener(n, up));
+    for (const eventName of ['pointerup', 'pointercancel', 'blur']) {
+      const release = () => sides.forEach(side => (side.push = 0));
+      window.addEventListener(eventName, release);
+      cleanups.push(() => window.removeEventListener(eventName, release));
     }
   }
 
-  /* ---------- Judgement: photo, finding and verdict change together, in one place ---------- */
-  function judge(all) {
-    /* The car of the comparison above is not shown twice. */
-    const others = all.filter(c => c !== biggest(all)),
-      pick = y => {
-        const a = others.filter(c => c.yes === y && c.featured);
-        return (a.length ? a : others.filter(c => c.yes === y)).slice(0, 3);
-      },
-      a = pick(true),
-      b = pick(false),
-      rows = [];
-    for (let i = 0; i < Math.max(a.length, b.length); i++) rows.push(...[a[i], b[i]].filter(Boolean));
-    const root = $('.judge-deck'),
-      box = $('#lines'),
-      pane = $('.judge-cards'),
-      n = rows.length,
-      wide = matchMedia('(min-width:960px)'),
-      off = new AbortController(),
-      { signal } = off;
-    $('.about-judge').hidden = !n;
-    if (!n) return;
-    box.innerHTML = rows
+  // ---------- Judgement: photo, finding and verdict change together, in one place ----------
+  function showJudgement(all) {
+    // The car of the comparison above is not shown twice.
+    const others = all.filter(item => item !== findBiggestRollback(all));
+    const pickCases = isAdvised => {
+      const featured = others.filter(item => item.yes === isAdvised && item.featured);
+      return (featured.length ? featured : others.filter(item => item.yes === isAdvised)).slice(0, 3);
+    };
+    const advised = pickCases(true);
+    const notAdvised = pickCases(false);
+    const items = [];
+    for (let i = 0; i < Math.max(advised.length, notAdvised.length); i++) items.push(...[advised[i], notAdvised[i]].filter(Boolean));
+    const root = $('.judge-deck');
+    const list = $('#lines');
+    const pane = $('.judge-cards');
+    const count = items.length;
+    const wideScreen = matchMedia('(min-width:960px)');
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    $('.about-judge').hidden = !count;
+    if (!count) return;
+    list.innerHTML = items
       .map(
-        (c, i) =>
-          `<button type="button" class="judge-line deck-mark" data-own="1" data-i="${i}"><span><b>${esc(nb(c.headline))}</b><small>${esc(c.name)}</small></span>${chip(c.yes)}</button>`
+        (item, i) =>
+          `<button type="button" class="judge-line deck-mark" data-own="1" data-i="${i}"><span><b>${escapeHtml(keepTogether(item.headline))}</b><small>${escapeHtml(item.name)}</small></span>${verdictChip(item.yes)}</button>`
       )
       .join('');
-    pane.innerHTML = `<div class="deck-track">${rows.map(c => `<button type="button" class="judge-card"><span class="photo-frame">${photo(c, c.key)}</span><span class="judge-caption"><small>${esc(c.name)}</small><b>${esc(nb(c.headline))}</b>${chip(c.yes)}<span class="scale-side-art">${esc(nb(c.found))}</span></span></button>`).join('')}</div><div class="judge-marks">${rows.map((c, i) => `<button type="button" class="deck-mark" aria-label="${esc(t('cases.position', '{i} iš {n}', { i: i + 1, n }))}: ${esc(c.headline)}"></button>`).join('')}</div>`;
+    pane.innerHTML = `<div class="deck-track">${items.map(item => `<button type="button" class="judge-card"><span class="photo-frame">${photoHtml(item, item.key)}</span><span class="judge-caption"><small>${escapeHtml(item.name)}</small><b>${escapeHtml(keepTogether(item.headline))}</b>${verdictChip(item.yes)}<span class="scale-side-art">${escapeHtml(keepTogether(item.found))}</span></span></button>`).join('')}</div><div class="judge-marks">${items.map((item, i) => `<button type="button" class="deck-mark" aria-label="${escapeHtml(t('cases.position', '{i} iš {n}', { i: i + 1, n: count }))}: ${escapeHtml(item.headline)}"></button>`).join('')}</div>`;
     cutPhotos(pane);
-    const lns = $$('.judge-line', box),
-      cds = $$('.judge-card', pane),
-      dk = deck({ root, track: $('.deck-track', pane), marks: [lns, $$('.judge-marks button', pane)], stacked: () => wide.matches });
-    undo.push(() => {
-      off.abort();
-      dk.destroy();
+    const lines = $$('.judge-line', list);
+    const cards = $$('.judge-card', pane);
+    const cardDeck = deck({
+      root,
+      track: $('.deck-track', pane),
+      marks: [lines, $$('.judge-marks button', pane)],
+      stacked: () => wideScreen.matches
     });
-    const open = i => {
-      dk.go(i);
-      sheet.open(rows[i], { part: rows[i].key, home: () => (wide.matches ? lns[i] : cds[i]), from: () => $('.photo-frame', cds[i]) });
+    cleanups.push(() => {
+      listeners.abort();
+      cardDeck.destroy();
+    });
+    const openCase = i => {
+      cardDeck.go(i);
+      sheet.open(items[i], {
+        part: items[i].key,
+        home: () => (wideScreen.matches ? lines[i] : cards[i]),
+        from: () => $('.photo-frame', cards[i])
+      });
     };
-    cds.forEach((c, i) => c.addEventListener('click', () => open(i)));
-    box.onclick = e => {
-      const l = e.target.closest('.judge-line');
-      if (l) open(+l.dataset.i);
+    cards.forEach((card, i) => card.addEventListener('click', () => openCase(i)));
+    list.onclick = event => {
+      const line = event.target.closest('.judge-line');
+      if (line) openCase(+line.dataset.i);
     };
-    /* On a wide screen, pointing at a row or reaching it with the keyboard shows it, and the clock waits meanwhile. */
+    // On a wide screen, pointing at a row or reaching it with the keyboard shows it, and the timer waits meanwhile.
     root.addEventListener(
       'pointerover',
-      e => {
-        if (e.pointerType !== 'mouse' || !wide.matches) return;
-        const l = e.target.closest('.judge-line');
-        if (l) dk.go(+l.dataset.i);
-        dk.hold(!!e.target.closest('.judge-line,.judge-cards'));
+      event => {
+        if (event.pointerType !== 'mouse' || !wideScreen.matches) return;
+        const line = event.target.closest('.judge-line');
+        if (line) cardDeck.go(+line.dataset.i);
+        cardDeck.hold(!!event.target.closest('.judge-line,.judge-cards'));
       },
       { signal }
     );
-    root.addEventListener('pointerleave', () => wide.matches && dk.hold(false), { signal });
-    box.addEventListener(
+    root.addEventListener('pointerleave', () => wideScreen.matches && cardDeck.hold(false), { signal });
+    list.addEventListener(
       'focusin',
-      e => {
-        const l = e.target.closest('.judge-line');
-        if (l && l.matches(':focus-visible')) {
-          dk.go(+l.dataset.i);
-          dk.hold(true);
+      event => {
+        const line = event.target.closest('.judge-line');
+        if (line && line.matches(':focus-visible')) {
+          cardDeck.go(+line.dataset.i);
+          cardDeck.hold(true);
         }
       },
       { signal }
     );
-    box.addEventListener('focusout', () => dk.hold(false), { signal });
-    const fit = () => cds.forEach(c => (c.tabIndex = wide.matches ? -1 : 0));
-    wide.addEventListener(
+    list.addEventListener('focusout', () => cardDeck.hold(false), { signal });
+    const updateTabStops = () => cards.forEach(card => (card.tabIndex = wideScreen.matches ? -1 : 0));
+    wideScreen.addEventListener(
       'change',
       () => {
-        fit();
-        dk.set(dk.i);
+        updateTabStops();
+        cardDeck.set(cardDeck.i);
       },
       { signal }
     );
-    fit();
-    dk.set(0);
+    updateTabStops();
+    cardDeck.set(0);
   }
-  let started = false;
-  speak(() =>
-    cases()
+  let isStarted = false;
+  onLanguage(() =>
+    loadCases()
       .then(all => {
-        undo.forEach(f => f());
-        undo = [];
-        listing(all, started);
-        weigh(all, started);
-        judge(all);
-        started = true;
+        cleanups.forEach(cleanup => cleanup());
+        cleanups = [];
+        showListing(all, isStarted);
+        showScale(all, isStarted);
+        showJudgement(all);
+        isStarted = true;
       })
-      .catch(e => {
-        console.error(e);
-        $$('.about-listing,.about-scale .scale,.about-judge').forEach(x => x.remove());
+      .catch(error => {
+        console.error(error);
+        $$('.about-listing,.about-scale .scale,.about-judge').forEach(section => section.remove());
       })
   );
 })();

@@ -1,211 +1,212 @@
-/* Shared by the services, gallery and about pages and every case's own page: the published cases with their photos, the odometer,
-   prices, both languages, and motion that behaves like weight instead of a timer. tools/pages.mjs runs it too, to write the
-   cases into the pages. */
+// Helpers shared by the services, gallery, about and case pages: languages, motion, the odometer, the published cases
+// and their photos. tools/pages.mjs runs this file too, to write the cases into the pages.
 window.checkautoPage = (function () {
-  const $ = (s, r = document) => r.querySelector(s),
-    $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
-    mix = (a, b, t) => a + (b - a) * t;
-  const smooth = (a, b, v) => {
-    const t = clamp((v - a) / (b - a));
-    return t * t * (3 - 2 * t);
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+  const lerp = (from, to, amount) => from + (to - from) * amount;
+  const smoothstep = (from, to, value) => {
+    const amount = clamp((value - from) / (to - from));
+    return amount * amount * (3 - 2 * amount);
   };
 
-  /* ---------- Languages ----------
-     Lithuanian is written next to its key, English comes from /lang/en/. speak(fn) runs fn once the language is known and
-     again whenever the visitor changes it. */
+  // ---------- Languages ----------
+  // Lithuanian is written next to its key, English comes from /lang/en/.
   const i18n = () => window.checkautoI18n;
-  const english = () => Boolean(i18n()) && i18n().getLanguage() === 'en',
-    locale = () => (english() ? 'en-GB' : 'lt-LT');
-  /* An address of ours in the language of the page */
-  const link = url => (i18n() ? i18n().address(url) : url);
+  const isEnglish = () => Boolean(i18n()) && i18n().getLanguage() === 'en';
+  const locale = () => (isEnglish() ? 'en-GB' : 'lt-LT');
+  const localizeAddress = address => (i18n() ? i18n().address(address) : address);
   const t = (key, lithuanian, values) => {
     let text = i18n() ? i18n().translate(key, lithuanian) : lithuanian;
-    for (const k in values) text = text.split('{' + k + '}').join(values[k]);
+    for (const name in values) text = text.split(`{${name}}`).join(values[name]);
     return text;
   };
-  /* Lithuanian needs three forms (1 kartą, 2 kartus, 15 kartų), English two; the English ones are kept as key_one and key_other. */
-  const plural = (n, key, forms, values) => {
-    const form = new Intl.PluralRules(locale()).select(n),
-      k = form === 'one' || form === 'few' ? form : 'other';
-    return t(key + '_' + k, forms[k], { n, ...values });
+  // Lithuanian needs three forms (1 kartą, 2 kartus, 15 kartų), English two; the English ones are kept as key_one and
+  // key_other.
+  const plural = (count, key, forms, values) => {
+    const form = new Intl.PluralRules(locale()).select(count);
+    const ending = form === 'one' || form === 'few' ? form : 'other';
+    return t(`${key}_${ending}`, forms[ending], { n: count, ...values });
   };
-  function speak(fn) {
-    let last = null;
-    const run = () => {
-      const now = english();
-      if (now !== last) {
-        last = now;
-        fn();
+  // Runs the callback once the language is known and again whenever the visitor changes it.
+  function onLanguage(callback) {
+    let wasEnglish = null;
+    const update = () => {
+      const isNowEnglish = isEnglish();
+      if (isNowEnglish !== wasEnglish) {
+        wasEnglish = isNowEnglish;
+        callback();
       }
     };
-    window.addEventListener('checkauto:languagechange', run);
-    if (!i18n() || document.readyState !== 'loading') run();
+    window.addEventListener('checkauto:languagechange', update);
+    if (!i18n() || document.readyState !== 'loading') update();
   }
 
-  /* A number never breaks away from its unit at the end of a line. */
-  const nb = t =>
-    String(t)
+  // A number never breaks away from its unit at the end of a line.
+  const keepTogether = text =>
+    String(text)
       .replace(/(\d)[ \u00a0](?=\d{3}(?!\d))/g, '$1\u00a0')
       .replace(/(\d) (?=(km|µm|mm|V|€)(?![a-zą-ž]))/gi, '$1\u00a0')
       .replace(/ (?=[–—] )/g, '\u00a0');
-  const num = n => new Intl.NumberFormat(locale()).format(n).replace(/\s/g, '\u00a0');
-  const money = (n, digits = 0) =>
+  const formatNumber = number => new Intl.NumberFormat(locale()).format(number).replace(/\s/g, '\u00a0');
+  const formatMoney = (amount, digits = 0) =>
     new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR', minimumFractionDigits: digits, maximumFractionDigits: digits })
-      .format(n)
+      .format(amount)
       .replace(/\s/g, '\u00a0');
-  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const escapeHtml = text =>
+    String(text).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
-  /* ---------- One clock for everything that moves; it stops by itself when nothing does ---------- */
-  const jobs = new Set();
-  let frame = 0,
-    last = 0;
-  const loop = now => {
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
-    last = now;
-    for (const f of [...jobs]) if (f(dt, now) === false) jobs.delete(f);
-    frame = jobs.size ? requestAnimationFrame(loop) : 0;
+  // ---------- Motion ----------
+  // One animation loop for everything; it stops when no job is left. A job ends by returning false.
+  const frameJobs = new Set();
+  let frameRequest = 0;
+  let lastTime = 0;
+  const runFrame = now => {
+    const seconds = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+    lastTime = now;
+    for (const job of [...frameJobs]) if (job(seconds, now) === false) frameJobs.delete(job);
+    frameRequest = frameJobs.size ? requestAnimationFrame(runFrame) : 0;
   };
-  const tick = f => {
-    jobs.add(f);
-    if (!frame) {
-      last = performance.now();
-      frame = requestAnimationFrame(loop);
+  const onEachFrame = job => {
+    frameJobs.add(job);
+    if (!frameRequest) {
+      lastTime = performance.now();
+      frameRequest = requestAnimationFrame(runFrame);
     }
-    return () => jobs.delete(f);
+    return () => frameJobs.delete(job);
   };
-  /* A spring without overshoot: it can be redirected at any moment and keeps its speed. */
-  function spring(value, on, stiffness = 170) {
-    const s = {
+  // A spring without overshoot: it can be redirected at any moment and keeps its speed. x: position, v: velocity,
+  // to: target, k: stiffness
+  function spring(value, onChange, stiffness = 170) {
+    const state = {
       x: value,
       v: 0,
       to: value,
       k: stiffness,
-      on,
+      on: onChange,
       busy: false,
-      go(to, k) {
-        s.to = to;
-        if (k) s.k = k;
-        if (calm) return s.set(to);
-        if (!s.busy) {
-          s.busy = true;
-          tick(s.step);
+      go(to, newStiffness) {
+        state.to = to;
+        if (newStiffness) state.k = newStiffness;
+        if (prefersReducedMotion) return state.set(to);
+        if (!state.busy) {
+          state.busy = true;
+          onEachFrame(state.step);
         }
-        return s;
+        return state;
       },
-      set(x) {
-        s.x = s.to = x;
-        s.v = 0;
-        s.on(x);
-        return s;
+      set(position) {
+        state.x = state.to = position;
+        state.v = 0;
+        state.on(position);
+        return state;
       },
-      step(dt) {
-        const n = Math.ceil(dt / 0.008),
-          h = dt / n,
-          c = 2 * Math.sqrt(s.k);
-        for (let i = 0; i < n; i++) {
-          s.v += (s.k * (s.to - s.x) - c * s.v) * h;
-          s.x += s.v * h;
+      step(seconds) {
+        const steps = Math.ceil(seconds / 0.008);
+        const stepSeconds = seconds / steps;
+        const damping = 2 * Math.sqrt(state.k);
+        for (let i = 0; i < steps; i++) {
+          state.v += (state.k * (state.to - state.x) - damping * state.v) * stepSeconds;
+          state.x += state.v * stepSeconds;
         }
-        const e = Math.max(1e-4, Math.abs(s.to) * 1e-5);
-        if (Math.abs(s.to - s.x) < e * 8 && Math.abs(s.v) < e * 80) {
-          s.x = s.to;
-          s.v = 0;
-          s.busy = false;
-          s.on(s.x);
+        const tolerance = Math.max(1e-4, Math.abs(state.to) * 1e-5);
+        if (Math.abs(state.to - state.x) < tolerance * 8 && Math.abs(state.v) < tolerance * 80) {
+          state.x = state.to;
+          state.v = 0;
+          state.busy = false;
+          state.on(state.x);
           return false;
         }
-        s.on(s.x);
+        state.on(state.x);
       }
     };
-    return s;
+    return state;
   }
-  const seen = (el, fn, at = 0.35) => {
-    const o = new IntersectionObserver(
-      e => {
-        if (e.some(x => x.isIntersecting)) {
-          o.disconnect();
-          fn();
+  const onceVisible = (element, callback, threshold = 0.35) => {
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect();
+          callback();
         }
       },
-      { threshold: at }
+      { threshold }
     );
-    o.observe(el);
+    observer.observe(element);
   };
 
-  /* ---------- Odometer ----------
-     set(1234.5) shows any value, also between two digits, so it can follow a drag, a scroll or a drive. */
-  function odometer(el, unit, places = 1) {
-    el.classList.add('odo');
-    /* The drums hold every digit there is: nothing for a search engine's preview. */
-    el.innerHTML = `<span class="odo-digits" aria-hidden="true" data-nosnippet></span><em aria-hidden="true">${unit}</em><span class="visually-hidden"></span>`;
-    const box = el.firstChild,
-      said = el.lastChild;
-    let cells = [];
-    const grow = n => {
-      while (cells.length < n) {
-        const i = document.createElement('i'),
-          b = document.createElement('b');
-        b.innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<span>${d}</span>`).join('');
-        i.append(b);
-        cells.push(i);
-        box.prepend(i);
-        if (cells.length % 3 === 0) i.classList.add('is-group');
+  // ---------- Odometer ----------
+  // set() shows any value, also between two digits; roll() turns every drum to its digit; say() is for screen readers.
+  function odometer(element, unit, places = 1) {
+    element.classList.add('odo');
+    // The drums hold every digit, so they are kept out of search previews.
+    element.innerHTML = `<span class="odo-digits" aria-hidden="true" data-nosnippet></span><em aria-hidden="true">${unit}</em><span class="visually-hidden"></span>`;
+    const digits = element.firstChild;
+    const spokenValue = element.lastChild;
+    const drums = [];
+    const addDrums = count => {
+      while (drums.length < count) {
+        const drum = document.createElement('i');
+        const strip = document.createElement('b');
+        strip.innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(digit => `<span>${digit}</span>`).join('');
+        drum.append(strip);
+        drums.push(drum);
+        digits.prepend(drum);
+        if (drums.length % 3 === 0) drum.classList.add('is-group');
       }
     };
-    grow(places);
-    const o = {
+    addDrums(places);
+    const counter = {
       value: 0,
-      set(v) {
-        v = Math.max(0, v);
-        o.value = v;
-        const len = String(Math.floor(v + 1e-6)).length;
-        grow(Math.max(places, len));
-        let carry = v % 1;
-        cells.forEach((c, i) => {
-          const p = 10 ** i,
-            d = Math.floor(v / p + 1e-9) % 10,
-            f = i ? (carry >= 0 && (v % p) / p > 1 - 1 / p ? (v % p) - (p - 1) : 0) : carry;
-          c.firstChild.style.transform = `translateY(${-(d + clamp(f)) * 1.25}em)`;
-          c.hidden = i >= Math.max(places, len);
+      set(value) {
+        value = Math.max(0, value);
+        counter.value = value;
+        const length = String(Math.floor(value + 1e-6)).length;
+        addDrums(Math.max(places, length));
+        const carry = value % 1;
+        drums.forEach((drum, i) => {
+          const power = 10 ** i;
+          const digit = Math.floor(value / power + 1e-9) % 10;
+          const turn = i ? (carry >= 0 && (value % power) / power > 1 - 1 / power ? (value % power) - (power - 1) : 0) : carry;
+          drum.firstChild.style.transform = `translateY(${-(digit + clamp(turn)) * 1.25}em)`;
+          drum.hidden = i >= Math.max(places, length);
         });
-        return o;
+        return counter;
       },
-      say(v) {
-        said.textContent = num(Math.round(v)) + ' ' + unit;
-        return o;
+      say(value) {
+        spokenValue.textContent = `${formatNumber(Math.round(value))} ${unit}`;
+        return counter;
       }
     };
-    /* Every drum turns to its digit on its own, the way a counter is reset. */
-    o.roll = (v, from) => {
+    counter.roll = (value, from) => {
       if (from !== undefined) {
-        cells.forEach(c => (c.firstChild.style.transition = 'none'));
-        o.set(from);
-        void el.offsetWidth;
+        drums.forEach(drum => (drum.firstChild.style.transition = 'none'));
+        counter.set(from);
+        void element.offsetWidth; // applies the start position before the transition begins
       }
-      o.say(v);
-      const s = String(Math.round(v));
-      grow(s.length);
-      cells.forEach((c, i) => {
-        const d = +(s[s.length - 1 - i] || 0);
-        c.hidden = i >= Math.max(places, s.length);
-        const b = c.firstChild;
-        b.style.transition = calm ? 'none' : `transform ${0.85 + i * 0.09}s cubic-bezier(.16,.84,.24,1)`;
-        b.style.transform = `translateY(${-d * 1.25}em)`;
+      counter.say(value);
+      const reading = String(Math.round(value));
+      addDrums(reading.length);
+      drums.forEach((drum, i) => {
+        const digit = +(reading[reading.length - 1 - i] || 0);
+        drum.hidden = i >= Math.max(places, reading.length);
+        const strip = drum.firstChild;
+        strip.style.transition = prefersReducedMotion ? 'none' : `transform ${0.85 + i * 0.09}s cubic-bezier(.16,.84,.24,1)`;
+        strip.style.transform = `translateY(${-digit * 1.25}em)`;
       });
-      o.value = v;
-      clearTimeout(o.t);
-      o.t = setTimeout(() => cells.forEach(c => (c.firstChild.style.transition = '')), 1500);
-      return o;
+      counter.value = value;
+      clearTimeout(counter.t);
+      counter.t = setTimeout(() => drums.forEach(drum => (drum.firstChild.style.transition = '')), 1500);
+      return counter;
     };
-    return o;
+    return counter;
   }
 
-  /* ---------- Cases: /data/gallery.json ----------
-     Works with the fields every case has. These are optional: headline (a short title), key (which detail photo shows the finding
-     best), spot (where on the car it belongs), featured and report. Without them the texts are worked out from the rest. */
-  const short = text => {
+  // ---------- Cases: /data/gallery.json ----------
+  // Optional fields: headline (a short title), key (which detail photo shows the finding best), spot (where on the car
+  // it belongs), featured and report. Without a headline the title is made from the finding.
+  const shorten = text => {
     text = text
       .replace(
         /^(Patikros metu (nustatyt|pastebėt|rast|užfiksuot)\S*|(During (the )?|The )?inspection,?( revealed| uncovered)?|Diagnostics revealed)\s*/i,
@@ -214,459 +215,482 @@ window.checkautoPage = (function () {
       .replace(/^,?\s*(kad|that)\s+/i, '')
       .split(/[,:;.]\s|\s?[–—]\s?/)[0]
       .trim();
-    if (text.length > 62) text = text.slice(0, 62).replace(/\s+\S*$/, '') + '…';
+    if (text.length > 62) text = `${text.slice(0, 62).replace(/\s+\S*$/, '')}…`;
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
-  let cuts = {};
-  function read(x) {
-    const l = x[english() ? 'en' : 'lt'] || x.lt,
-      parts = l.title.split(', '),
-      o = x.odometer,
-      gap = o && o.shown ? o.actual - o.shown : 0,
-      image = x.image && x.imageAvailable !== false ? x.image : '';
+  let cutPhotoUrls = {};
+  function readCase(item) {
+    const localized = item[isEnglish() ? 'en' : 'lt'] || item.lt;
+    const titleParts = localized.title.split(', ');
+    const mileage = item.odometer;
+    const gap = mileage && mileage.shown ? mileage.actual - mileage.shown : 0;
+    const image = item.image && item.imageAvailable !== false ? item.image : '';
     return {
-      id: x.id,
-      cat: x.category,
-      tag: l.tag,
-      yes: x.recommended === true,
-      make: parts[0].split(' ')[0],
-      name: parts.length > 1 ? parts[0] + ', ' + parts[parts.length - 1] : l.title,
-      title: l.title,
-      seller: l.seller,
-      found: l.found,
-      said: x.lt.found,
-      verdict: l.verdict,
-      odo: o ? { shown: o.shown, actual: o.actual, gap } : null,
-      headline: l.headline || (gap ? t('cases.rolled_back', 'Rida atsukta {km} km', { km: num(gap) }) : short(l.found)),
+      id: item.id,
+      cat: item.category,
+      tag: localized.tag,
+      yes: item.recommended === true,
+      make: titleParts[0].split(' ')[0],
+      name: titleParts.length > 1 ? `${titleParts[0]}, ${titleParts[titleParts.length - 1]}` : localized.title,
+      title: localized.title,
+      seller: localized.seller,
+      found: localized.found,
+      said: item.lt.found,
+      verdict: localized.verdict,
+      odo: mileage ? { shown: mileage.shown, actual: mileage.actual, gap } : null,
+      headline:
+        localized.headline || (gap ? t('cases.rolled_back', 'Rida atsukta {km} km', { km: formatNumber(gap) }) : shorten(localized.found)),
       image,
-      photos: (cuts[image] || []).slice(0, 4),
-      small: (cuts[image] || [])[4] || '',
-      key: x.key || 1,
-      featured: x.featured === true,
-      report: l.report || null,
-      spot: x.spot ? { at: x.spot.at, photo: x.spot.photo, text: x.spot[english() ? 'en' : 'lt'] || x.spot.lt } : null,
-      captions: l.photos || [],
-      plate: x.plate || '',
-      vin: x.vin || '',
-      company: x.company || ''
+      photos: (cutPhotoUrls[image] || []).slice(0, 4),
+      small: (cutPhotoUrls[image] || [])[4] || '',
+      key: item.key || 1,
+      featured: item.featured === true,
+      report: localized.report || null,
+      spot: item.spot ? { at: item.spot.at, photo: item.spot.photo, text: item.spot[isEnglish() ? 'en' : 'lt'] || item.spot.lt } : null,
+      captions: localized.photos || [],
+      plate: item.plate || '',
+      vin: item.vin || '',
+      company: item.company || ''
     };
   }
-  const early = window.checkautoEarly || {}; // the gallery asks for the cases before this script has arrived
-  const json = url => {
-    const asked = early[url] || fetch(url, { cache: 'no-cache', credentials: 'same-origin' });
-    delete early[url];
-    return asked.then(r => {
-      if (!r.ok) throw Error(url + ' ' + r.status);
-      return r.json();
+  const earlyRequests = window.checkautoEarly || {}; // the gallery page requests the cases before this script loads
+  const fetchJson = url => {
+    const request = earlyRequests[url] || fetch(url, { cache: 'no-cache', credentials: 'same-origin' });
+    delete earlyRequests[url];
+    return request.then(response => {
+      if (!response.ok) throw new Error(`${url} ${response.status}`);
+      return response.json();
     });
   };
-  let raw;
-  const byLanguage = {};
-  function cases() {
-    if (!raw) {
-      raw = Promise.all([json('/data/gallery.json'), json('/data/gallery-photos.json').catch(() => ({}))]).then(([d, c]) => {
-        if (!Array.isArray(d.items) || !d.items.length) throw Error('no cases');
-        cuts = c;
-        return d.items;
-      });
-      raw.catch(() => {
-        raw = null;
+  let itemsRequest;
+  const casesByLocale = {};
+  function loadCases() {
+    if (!itemsRequest) {
+      itemsRequest = Promise.all([fetchJson('/data/gallery.json'), fetchJson('/data/gallery-photos.json').catch(() => ({}))]).then(
+        ([gallery, photoUrls]) => {
+          if (!Array.isArray(gallery.items) || !gallery.items.length) throw new Error('no cases');
+          cutPhotoUrls = photoUrls;
+          return gallery.items;
+        }
+      );
+      itemsRequest.catch(() => {
+        itemsRequest = null;
       });
     }
-    return raw.then(items => byLanguage[locale()] || (byLanguage[locale()] = items.map(read)));
+    return itemsRequest.then(items => casesByLocale[locale()] || (casesByLocale[locale()] = items.map(readCase)));
   }
 
-  /* ---------- Photos ----------
-     Every case is published as one collage: the car on the left, three details on the right. The seams are found in the picture
-     itself, so a new case needs nothing but its collage. /data/gallery-photos.json lists the collages that have ready-cut,
-     lighter copies: the car, its three details and a small picture of the car for the list. A collage that is not listed there is
-     split here. */
-  const seams = {};
+  // ---------- Photos ----------
+  // Every case is published as one collage: the car on the left, three details on the right. /data/gallery-photos.json
+  // lists the ready-cut copies: the car, its three details and a small picture of the car. A collage that is not listed
+  // there is split here, at the seams found in the picture itself.
+  const seamRequests = {};
   function findSeams(url) {
     return (
-      seams[url] ||
-      (seams[url] = fetch(url)
-        .then(r => r.blob())
+      seamRequests[url] ||
+      (seamRequests[url] = fetch(url)
+        .then(response => response.blob())
         .then(createImageBitmap)
-        .then(img => {
-          const W = 480,
-            H = Math.round((W * img.height) / img.width),
-            c = Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d', { willReadFrequently: true });
-          c.drawImage(img, 0, 0, W, H);
-          const d = c.getImageData(0, 0, W, H).data,
-            at = (x, y) => (y * W + x) * 4;
-          const jump = (a, b) => Math.min(60, Math.abs(d[a] - d[b]) + Math.abs(d[a + 1] - d[b + 1]) + Math.abs(d[a + 2] - d[b + 2]));
-          const sharp = p =>
-            p.map((v, i) => {
-              let s = 0,
-                n = 0;
-              for (let k = Math.max(0, i - 6); k <= Math.min(p.length - 1, i + 6); k++) {
-                s += p[k];
-                n++;
+        .then(bitmap => {
+          const width = 480;
+          const height = Math.round((width * bitmap.height) / bitmap.width);
+          const context = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', {
+            willReadFrequently: true
+          });
+          context.drawImage(bitmap, 0, 0, width, height);
+          const pixels = context.getImageData(0, 0, width, height).data;
+          const offsetAt = (x, y) => (y * width + x) * 4;
+          const colorStep = (first, second) =>
+            Math.min(
+              60,
+              Math.abs(pixels[first] - pixels[second]) +
+                Math.abs(pixels[first + 1] - pixels[second + 1]) +
+                Math.abs(pixels[first + 2] - pixels[second + 2])
+            );
+          const sharpen = profile =>
+            profile.map((value, i) => {
+              let sum = 0;
+              let count = 0;
+              for (let j = Math.max(0, i - 6); j <= Math.min(profile.length - 1, i + 6); j++) {
+                sum += profile[j];
+                count++;
               }
-              return v - s / n;
+              return value - sum / count;
             });
-          const peak = (p, lo, hi) => {
-            let b = Math.round(p.length * lo);
-            for (let i = b; i < p.length * hi; i++) if (p[i] > p[b]) b = i;
-            return b;
+          const findPeak = (profile, from, to) => {
+            let best = Math.round(profile.length * from);
+            for (let i = best; i < profile.length * to; i++) if (profile[i] > profile[best]) best = i;
+            return best;
           };
-          const cols = sharp(
-              Array.from({ length: W - 1 }, (_, x) => {
-                let s = 0;
-                for (let y = 0; y < H; y++) s += jump(at(x, y), at(x + 1, y));
-                return s / H;
-              })
-            ),
-            x = peak(cols, 0.5, 0.86) + 1;
-          const rows = sharp(
-              Array.from({ length: H - 1 }, (_, y) => {
-                let s = 0;
-                for (let i = x + 2; i < W; i++) s += jump(at(i, y), at(i, y + 1));
-                return s / (W - x);
-              })
-            ),
-            y1 = peak(rows, 0.22, 0.8);
-          for (let y = Math.max(0, y1 - Math.round(H * 0.15)); y < Math.min(rows.length, y1 + H * 0.15); y++) rows[y] = -99;
-          const ys = [y1 + 1, peak(rows, 0.22, 0.8) + 1].sort((a, b) => a - b).map(y => y / H);
-          return { w: img.width, h: img.height, x: x / W, ys };
+          const columns = sharpen(
+            Array.from({ length: width - 1 }, (_, x) => {
+              let sum = 0;
+              for (let y = 0; y < height; y++) sum += colorStep(offsetAt(x, y), offsetAt(x + 1, y));
+              return sum / height;
+            })
+          );
+          const seamX = findPeak(columns, 0.5, 0.86) + 1;
+          const rows = sharpen(
+            Array.from({ length: height - 1 }, (_, y) => {
+              let sum = 0;
+              for (let x = seamX + 2; x < width; x++) sum += colorStep(offsetAt(x, y), offsetAt(x, y + 1));
+              return sum / (width - seamX);
+            })
+          );
+          const firstSeamY = findPeak(rows, 0.22, 0.8);
+          for (let y = Math.max(0, firstSeamY - Math.round(height * 0.15)); y < Math.min(rows.length, firstSeamY + height * 0.15); y++)
+            rows[y] = -99;
+          const seamsY = [firstSeamY + 1, findPeak(rows, 0.22, 0.8) + 1].sort((a, b) => a - b).map(y => y / height);
+          return { w: bitmap.width, h: bitmap.height, x: seamX / width, ys: seamsY };
         }))
     );
   }
-  /* HTML for one photo of a case: 0 is the car, 1-3 the details. It always fills its box. */
-  function photo(c, i, attrs = '', alt = '') {
-    if (!c.image) return `<span class="photo-missing">${esc(t('cases.image_unavailable', 'Nuotrauka nepasiekiama'))}</span>`;
-    if (c.photos[i]) return `<img src="${esc(c.photos[i])}" alt="${esc(alt)}" decoding="async" draggable="false" ${attrs}>`;
-    return `<span class="photo-cut" data-cut="${esc(c.image)}" data-part="${i}"><img src="${esc(c.image)}" alt="" decoding="async" draggable="false" ${attrs}></span>`;
+  // part: 0 is the car, 1-3 the details
+  function photoHtml(item, part, attributes = '', alt = '') {
+    if (!item.image) return `<span class="photo-missing">${escapeHtml(t('cases.image_unavailable', 'Nuotrauka nepasiekiama'))}</span>`;
+    if (item.photos[part])
+      return `<img src="${escapeHtml(item.photos[part])}" alt="${escapeHtml(alt)}" decoding="async" draggable="false" ${attributes}>`;
+    return `<span class="photo-cut" data-cut="${escapeHtml(item.image)}" data-part="${part}"><img src="${escapeHtml(item.image)}" alt="" decoding="async" draggable="false" ${attributes}></span>`;
   }
-  /* Attributes for photo(c, 0) where the car is shown small: the browser then takes the lighter picture. */
-  const lighter = (c, sizes) => (c.small ? ` srcset="${esc(c.small)} 640w, ${esc(c.photos[0])} 1085w" sizes="${sizes}"` : '');
-  /* A photo that does not load leaves a note instead of an empty box. */
+  // For photoHtml(item, 0) where the car is shown small: the browser then takes the lighter picture.
+  const lighterPhotoAttributes = (item, sizes) =>
+    item.small ? ` srcset="${escapeHtml(item.small)} 640w, ${escapeHtml(item.photos[0])} 1085w" sizes="${sizes}"` : '';
+  // A photo that does not load leaves a note instead of an empty box.
   document.addEventListener(
     'error',
-    e => {
-      const i = e.target;
-      if (i.tagName !== 'IMG' || !i.closest('.photo-frame,.case-sheet-photos,.photo-flight')) return;
+    event => {
+      const image = event.target;
+      if (image.tagName !== 'IMG' || !image.closest('.photo-frame,.case-sheet-photos,.photo-flight')) return;
       const note = document.createElement('span');
       note.className = 'photo-missing';
       note.textContent = t('cases.image_unavailable', 'Nuotrauka nepasiekiama');
-      (i.closest('.photo-cut') || i).replaceWith(note);
+      (image.closest('.photo-cut') || image).replaceWith(note);
     },
     true
   );
-  /* Places the right part of a collage; call after adding photo() to the page. The seams are looked for when the photo comes near. */
+  // Shows the right part of each collage; call it after adding photoHtml() to the page. The seams are looked for only
+  // when the photo comes near.
   function cutPhotos(root) {
-    const put = (e, s) => {
-      const i = +e.dataset.part,
-        pad = 4 / s.w,
-        x0 = i ? s.x + pad : 0,
-        x1 = i ? 1 : s.x - pad,
-        y = [0, ...s.ys, 1],
-        y0 = i ? y[i - 1] + pad : 0,
-        y1 = i ? y[i] - pad : 1;
-      for (const [k, v] of Object.entries({
-        rw: (x1 - x0) * s.w,
-        rh: (y1 - y0) * s.h,
-        w: s.w,
-        cx: ((x0 + x1) / 2) * s.w,
-        cy: ((y0 + y1) / 2) * s.h
+    const placePart = (element, seams) => {
+      const part = +element.dataset.part;
+      const padding = 4 / seams.w;
+      const left = part ? seams.x + padding : 0;
+      const right = part ? 1 : seams.x - padding;
+      const edges = [0, ...seams.ys, 1];
+      const top = part ? edges[part - 1] + padding : 0;
+      const bottom = part ? edges[part] - padding : 1;
+      for (const [name, value] of Object.entries({
+        rw: (right - left) * seams.w,
+        rh: (bottom - top) * seams.h,
+        w: seams.w,
+        cx: ((left + right) / 2) * seams.w,
+        cy: ((top + bottom) / 2) * seams.h
       }))
-        e.style.setProperty('--' + k, v.toFixed(1));
+        element.style.setProperty(`--${name}`, value.toFixed(1));
     };
-    const near = new IntersectionObserver(
-      l =>
-        l.forEach(x => {
-          if (!x.isIntersecting) return;
-          near.unobserve(x.target);
-          findSeams(x.target.dataset.cut)
-            .then(s => put(x.target, s))
+    const observer = new IntersectionObserver(
+      entries =>
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          findSeams(entry.target.dataset.cut)
+            .then(seams => placePart(entry.target, seams))
             .catch(() => {});
         }),
       { rootMargin: '600px' }
     );
-    $$('.photo-cut:not([data-done])', root).forEach(e => {
-      e.dataset.done = '';
-      put(e, { w: 1920, h: 1080, x: 0.612, ys: [0.369, 0.686] });
-      near.observe(e);
+    $$('.photo-cut:not([data-done])', root).forEach(element => {
+      element.dataset.done = '';
+      placePart(element, { w: 1920, h: 1080, x: 0.612, ys: [0.369, 0.686] });
+      observer.observe(element);
     });
   }
 
-  /* ---------- Deck: cards side by side that move on by themselves and follow a finger ----------
-     The next card peeks in, so it is plain that there is more. Holding a card stops the clock; letting go, swiping or tapping a
-     mark starts it again from there. marks: lists of buttons or rows, one per card; the clock is their css animation "fill". */
-  function deck({ root, track, marks, change = () => {}, stacked = () => false, touch = track }) {
-    const cards = [...track.children],
-      n = cards.length;
-    const off = new AbortController(),
-      { signal } = off;
-    let gap = 20,
-      i = -1,
-      near = false,
-      over = false,
-      asleep = false,
-      g = null,
-      swiped = false;
-    const place = x => {
+  // ---------- Deck: cards side by side that move on by themselves and follow a finger ----------
+  // marks: lists of buttons or rows, one per card. Their CSS animation "deck-fill" is the timer: when it ends, the next
+  // card comes. Holding a card pauses it.
+  function deck({ root, track, marks, change: onChange = () => {}, stacked: isStacked = () => false, touch: touchArea = track }) {
+    const cards = [...track.children];
+    const count = cards.length;
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let gap = 20;
+    let current = -1;
+    let isNear = false;
+    let isHeld = false;
+    let isAsleep = false;
+    let drag = null;
+    let wasSwiped = false;
+    const placeCards = offset => {
       gap = clamp(track.getBoundingClientRect().left + 1, 14, 40);
-      cards.forEach((c, k) => {
-        const d = ((((k - x + n / 2) % n) + n) % n) - n / 2;
-        c.style.transform = stacked() ? '' : `translate3d(${(d * (c.offsetWidth + gap)).toFixed(1)}px,0,0)`;
-        c.style.visibility = stacked() || Math.abs(d) < 1.7 ? '' : 'hidden';
+      cards.forEach((card, i) => {
+        const distance = ((((i - offset + count / 2) % count) + count) % count) - count / 2;
+        card.style.transform = isStacked() ? '' : `translate3d(${(distance * (card.offsetWidth + gap)).toFixed(1)}px,0,0)`;
+        card.style.visibility = isStacked() || Math.abs(distance) < 1.7 ? '' : 'hidden';
       });
     };
-    const pos = spring(0, x => place(x), 150),
-      state = () => root.classList.toggle('is-running', near && !over && !asleep && !calm && n > 1);
-    const go = (to, still) => {
-      const k = ((to % n) + n) % n;
-      if (still || stacked()) pos.set(to);
-      else pos.go(to);
-      if (k !== i) {
-        i = k;
-        for (const l of [cards, ...marks])
-          l.forEach((e, q) => {
-            e.classList.toggle('is-current', q === k);
-            e.classList.toggle('is-past', q < k);
-            if (l !== cards) e.setAttribute('aria-current', q === k);
+    const position = spring(0, value => placeCards(value), 150);
+    const updateState = () => root.classList.toggle('is-running', isNear && !isHeld && !isAsleep && !prefersReducedMotion && count > 1);
+    const goTo = (target, isInstant) => {
+      const index = ((target % count) + count) % count;
+      if (isInstant || isStacked()) position.set(target);
+      else position.go(target);
+      if (index !== current) {
+        current = index;
+        for (const list of [cards, ...marks])
+          list.forEach((element, i) => {
+            element.classList.toggle('is-current', i === index);
+            element.classList.toggle('is-past', i < index);
+            if (list !== cards) element.setAttribute('aria-current', i === index);
           });
-        if (!stacked()) cards.forEach((c, q) => (c.inert = q !== k));
-        change(k);
+        if (!isStacked()) cards.forEach((card, i) => (card.inert = i !== index));
+        onChange(index);
       }
     };
-    const near_ = k => {
-      const c = Math.round(pos.to),
-        d = (((k - c) % n) + n) % n;
-      return c + (d > n / 2 ? d - n : d);
+    const nearestTurn = index => {
+      const turn = Math.round(position.to);
+      const distance = (((index - turn) % count) + count) % count;
+      return turn + (distance > count / 2 ? distance - count : distance);
     };
-    marks.forEach(l =>
-      l.forEach((b, k) =>
-        b.addEventListener('click', () => {
-          if (b.matches('button') && !b.dataset.own) go(near_(k));
+    marks.forEach(list =>
+      list.forEach((button, i) =>
+        button.addEventListener('click', () => {
+          if (button.matches('button') && !button.dataset.own) goTo(nearestTurn(i));
         })
       )
     );
     root.addEventListener(
       'animationend',
-      e => {
-        /* Safari also reports an end, after 0 seconds, at the moment a waiting clock starts. */
-        if (e.animationName === 'deck-fill' && e.elapsedTime) go(Math.round(pos.to) + 1);
+      event => {
+        // Safari also reports an end, after 0 seconds, at the moment a waiting clock starts.
+        if (event.animationName === 'deck-fill' && event.elapsedTime) goTo(Math.round(position.to) + 1);
       },
       { signal }
     );
-    const eye = new IntersectionObserver(
-      e => {
-        near = e[0].isIntersecting;
-        state();
+    const observer = new IntersectionObserver(
+      entries => {
+        isNear = entries[0].isIntersecting;
+        updateState();
       },
       { threshold: 0.45 }
     );
-    eye.observe(root);
-    touch.addEventListener(
+    observer.observe(root);
+    touchArea.addEventListener(
       'pointerdown',
-      e => {
-        if (e.button || stacked() || e.target.closest('[data-noswipe]')) return;
-        swiped = false;
-        g = { x: e.clientX, y: e.clientY, p: pos.x, t: e.timeStamp, on: false, v: 0 };
-        over = true;
-        state();
+      event => {
+        if (event.button || isStacked() || event.target.closest('[data-noswipe]')) return;
+        wasSwiped = false;
+        drag = { x: event.clientX, y: event.clientY, p: position.x, t: event.timeStamp, on: false, v: 0 };
+        isHeld = true;
+        updateState();
       },
       { signal }
     );
-    addEventListener(
+    window.addEventListener(
       'pointermove',
-      e => {
-        if (!g) return;
-        const dx = e.clientX - g.x;
-        if (!g.on) {
-          if (Math.abs(dx) < 7) return;
-          if (Math.abs(dx) < Math.abs(e.clientY - g.y)) {
-            g = null;
-            over = false;
-            return state();
+      event => {
+        if (!drag) return;
+        const distance = event.clientX - drag.x;
+        if (!drag.on) {
+          if (Math.abs(distance) < 7) return;
+          if (Math.abs(distance) < Math.abs(event.clientY - drag.y)) {
+            drag = null;
+            isHeld = false;
+            return updateState();
           }
-          g.on = swiped = true;
+          drag.on = wasSwiped = true;
           try {
-            touch.setPointerCapture(e.pointerId);
+            touchArea.setPointerCapture(event.pointerId);
           } catch {}
           root.classList.add('is-held');
         }
-        const w = cards[0].offsetWidth + gap || touch.offsetWidth,
-          x = g.p - dx / w,
-          dt = Math.max(1, e.timeStamp - g.t);
-        g.v = mix(g.v, ((x - pos.x) / dt) * 1000, 0.5);
-        g.t = e.timeStamp;
-        pos.set(x);
+        const cardWidth = cards[0].offsetWidth + gap || touchArea.offsetWidth;
+        const value = drag.p - distance / cardWidth;
+        const milliseconds = Math.max(1, event.timeStamp - drag.t);
+        drag.v = lerp(drag.v, ((value - position.x) / milliseconds) * 1000, 0.5);
+        drag.t = event.timeStamp;
+        position.set(value);
       },
       { signal }
     );
-    const end = () => {
-      if (!g) return;
-      const q = g;
-      g = null;
-      over = false;
+    const endDrag = () => {
+      if (!drag) return;
+      const ended = drag;
+      drag = null;
+      isHeld = false;
       root.classList.remove('is-held');
-      if (q.on) {
-        /* a short push is enough */ const a = Math.round(q.p),
-          far = pos.x - a,
-          need = Math.min(0.2, 56 / (cards[0].offsetWidth || 300));
-        go(a + (Math.abs(far) > need || (Math.abs(q.v) > 0.8 && far * q.v > 0) ? Math.sign(far) : 0));
+      if (ended.on) {
+        // A short push is enough.
+        const start = Math.round(ended.p);
+        const moved = position.x - start;
+        const threshold = Math.min(0.2, 56 / (cards[0].offsetWidth || 300));
+        goTo(start + (Math.abs(moved) > threshold || (Math.abs(ended.v) > 0.8 && moved * ended.v > 0) ? Math.sign(moved) : 0));
       }
-      state();
+      updateState();
     };
-    addEventListener('pointerup', end, { signal });
-    addEventListener('pointercancel', end, { signal });
+    window.addEventListener('pointerup', endDrag, { signal });
+    window.addEventListener('pointercancel', endDrag, { signal });
     track.addEventListener(
       'click',
-      e => {
-        if (swiped) {
-          swiped = false;
-          e.preventDefault();
-          e.stopPropagation();
+      event => {
+        if (wasSwiped) {
+          wasSwiped = false;
+          event.preventDefault();
+          event.stopPropagation();
         }
       },
       true
     );
-    track.addEventListener('dragstart', e => e.preventDefault());
-    addEventListener('resize', () => place(pos.to), { signal });
+    track.addEventListener('dragstart', event => event.preventDefault());
+    window.addEventListener('resize', () => placeCards(position.to), { signal });
     return {
-      go: k => go(near_(k)),
-      set: k => {
-        i = -1;
-        go(k, true);
+      go: index => goTo(nearestTurn(index)),
+      set: index => {
+        current = -1;
+        goTo(index, true);
       },
       get i() {
-        return i;
+        return current;
       },
-      hold(v) {
-        over = v;
-        state();
+      hold(value) {
+        isHeld = value;
+        updateState();
       },
-      sleep(v) {
-        asleep = v;
-        state();
+      sleep(value) {
+        isAsleep = value;
+        updateState();
       },
-      place: () => place(pos.x),
+      place: () => placeCards(position.x),
       destroy() {
-        off.abort();
-        eye.disconnect();
-        pos.set(pos.x);
+        listeners.abort();
+        observer.disconnect();
+        position.set(position.x);
         root.classList.remove('is-running', 'is-held');
       }
     };
   }
 
-  /* ---------- Prices: js/pricing.js ---------- */
-  const price = (service, town) => checkautoPricing.visit(service, town);
-  const onPrice = fn => addEventListener('checkauto:pricechange', fn);
+  // ---------- Prices and small parts ----------
+  const visitPrice = (service, town) => checkautoPricing.visit(service, town);
+  const onPriceChange = callback => window.addEventListener('checkauto:pricechange', callback);
 
-  const mark = yes => (yes ? '<path d="m5.5 12.5 4.3 4.3L18.5 8"/>' : '<path d="m7 7 10 10M17 7 7 17"/>');
-  const icon = (d, size = 20) =>
-    `<svg class="menu-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${typeof d === 'string' ? d : mark(d)}</svg>`;
-  /* The site's own verdict label */
-  const verdict = (yes, text) =>
-    `<span class="advice ${yes ? 'advice--yes' : 'advice--no'}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="${yes ? 'm8.5 12.5 2.5 2.5 4.5-5' : 'm9 9 6 6m0-6-6 6'}"/></svg>${esc(text)}</span>`;
-  /* The conversation: the seller from the left, we from the right. A message is only its words; who speaks stands above it.
-     Styled by .case-chat in css/styles.css. */
-  const message = (who, picture, body, ours) =>
-    `<div class="case-said${ours ? ' case-said--ours' : ''}"><p class="case-name">${who}</p><span class="case-avatar" aria-hidden="true">${picture}</span><div class="case-bubble">${body}</div></div>`;
-  const said = text =>
-    message(
-      esc(t('cases.seller', 'Pardavėjas')),
+  const verdictMark = isAdvised => (isAdvised ? '<path d="m5.5 12.5 4.3 4.3L18.5 8"/>' : '<path d="m7 7 10 10M17 7 7 17"/>');
+  const icon = (drawing, size = 20) =>
+    `<svg class="menu-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${typeof drawing === 'string' ? drawing : verdictMark(drawing)}</svg>`;
+  const verdictLabel = (isAdvised, text) =>
+    `<span class="advice ${isAdvised ? 'advice--yes' : 'advice--no'}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="${isAdvised ? 'm8.5 12.5 2.5 2.5 4.5-5' : 'm9 9 6 6m0-6-6 6'}"/></svg>${escapeHtml(text)}</span>`;
+  // The seller speaks from the left, we from the right. Styled by .case-chat in css/styles.css.
+  const chatMessage = (name, picture, body, isOurs) =>
+    `<div class="case-said${isOurs ? ' case-said--ours' : ''}"><p class="case-name">${name}</p><span class="case-avatar" aria-hidden="true">${picture}</span><div class="case-bubble">${body}</div></div>`;
+  const sellerMessage = text =>
+    chatMessage(
+      escapeHtml(t('cases.seller', 'Pardavėjas')),
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"/></svg>',
-      `<blockquote><p>${esc(text)}</p></blockquote>`
+      `<blockquote><p>${escapeHtml(text)}</p></blockquote>`
     );
-  /* figures: the odometer, if there is one; it comes first, like a picture with its caption. advice: verdict(), the last line */
-  const answered = (text, figures, advice) => message('checkauto.lt', '', `${figures}<p>${esc(nb(text))}</p>${advice}`, true);
+  // figures: the odometer card or ''; advice: verdictLabel()
+  const ourMessage = (text, figures, advice) =>
+    chatMessage('checkauto.lt', '', `${figures}<p>${escapeHtml(keepTogether(text))}</p>${advice}`, true);
 
-  /* ---------- A case, as the gallery and its own page show it ----------
-     The readings are written out for whoever reads the page without scripts; js/case-sheet.js puts the counters in their place. */
-  const reading = km => `${num(km)}\u00a0km`;
-  /* "Volkswagen Passat 2.0 TDI, 2015", the engine and the year in grey */
-  const heading = c => {
-    const [name, ...rest] = c.title.split(', ');
-    return `${esc(name)} <small>${esc(rest.join(', '))}</small>`;
+  // ---------- A case, as the gallery and its own page show it ----------
+  // The readings are written out for pages read without scripts; js/case-sheet.js replaces them with counters.
+  const readingText = km => `${formatNumber(km)}\u00a0km`;
+  // The title is "make model engine, year"; what follows the comma is shown smaller.
+  const caseHeading = item => {
+    const [name, ...rest] = item.title.split(', ');
+    return `${escapeHtml(name)} <small>${escapeHtml(rest.join(', '))}</small>`;
   };
-  /* What the photo of the car shows besides the car: its number plate, also in one piece, the way people type it, and a name on it */
-  const plate = (c, both) => {
-    const whole = c.plate.replace(/[ -]/g, '');
-    return (c.plate && ', ' + t('cases.plate', 'valstybinis numeris {plate}', { plate: c.plate + (both && whole !== c.plate ? ` (${whole})` : '') })) + (both && c.company && !c.captions.some(words => words.includes(c.company)) ? ', ' + c.company : '');
+  // What else the photo of the car shows: the number plate and, in detail, the plate without spaces, the way people type
+  // it, and the company name on the car
+  const plateText = (item, isDetailed) => {
+    const plateInOnePiece = item.plate.replace(/[ -]/g, '');
+    return (
+      (item.plate &&
+        `, ${t('cases.plate', 'valstybinis numeris {plate}', { plate: item.plate + (isDetailed && plateInOnePiece !== item.plate ? ` (${plateInOnePiece})` : '') })}`) +
+      (isDetailed && item.company && !item.captions.some(words => words.includes(item.company)) ? `, ${item.company}` : '')
+    );
   };
-  /* One card of the list, a link to the case's own page. The first photos are on the screen at once, so they do not wait, and the
-     first row comes before everything else. The words of the card name the car, so the photo's own words are only for search engines. */
-  const tile = (c, i) =>
-    `<a class="gallery-tile" href="${esc(c.page)}" data-id="${c.id}"><span class="tile-media"><span class="photo-frame" aria-hidden="true">${photo(c, 0, (i < 2 ? 'fetchpriority="high"' : i < 4 ? '' : 'loading="lazy"') + lighter(c, '(max-width: 699px) 50vw, 370px'), t('gallery.photo_alt', 'Patikrintas automobilis: {car}', { car: c.title + plate(c) }))}</span>${c.odo ? `<span class="tile-odo">${c.odo.shown ? `<span class="tile-odo-shown"><small>${esc(t('gallery.dashboard', 'Skydelis'))}</small> <span data-was>${reading(c.odo.shown)}</span></span> ` : ''}<span><small>${esc(t('cases.actual', 'Tikroji rida'))}</small> <span data-is>${reading(c.odo.actual)}</span></span></span>` : ''}</span> <span class="tile-text"><small>${esc(c.name)}</small> <b>${esc(nb(c.headline))}</b> ${verdict(c.yes, c.yes ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'))}</span></a>`;
-  /* What photo k shows (0 is the car, 1–3 the details), said aloud and written for search engines */
-  const caption = (c, k) => c.captions[k - 1] || '';
-  const photoLabel = (c, k) =>
-    k ? t('cases.photo_detail', 'Detalės nuotrauka {n} iš 3', { n: k }) + (caption(c, k) && ': ' + caption(c, k)) : t('cases.photo_car', 'Automobilio nuotrauka') + plate(c);
-  const photoAlt = (c, k) => (k ? caption(c, k) && `${c.title}: ${caption(c, k)}` : c.title + plate(c, true));
-  /* Under the car's name: the four photos, beginning with the given one, and the conversation */
-  const album = (c, first = 0, attrs = () => '') =>
-    `<div class="case-sheet-count" aria-hidden="true">1 / 4</div><div class="case-sheet-photos" role="group" aria-label="${esc(t('cases.photos', 'Nuotraukos'))}">${[first, ...[0, 1, 2, 3].filter(k => k !== first)].map((k, n) => `<button type="button" data-p="${k}"${n ? '' : ' class="is-front"'} aria-label="${esc(photoLabel(c, k))}">${photo(c, k, attrs(k), photoAlt(c, k))}</button>`).join('')}</div>`;
-  const talk = c => {
-    const { shown, actual } = c.odo || {},
-      figures = c.odo
-        ? `<div class="odo-card"><div>${shown ? `<span><small>${esc(t('cases.shown', 'Prietaisų skydelyje'))}</small> <span data-was>${reading(shown)}</span></span> ` : ''}<span><small>${esc(shown ? t('cases.actual', 'Tikroji rida') : t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small> <span data-is>${reading(actual)}</span></span></div></div>`
-        : '';
-    return `<div class="case-sheet-text case-chat">${said(c.seller)}${answered(c.found, figures, verdict(c.yes, c.verdict))}</div>`;
+  // One card of the gallery. The first photos are visible at once, so they are not lazy. The card's text already names the
+  // car, so the photo is hidden from screen readers and its alt text is for search engines.
+  const galleryTile = (item, i) =>
+    `<a class="gallery-tile" href="${escapeHtml(item.page)}" data-id="${item.id}"><span class="tile-media"><span class="photo-frame" aria-hidden="true">${photoHtml(item, 0, (i < 2 ? 'fetchpriority="high"' : i < 4 ? '' : 'loading="lazy"') + lighterPhotoAttributes(item, '(max-width: 699px) 50vw, 370px'), t('gallery.photo_alt', 'Patikrintas automobilis: {car}', { car: item.title + plateText(item) }))}</span>${item.odo ? `<span class="tile-odo">${item.odo.shown ? `<span class="tile-odo-shown"><small>${escapeHtml(t('gallery.dashboard', 'Skydelis'))}</small> <span data-was>${readingText(item.odo.shown)}</span></span> ` : ''}<span><small>${escapeHtml(t('cases.actual', 'Tikroji rida'))}</small> <span data-is>${readingText(item.odo.actual)}</span></span></span>` : ''}</span> <span class="tile-text"><small>${escapeHtml(item.name)}</small> <b>${escapeHtml(keepTogether(item.headline))}</b> ${verdictLabel(item.yes, item.yes ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'))}</span></a>`;
+  // photoLabel is read by screen readers, photoAlt by search engines.
+  const caption = (item, part) => item.captions[part - 1] || '';
+  const photoLabel = (item, part) =>
+    part
+      ? t('cases.photo_detail', 'Detalės nuotrauka {n} iš 3', { n: part }) + (caption(item, part) && `: ${caption(item, part)}`)
+      : t('cases.photo_car', 'Automobilio nuotrauka') + plateText(item);
+  const photoAlt = (item, part) =>
+    part ? caption(item, part) && `${item.title}: ${caption(item, part)}` : item.title + plateText(item, true);
+  const photoAlbum = (item, firstPart = 0, attributesOf = () => '') =>
+    `<div class="case-sheet-count" aria-hidden="true">1 / 4</div><div class="case-sheet-photos" role="group" aria-label="${escapeHtml(t('cases.photos', 'Nuotraukos'))}">${[firstPart, ...[0, 1, 2, 3].filter(part => part !== firstPart)].map((part, i) => `<button type="button" data-p="${part}"${i ? '' : ' class="is-front"'} aria-label="${escapeHtml(photoLabel(item, part))}">${photoHtml(item, part, attributesOf(part), photoAlt(item, part))}</button>`).join('')}</div>`;
+  const conversation = item => {
+    const { shown, actual } = item.odo || {};
+    const figures = item.odo
+      ? `<div class="odo-card"><div>${shown ? `<span><small>${escapeHtml(t('cases.shown', 'Prietaisų skydelyje'))}</small> <span data-was>${readingText(shown)}</span></span> ` : ''}<span><small>${escapeHtml(shown ? t('cases.actual', 'Tikroji rida') : t('cases.actual_units', 'Tikroji rida valdymo blokuose'))}</small> <span data-is>${readingText(actual)}</span></span></div></div>`
+      : '';
+    return `<div class="case-sheet-text case-chat">${sellerMessage(item.seller)}${ourMessage(item.found, figures, verdictLabel(item.yes, item.verdict))}</div>`;
   };
-  /* The example of a report on the services page: the first case that has one, or the likeliest other */
-  const reportSample = list => {
-    const best = (cat, yes) =>
-        list.find(c => c.cat === cat && c.yes === yes && c.featured) ||
-        list.find(c => c.cat === cat && c.yes === yes) ||
-        list.find(c => c.cat === cat),
-      lazy = 'loading="lazy"';
-    const c = list.find(x => x.report) || best('engine', false) || list[0],
-      rows = c.report || [[c.key, c.tag, c.found]],
-      [name, ...rest] = c.title.split(', ');
-    return `<header><b>check<span>auto</span>.lt</b> <span>${esc(t('services.report.sample', 'Ataskaitos pavyzdys'))}</span></header><div class="report-top" style="--i:0"><div><h3>${esc(name)}</h3><p>${esc(rest.join(', '))}</p>${verdict(c.yes, c.verdict)}</div><div class="photo-frame">${photo(c, 0, lazy + lighter(c, '220px'), c.title)}</div></div>${rows.map(([i, h, x], k) => `<div class="report-row" style="--i:${k + 1}"><div class="photo-frame">${photo(c, i, lazy, photoAlt(c, i))}</div><div><b>${esc(h)}</b><p>${esc(nb(x))}</p></div></div>`).join('')}`;
+  // The sample report on the services page: the first case with a report, or else the most suitable one
+  const reportSample = items => {
+    const findBest = (category, isAdvised) =>
+      items.find(item => item.cat === category && item.yes === isAdvised && item.featured) ||
+      items.find(item => item.cat === category && item.yes === isAdvised) ||
+      items.find(item => item.cat === category);
+    const lazy = 'loading="lazy"';
+    const sample = items.find(item => item.report) || findBest('engine', false) || items[0];
+    const rows = sample.report || [[sample.key, sample.tag, sample.found]];
+    const [name, ...rest] = sample.title.split(', ');
+    return `<header><b>check<span>auto</span>.lt</b> <span>${escapeHtml(t('services.report.sample', 'Ataskaitos pavyzdys'))}</span></header><div class="report-top" style="--i:0"><div><h3>${escapeHtml(name)}</h3><p>${escapeHtml(rest.join(', '))}</p>${verdictLabel(sample.yes, sample.verdict)}</div><div class="photo-frame">${photoHtml(sample, 0, lazy + lighterPhotoAttributes(sample, '220px'), sample.title)}</div></div>${rows.map(([part, title, text], i) => `<div class="report-row" style="--i:${i + 1}"><div class="photo-frame">${photoHtml(sample, part, lazy, photoAlt(sample, part))}</div><div><b>${escapeHtml(title)}</b><p>${escapeHtml(keepTogether(text))}</p></div></div>`).join('')}`;
   };
-  /* The title of a case's page: the car and what we found, no longer than search engines show */
-  const pageTitle = c => {
-    const what = /^.[a-ząčęėįšųūž ]/.test(c.headline) ? c.headline.charAt(0).toLowerCase() + c.headline.slice(1) : c.headline,
-      titles = [c.title, c.name].map(name => `${name.replace(/,/g, '')}: ${what}`.replace(/\u00a0/g, ' ')),
-      long = titles.find(title => title.length < 66) || titles[1];
-    return long.length < 51 ? long + ' | checkauto.lt' : long;
+  // The car and the finding, no longer than search engines show
+  const pageTitle = item => {
+    const finding = /^.[a-ząčęėįšųūž ]/.test(item.headline)
+      ? item.headline.charAt(0).toLowerCase() + item.headline.slice(1)
+      : item.headline;
+    const titles = [item.title, item.name].map(name => `${name.replace(/,/g, '')}: ${finding}`.replace(/\u00a0/g, ' '));
+    const pageName = titles.find(title => title.length < 66) || titles[1];
+    return pageName.length < 51 ? `${pageName} | checkauto.lt` : pageName;
   };
 
   return {
     $,
     $$,
-    calm,
-    english,
-    link,
+    prefersReducedMotion,
+    isEnglish,
+    localizeAddress,
     t,
     plural,
-    speak,
-    verdict,
-    said,
-    answered,
-    heading,
-    tile,
+    onLanguage,
+    verdictLabel,
+    sellerMessage,
+    ourMessage,
+    caseHeading,
+    galleryTile,
     photoLabel,
     photoAlt,
-    album,
-    talk,
+    photoAlbum,
+    conversation,
     reportSample,
     pageTitle,
     clamp,
-    mix,
-    smooth,
-    nb,
-    num,
-    money,
-    esc,
-    tick,
+    lerp,
+    smoothstep,
+    keepTogether,
+    formatNumber,
+    formatMoney,
+    escapeHtml,
+    onEachFrame,
     spring,
-    seen,
+    onceVisible,
     odometer,
     deck,
-    cases,
-    photo,
-    lighter,
+    loadCases,
+    photoHtml,
+    lighterPhotoAttributes,
     cutPhotos,
-    price,
-    onPrice,
+    visitPrice,
+    onPriceChange,
     icon
   };
 })();

@@ -1,84 +1,86 @@
-/* Turns the car's lines (js/car-lines.js) into the two small pictures the scene in js/car-scene.js reads. They are drawn at the size the
-   screen needs, so every line stays sharp at any zoom.
-   ink    red: the body's lines and their glow, green: finer lines, blue: the lines between panels
-   paint  red: painted metal (the repaired door is brighter), green: the net over the whole car, stronger and finer lines, blue: the readings, white inside a blue edge */
+// Turns the car's lines (js/car-lines.js) into the pictures that js/car-scene.js reads. They are drawn at the size the
+// screen needs, so every line stays sharp at any zoom.
+//   ink     red: the body's lines and their glow, green: finer lines, blue: the lines between panels
+//   paint   red: painted metal (the repaired door is brighter), green: the measuring net, blue: the readings
+//   layers  the repaired door cut open, shown in the lens
 window.checkautoCarDrawing = (function () {
-  const L = window.checkautoCarLines,
-    W = 1200,
-    H = 726;
-  const path = (a, from = 0, close = false) => {
-    const p = new Path2D();
-    for (let i = from; i < a.length; i += 2) p[i === from ? 'moveTo' : 'lineTo'](a[i], a[i + 1]);
-    if (close) p.closePath();
-    return p;
+  const LINES = window.checkautoCarLines;
+  const WIDTH = 1200;
+  const HEIGHT = 726;
+  const toPath = (points, start = 0, isClosed = false) => {
+    const path = new Path2D();
+    for (let i = start; i < points.length; i += 2) path[i === start ? 'moveTo' : 'lineTo'](points[i], points[i + 1]);
+    if (isClosed) path.closePath();
+    return path;
   };
-  const sheet = (w, h) => {
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    const g = c.getContext('2d', { alpha: false });
-    g.setTransform(w / W, 0, 0, h / H, 0, 0);
-    g.lineCap = g.lineJoin = 'round';
-    return [c, g];
+  const createSheet = (w, h) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.setTransform(w / WIDTH, 0, 0, h / HEIGHT, 0, 0);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    return [canvas, ctx];
   };
-  const sil = path(L.sil, 0, true),
-    main = L.main.map(a => path(a, 1, !!a[0])),
-    minor = L.minor.map(a => path(a, 1, !!a[0])),
-    holes = L.holes.map(a => [a[0], path(a, 1, true)]),
-    door = path(L.door, 0, true);
+  const silhouette = toPath(LINES.sil, 0, true);
+  const mainLines = LINES.main.map(line => toPath(line, 1, !!line[0]));
+  const minorLines = LINES.minor.map(line => toPath(line, 1, !!line[0]));
+  const holes = LINES.holes.map(hole => [hole[0], toPath(hole, 1, true)]);
+  const door = toPath(LINES.door, 0, true);
 
-  function ink(k) {
-    const [c, g] = sheet(Math.round(W * k), Math.round(H * k)),
-      all = (list, color, width) => {
-        g.strokeStyle = color;
-        g.lineWidth = width;
-        for (const p of list) g.stroke(p);
-      };
-    g.globalCompositeOperation = 'lighter';
-    g.save();
-    g.clip(sil);
-    all([sil], 'rgb(26,0,0)', 16);
-    all([sil], 'rgb(26,0,0)', 7);
-    g.restore();
-    all([sil, ...main], 'rgb(30,0,0)', 4.6);
-    g.globalCompositeOperation = 'lighten';
-    all(minor, 'rgb(0,255,0)', 0.62);
-    all(main, 'rgb(255,0,0)', 1.05);
-    all([sil], 'rgb(255,0,0)', 1.7);
-    g.globalCompositeOperation = 'lighter';
-    all([sil], 'rgb(0,0,255)', 1.5);
-    all(
-      L.seams.map(i => main[i]),
+  function ink(scale) {
+    const [canvas, ctx] = createSheet(Math.round(WIDTH * scale), Math.round(HEIGHT * scale));
+    const strokeAll = (paths, color, width) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      for (const path of paths) ctx.stroke(path);
+    };
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.save();
+    ctx.clip(silhouette);
+    strokeAll([silhouette], 'rgb(26,0,0)', 16);
+    strokeAll([silhouette], 'rgb(26,0,0)', 7);
+    ctx.restore();
+    strokeAll([silhouette, ...mainLines], 'rgb(30,0,0)', 4.6);
+    ctx.globalCompositeOperation = 'lighten';
+    strokeAll(minorLines, 'rgb(0,255,0)', 0.62);
+    strokeAll(mainLines, 'rgb(255,0,0)', 1.05);
+    strokeAll([silhouette], 'rgb(255,0,0)', 1.7);
+    ctx.globalCompositeOperation = 'lighter';
+    strokeAll([silhouette], 'rgb(0,0,255)', 1.5);
+    strokeAll(
+      LINES.seams.map(i => mainLines[i]),
       'rgb(0,0,255)',
       1
     );
-    return c;
+    return canvas;
   }
-  /* zoom: how large the car is on screen. Close up every point has its reading, on a phone one for each panel. */
-  function paint(k, zoom, comma) {
-    const [c, g] = sheet(Math.round(W * k), Math.round(H * k)),
-      v = n => `rgb(${Math.round(n * 255)},0,0)`;
-    g.fillStyle = v(0.7);
-    g.fillRect(0, 0, W, H);
-    g.fillStyle = v(1);
-    g.fill(door);
-    g.fillStyle = '#000';
-    for (const [, h] of holes) g.fill(h);
-    /* the black trim around an opening gives the exact edge, so the paint may run into it */
-    g.strokeStyle = v(0.7);
-    g.lineWidth = 3;
-    for (const [trim, h] of holes) if (trim) g.stroke(h);
-    g.fillStyle = '#000';
-    for (const [trim, h] of holes) if (!trim) g.fill(h);
-    g.fillStyle = v(0.7);
-    for (const a of L.caps) g.fill(path(a, 0, true));
-    /* the finest lines need room: on a phone only the stronger ones are drawn */
-    const roomy = zoom > 0.85,
-      thin = 1 / k;
-    g.save();
-    g.clip(sil);
-    g.globalCompositeOperation = 'lighten';
-    for (const [level, value, width] of roomy
+
+  // zoom: how large the car is on screen. Close up every point has its reading, on a phone one for each panel.
+  function paint(scale, zoom, comma) {
+    const [canvas, ctx] = createSheet(Math.round(WIDTH * scale), Math.round(HEIGHT * scale));
+    const redShade = value => `rgb(${Math.round(value * 255)},0,0)`;
+    ctx.fillStyle = redShade(0.7);
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.fillStyle = redShade(1);
+    ctx.fill(door);
+    ctx.fillStyle = '#000';
+    for (const [, hole] of holes) ctx.fill(hole);
+    // The black trim around an opening gives the exact edge, so the paint may run into it.
+    ctx.strokeStyle = redShade(0.7);
+    ctx.lineWidth = 3;
+    for (const [hasTrim, hole] of holes) if (hasTrim) ctx.stroke(hole);
+    ctx.fillStyle = '#000';
+    for (const [hasTrim, hole] of holes) if (!hasTrim) ctx.fill(hole);
+    ctx.fillStyle = redShade(0.7);
+    for (const cap of LINES.caps) ctx.fill(toPath(cap, 0, true));
+    // The finest lines need room: on a phone only the stronger ones are drawn.
+    const isRoomy = zoom > 0.85;
+    const minLineWidth = 1 / scale;
+    ctx.save();
+    ctx.clip(silhouette);
+    ctx.globalCompositeOperation = 'lighten';
+    for (const [level, value, width] of isRoomy
       ? [
           [2, 128, 0.34],
           [1, 176, 0.42],
@@ -88,273 +90,283 @@ window.checkautoCarDrawing = (function () {
           [1, 120, 0.6],
           [0, 235, 0.85]
         ]) {
-      g.strokeStyle = `rgb(0,${value},0)`;
-      g.lineWidth = Math.max(width, thin);
-      const p = new Path2D();
-      for (const a of L.net) if (a[0] % 3 === level) p.addPath(path(a, 1));
-      g.stroke(p);
+      ctx.strokeStyle = `rgb(0,${value},0)`;
+      ctx.lineWidth = Math.max(width, minLineWidth);
+      const netPath = new Path2D();
+      for (const line of LINES.net) if (line[0] % 3 === level) netPath.addPath(toPath(line, 1));
+      ctx.stroke(netPath);
     }
-    if (roomy) {
-      g.fillStyle = 'rgb(0,255,0)';
-      for (const [x, y] of L.cross) {
-        g.beginPath();
-        g.arc(x, y, 0.95, 0, 7);
-        g.fill();
+    if (isRoomy) {
+      ctx.fillStyle = 'rgb(0,255,0)';
+      for (const [x, y] of LINES.cross) {
+        ctx.beginPath();
+        ctx.arc(x, y, 0.95, 0, 7);
+        ctx.fill();
       }
     }
-    g.restore();
-    /* each figure lies on the metal: x runs along the car, y up the panel */
-    const size = Math.min(19, Math.max(9.6, 11.5 / zoom)),
-      m = k;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    for (let [level, text, x, y, ax, ay, bx, by] of L.reads) {
-      if (level > 1 && !roomy) continue;
-      /* on a roof seen from the side the figures would close up, so they stand up a little */
-      const la = Math.hypot(ax, ay);
-      ax /= la;
-      ay /= la;
-      const lb = Math.hypot(bx, by);
-      bx /= lb;
-      by /= lb;
-      const lean = ax * bx + ay * by,
-        side = Math.sign(ay * bx - ax * by),
-        most = 0.55;
-      if (Math.abs(lean) > most) {
-        const q = Math.sign(lean) * most,
-          e = Math.sqrt(1 - q * q);
-        bx = ax * q + ay * side * e;
-        by = ay * q - ax * side * e;
+    ctx.restore();
+    // Each figure lies on the metal: x runs along the car, y up the panel.
+    const fontSize = Math.min(19, Math.max(9.6, 11.5 / zoom));
+    const pixelsPerUnit = scale;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let [level, text, x, y, alongX, alongY, upX, upY] of LINES.reads) {
+      if (level > 1 && !isRoomy) continue;
+      // On a roof seen from the side the figures would close up, so they stand up a little.
+      const alongLength = Math.hypot(alongX, alongY);
+      alongX /= alongLength;
+      alongY /= alongLength;
+      const upLength = Math.hypot(upX, upY);
+      upX /= upLength;
+      upY /= upLength;
+      const lean = alongX * upX + alongY * upY;
+      const side = Math.sign(alongY * upX - alongX * upY);
+      const maxLean = 0.55;
+      if (Math.abs(lean) > maxLean) {
+        const limitedLean = Math.sign(lean) * maxLean;
+        const upright = Math.sqrt(1 - limitedLean * limitedLean);
+        upX = alongX * limitedLean + alongY * side * upright;
+        upY = alongY * limitedLean - alongX * side * upright;
       }
-      g.setTransform(ax * m, ay * m, -bx * m * 0.94, -by * m * 0.94, x * m, y * m);
-      const w = size * 2.75,
-        h = size * 1.5;
-      g.globalCompositeOperation = 'source-over';
-      g.beginPath();
-      g.roundRect ? g.roundRect(-w / 2, -h / 2, w, h, h / 2) : g.rect(-w / 2, -h / 2, w, h);
-      g.fillStyle = 'rgb(178,0,255)';
-      g.fill();
-      g.lineWidth = 1.1;
-      g.strokeStyle = 'rgb(178,0,128)';
-      g.stroke();
-      g.font = `600 ${size}px Inter,sans-serif`;
-      g.fillStyle = 'rgb(178,0,128)';
-      g.fillText(comma === ',' ? text : text.replace(',', comma), 0, size * 0.06);
+      ctx.setTransform(
+        alongX * pixelsPerUnit,
+        alongY * pixelsPerUnit,
+        -upX * pixelsPerUnit * 0.94,
+        -upY * pixelsPerUnit * 0.94,
+        x * pixelsPerUnit,
+        y * pixelsPerUnit
+      );
+      const w = fontSize * 2.75;
+      const h = fontSize * 1.5;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(-w / 2, -h / 2, w, h, h / 2) : ctx.rect(-w / 2, -h / 2, w, h);
+      ctx.fillStyle = 'rgb(178,0,255)';
+      ctx.fill();
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = 'rgb(178,0,128)';
+      ctx.stroke();
+      ctx.font = `600 ${fontSize}px Inter,sans-serif`;
+      ctx.fillStyle = 'rgb(178,0,128)';
+      ctx.fillText(comma === ',' ? text : text.replace(',', comma), 0, fontSize * 0.06);
     }
-    return c;
+    return canvas;
   }
-  /* The repaired door cut open, to scale: 270 units are one millimetre, the lens shows 226. A dent in the metal, filler in it, paint on top. */
-  function layers(k, zoom, words) {
-    const n = Math.min(1500, Math.round(226 * k)),
-      c = document.createElement('canvas');
-    c.width = c.height = n;
-    const g = c.getContext('2d', { alpha: false }),
-      u = n / 226,
-      roomy = zoom > 0.85;
-    g.setTransform(u, 0, 0, u, n / 2, n / 2);
-    g.lineCap = g.lineJoin = 'round';
+
+  // The repaired door cut open, to scale: 270 units are one millimetre, the lens shows 226. A dent in the metal, filler
+  // in it, paint on top.
+  function layers(scale, zoom, words) {
+    const canvasSize = Math.min(1500, Math.round(226 * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = canvasSize;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const pixelsPerUnit = canvasSize / 226;
+    const isRoomy = zoom > 0.85;
+    ctx.setTransform(pixelsPerUnit, 0, 0, pixelsPerUnit, canvasSize / 2, canvasSize / 2);
+    ctx.lineCap = ctx.lineJoin = 'round';
     let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
-      X = [];
-    for (let x = -116; x <= 116; x += 1.5) X.push(x);
-    const top = -48,
-      dent = x => 78 * Math.exp(-(((x - 3) / (x < 3 ? 54 : 60)) ** 2)),
-      grain = X.map(() => (rnd() - 0.5) * 1.5),
-      flat = d => () => top + d,
-      metal = (x, i) => top + 30 + dent(x) + grain[i] * Math.min(1, dent(x) / 14),
-      under = x => top + 30 + 38 + dent(x) * 0.97;
-    const line = f => {
-        const p = new Path2D();
-        X.forEach((x, i) => p[i ? 'lineTo' : 'moveTo'](x, f(x, i)));
-        return p;
-      },
-      band = (f, h) => {
-        const p = new Path2D();
-        X.forEach((x, i) => p[i ? 'lineTo' : 'moveTo'](x, f(x, i)));
-        for (let i = X.length - 1; i >= 0; i--) p.lineTo(X[i], h(X[i], i));
-        p.closePath();
-        return p;
-      };
-    const inside = (p, draw) => {
-        g.save();
-        g.clip(p);
-        draw();
-        g.restore();
-      },
-      stroke = (p, color, w) => {
-        g.strokeStyle = color;
-        g.lineWidth = w;
-        g.stroke(p);
-      },
-      INK = '#0a5fc4';
-    g.fillStyle = '#fff';
-    g.fillRect(-113, -113, 226, 226);
-    /* the painted surface, running away from the cut, with the same net as on the car */
-    let q = g.createLinearGradient(0, -113, 0, top);
-    q.addColorStop(0, '#fbfdff');
-    q.addColorStop(1, '#cfdef2');
-    g.fillStyle = q;
-    g.fillRect(-113, -113, 226, 113 + top);
-    q = g.createLinearGradient(-60, -113, 10, top);
-    q.addColorStop(0.35, 'rgb(255 255 255/0)');
-    q.addColorStop(0.5, 'rgb(255 255 255/.75)');
-    q.addColorStop(0.66, 'rgb(255 255 255/0)');
-    g.fillStyle = q;
-    g.fillRect(-113, -113, 226, 113 + top);
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const columns = [];
+    for (let x = -116; x <= 116; x += 1.5) columns.push(x);
+    const surfaceY = -48;
+    const dentDepth = x => 78 * Math.exp(-(((x - 3) / (x < 3 ? 54 : 60)) ** 2));
+    const roughness = columns.map(() => (random() - 0.5) * 1.5);
+    const levelAt = depth => () => surfaceY + depth;
+    const metalTop = (x, i) => surfaceY + 30 + dentDepth(x) + roughness[i] * Math.min(1, dentDepth(x) / 14);
+    const metalBottom = x => surfaceY + 30 + 38 + dentDepth(x) * 0.97;
+    const curve = heightAt => {
+      const path = new Path2D();
+      columns.forEach((x, i) => path[i ? 'lineTo' : 'moveTo'](x, heightAt(x, i)));
+      return path;
+    };
+    const bandBetween = (upperAt, lowerAt) => {
+      const path = new Path2D();
+      columns.forEach((x, i) => path[i ? 'lineTo' : 'moveTo'](x, upperAt(x, i)));
+      for (let i = columns.length - 1; i >= 0; i--) path.lineTo(columns[i], lowerAt(columns[i], i));
+      path.closePath();
+      return path;
+    };
+    const drawInside = (path, draw) => {
+      ctx.save();
+      ctx.clip(path);
+      draw();
+      ctx.restore();
+    };
+    const strokePath = (path, color, width) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke(path);
+    };
+    const OUTLINE_COLOR = '#0a5fc4';
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-113, -113, 226, 226);
+    // The painted surface, running away from the cut, with the same net as on the car.
+    let gradient = ctx.createLinearGradient(0, -113, 0, surfaceY);
+    gradient.addColorStop(0, '#fbfdff');
+    gradient.addColorStop(1, '#cfdef2');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-113, -113, 226, 113 + surfaceY);
+    gradient = ctx.createLinearGradient(-60, -113, 10, surfaceY);
+    gradient.addColorStop(0.35, 'rgb(255 255 255/0)');
+    gradient.addColorStop(0.5, 'rgb(255 255 255/.75)');
+    gradient.addColorStop(0.66, 'rgb(255 255 255/0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-113, -113, 226, 113 + surfaceY);
     for (let i = -20; i < 21; i++) {
-      g.beginPath();
-      g.moveTo(i * 11, top);
-      g.lineTo(i * 11 * 0.62 + 34, -116);
-      g.globalAlpha = i % 4 ? 0.28 : 0.62;
-      stroke2(i % 4 ? 0.5 : 0.75);
+      ctx.beginPath();
+      ctx.moveTo(i * 11, surfaceY);
+      ctx.lineTo(i * 11 * 0.62 + 34, -116);
+      ctx.globalAlpha = i % 4 ? 0.28 : 0.62;
+      strokeNet(i % 4 ? 0.5 : 0.75);
     }
     for (let i = 1; i < 9; i++) {
-      const y = top - 68 * (1 - Math.pow(0.84, i)) * 1.32;
-      g.beginPath();
-      g.moveTo(-116, y);
-      g.lineTo(116, y);
-      g.globalAlpha = i % 4 ? 0.28 : 0.62;
-      stroke2(i % 4 ? 0.5 : 0.75);
+      const y = surfaceY - 68 * (1 - 0.84 ** i) * 1.32;
+      ctx.beginPath();
+      ctx.moveTo(-116, y);
+      ctx.lineTo(116, y);
+      ctx.globalAlpha = i % 4 ? 0.28 : 0.62;
+      strokeNet(i % 4 ? 0.5 : 0.75);
     }
-    g.globalAlpha = 1;
-    function stroke2(w) {
-      g.strokeStyle = '#0071e3';
-      g.lineWidth = w;
-      g.stroke();
+    ctx.globalAlpha = 1;
+    function strokeNet(width) {
+      ctx.strokeStyle = '#0071e3';
+      ctx.lineWidth = width;
+      ctx.stroke();
     }
-    /* metal */
-    const sheetM = band(metal, under);
-    q = g.createLinearGradient(-90, -40, 60, 90);
-    q.addColorStop(0, '#dfe9f6');
-    q.addColorStop(0.5, '#c3d3e8');
-    q.addColorStop(1, '#dbe6f4');
-    g.fillStyle = q;
-    g.fill(sheetM);
-    inside(sheetM, () => {
-      g.globalAlpha = 0.55;
+    // Metal
+    const metalBand = bandBetween(metalTop, metalBottom);
+    gradient = ctx.createLinearGradient(-90, -40, 60, 90);
+    gradient.addColorStop(0, '#dfe9f6');
+    gradient.addColorStop(0.5, '#c3d3e8');
+    gradient.addColorStop(1, '#dbe6f4');
+    ctx.fillStyle = gradient;
+    ctx.fill(metalBand);
+    drawInside(metalBand, () => {
+      ctx.globalAlpha = 0.55;
       for (let x = -240; x < 240; x += 6) {
-        g.beginPath();
-        g.moveTo(x, 116);
-        g.lineTo(x + 232, -116);
-        stroke2(0.55);
+        ctx.beginPath();
+        ctx.moveTo(x, 116);
+        ctx.lineTo(x + 232, -116);
+        strokeNet(0.55);
       }
-      g.globalAlpha = 1;
+      ctx.globalAlpha = 1;
     });
-    /* filler: coarse, with grains and small bubbles */
-    const pocket = band(flat(30), (x, i) => Math.max(top + 30, metal(x, i)));
-    q = g.createLinearGradient(0, top + 30, 0, 62);
-    q.addColorStop(0, '#ffd89a');
-    q.addColorStop(1, '#f6a94a');
-    g.fillStyle = q;
-    g.fill(pocket);
-    inside(pocket, () => {
+    // Filler: coarse, with grains and small bubbles
+    const fillerBand = bandBetween(levelAt(30), (x, i) => Math.max(surfaceY + 30, metalTop(x, i)));
+    gradient = ctx.createLinearGradient(0, surfaceY + 30, 0, 62);
+    gradient.addColorStop(0, '#ffd89a');
+    gradient.addColorStop(1, '#f6a94a');
+    ctx.fillStyle = gradient;
+    ctx.fill(fillerBand);
+    drawInside(fillerBand, () => {
       for (let i = 0; i < 1500; i++) {
-        const x = rnd() * 220 - 110,
-          y = top + 30 + rnd() * 80,
-          z = rnd();
-        g.fillStyle = z < 0.55 ? 'rgb(146 78 8/.34)' : z < 0.8 ? 'rgb(255 244 222/.8)' : 'rgb(146 78 8/.62)';
-        g.beginPath();
-        g.ellipse(x, y, 0.25 + rnd() * 0.75, 0.2 + rnd() * 0.5, rnd() * 3, 0, 7);
-        g.fill();
+        const x = random() * 220 - 110;
+        const y = surfaceY + 30 + random() * 80;
+        const kind = random();
+        ctx.fillStyle = kind < 0.55 ? 'rgb(146 78 8/.34)' : kind < 0.8 ? 'rgb(255 244 222/.8)' : 'rgb(146 78 8/.62)';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 0.25 + random() * 0.75, 0.2 + random() * 0.5, random() * 3, 0, 7);
+        ctx.fill();
       }
       for (let i = 0; i < 26; i++) {
-        const x = rnd() * 150 - 75,
-          y = top + 35 + rnd() * 66,
-          a = 0.9 + rnd() * 1.5;
-        g.beginPath();
-        g.ellipse(x, y, a, a * 0.8, rnd() * 3, 0, 7);
-        g.fillStyle = '#fff3dc';
-        g.fill();
-        g.strokeStyle = 'rgb(146 78 8/.75)';
-        g.lineWidth = 0.4;
-        g.stroke();
+        const x = random() * 150 - 75;
+        const y = surfaceY + 35 + random() * 66;
+        const radius = 0.9 + random() * 1.5;
+        ctx.beginPath();
+        ctx.ellipse(x, y, radius, radius * 0.8, random() * 3, 0, 7);
+        ctx.fillStyle = '#fff3dc';
+        ctx.fill();
+        ctx.strokeStyle = 'rgb(146 78 8/.75)';
+        ctx.lineWidth = 0.4;
+        ctx.stroke();
       }
     });
-    /* primer, colour with its metal flakes, clear lacquer */
-    const primer = band(flat(17), flat(30)),
-      color = band(flat(10.5), flat(17)),
-      clear = band(flat(0), flat(10.5));
-    g.fillStyle = '#93abcc';
-    g.fill(primer);
-    inside(primer, () => {
+    // Primer, colour with its metal flakes, clear lacquer
+    const primerBand = bandBetween(levelAt(17), levelAt(30));
+    const colorBand = bandBetween(levelAt(10.5), levelAt(17));
+    const lacquerBand = bandBetween(levelAt(0), levelAt(10.5));
+    ctx.fillStyle = '#93abcc';
+    ctx.fill(primerBand);
+    drawInside(primerBand, () => {
       for (let i = 0; i < 700; i++) {
-        g.fillStyle = rnd() < 0.5 ? 'rgb(255 255 255/.35)' : 'rgb(16 48 96/.28)';
-        g.beginPath();
-        g.arc(rnd() * 226 - 113, top + 17 + rnd() * 13, 0.2 + rnd() * 0.4, 0, 7);
-        g.fill();
+        ctx.fillStyle = random() < 0.5 ? 'rgb(255 255 255/.35)' : 'rgb(16 48 96/.28)';
+        ctx.beginPath();
+        ctx.arc(random() * 226 - 113, surfaceY + 17 + random() * 13, 0.2 + random() * 0.4, 0, 7);
+        ctx.fill();
       }
     });
-    g.fillStyle = '#3f6296';
-    g.fill(color);
-    inside(color, () => {
+    ctx.fillStyle = '#3f6296';
+    ctx.fill(colorBand);
+    drawInside(colorBand, () => {
       for (let i = 0; i < 420; i++) {
-        g.fillStyle = rnd() < 0.7 ? 'rgb(226 238 255/.85)' : 'rgb(120 190 255/.9)';
-        g.save();
-        g.translate(rnd() * 226 - 113, top + 10.5 + rnd() * 6.5);
-        g.rotate((rnd() - 0.5) * 0.7);
-        g.fillRect(-1.1, -0.16, 1 + rnd() * 1.6, 0.32);
-        g.restore();
+        ctx.fillStyle = random() < 0.7 ? 'rgb(226 238 255/.85)' : 'rgb(120 190 255/.9)';
+        ctx.save();
+        ctx.translate(random() * 226 - 113, surfaceY + 10.5 + random() * 6.5);
+        ctx.rotate((random() - 0.5) * 0.7);
+        ctx.fillRect(-1.1, -0.16, 1 + random() * 1.6, 0.32);
+        ctx.restore();
       }
     });
-    q = g.createLinearGradient(0, top, 0, top + 10.5);
-    q.addColorStop(0, '#f7fbff');
-    q.addColorStop(1, '#c9e0fb');
-    g.fillStyle = q;
-    g.fill(clear);
-    for (const [f, w] of [
-      [flat(10.5), 0.7],
-      [flat(17), 0.7],
-      [flat(30), 0.9]
+    gradient = ctx.createLinearGradient(0, surfaceY, 0, surfaceY + 10.5);
+    gradient.addColorStop(0, '#f7fbff');
+    gradient.addColorStop(1, '#c9e0fb');
+    ctx.fillStyle = gradient;
+    ctx.fill(lacquerBand);
+    for (const [levelLine, width] of [
+      [levelAt(10.5), 0.7],
+      [levelAt(17), 0.7],
+      [levelAt(30), 0.9]
     ])
-      stroke(line(f), INK, w);
-    inside(band(flat(29), flat(130)), () => {
-      stroke(line(metal), INK, 1.5);
+      strokePath(curve(levelLine), OUTLINE_COLOR, width);
+    drawInside(bandBetween(levelAt(29), levelAt(130)), () => {
+      strokePath(curve(metalTop), OUTLINE_COLOR, 1.5);
     });
-    stroke(line(under), INK, 1.5);
-    stroke(line(flat(0)), INK, 1.7);
-    /* words, and the measured thickness from the surface down to the metal */
-    const word = (t, x, y, size, color, skew = 0, turn = 0) => {
-      g.save();
-      g.transform(1, 0, skew, 1, x, y);
-      g.rotate(turn);
-      g.font = `600 ${size}px Inter,sans-serif`;
-      g.textBaseline = 'middle';
-      g.textAlign = 'center';
-      g.strokeStyle = 'rgb(255 255 255/.55)';
-      g.lineWidth = size * 0.16;
-      if (color !== '#5a2f02') g.strokeText(t, 0, 0);
-      g.fillStyle = color;
-      g.fillText(t, 0, 0);
-      g.restore();
+    strokePath(curve(metalBottom), OUTLINE_COLOR, 1.5);
+    strokePath(curve(levelAt(0)), OUTLINE_COLOR, 1.7);
+    // Words, and the measured thickness from the surface down to the metal
+    const drawWord = (text, x, y, fontSize, color, skew = 0, angle = 0) => {
+      ctx.save();
+      ctx.transform(1, 0, skew, 1, x, y);
+      ctx.rotate(angle);
+      ctx.font = `600 ${fontSize}px Inter,sans-serif`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgb(255 255 255/.55)';
+      ctx.lineWidth = fontSize * 0.16;
+      if (color !== '#5a2f02') ctx.strokeText(text, 0, 0);
+      ctx.fillStyle = color;
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
     };
-    if (roomy) {
-      const y1 =
-          metal(
-            3,
-            X.findIndex(x => x > 2.5)
-          ) - 0.8,
-        red = '#d32a1e';
-      g.fillStyle = red;
-      stroke(new Path2D(`M3 -116V${y1 - 2}`), '#fff', 3.4);
-      stroke(new Path2D(`M3 -116V${top}`), red, 1.1);
-      stroke(new Path2D(`M3 ${top + 3}V${y1 - 3}`), red, 1.7);
-      for (const [y, d] of [
-        [top + 0.4, 1],
-        [y1, -1]
+    if (isRoomy) {
+      const metalY =
+        metalTop(
+          3,
+          columns.findIndex(x => x > 2.5)
+        ) - 0.8;
+      const red = '#d32a1e';
+      ctx.fillStyle = red;
+      strokePath(new Path2D(`M3 -116V${metalY - 2}`), '#fff', 3.4);
+      strokePath(new Path2D(`M3 -116V${surfaceY}`), red, 1.1);
+      strokePath(new Path2D(`M3 ${surfaceY + 3}V${metalY - 3}`), red, 1.7);
+      for (const [tipY, direction] of [
+        [surfaceY + 0.4, 1],
+        [metalY, -1]
       ]) {
-        const p = new Path2D(`M3 ${y}l-3.2 ${6.2 * d}h6.4z`);
-        stroke(p, '#fff', 1);
-        g.fill(p);
+        const arrow = new Path2D(`M3 ${tipY}l-3.2 ${6.2 * direction}h6.4z`);
+        strokePath(arrow, '#fff', 1);
+        ctx.fill(arrow);
       }
-      word(words.filler, 41, top + 45, 13, '#5a2f02');
-      word(words.metal, -55, top + 77, 12, '#123f7c', 0, 0.7);
-      word(words.paint, -38, top - 15, 13, '#123f7c', -0.3);
-    } else word(words.filler, 3, top + 50, 24, '#5a2f02');
-    return c;
+      drawWord(words.filler, 41, surfaceY + 45, 13, '#5a2f02');
+      drawWord(words.metal, -55, surfaceY + 77, 12, '#123f7c', 0, 0.7);
+      drawWord(words.paint, -38, surfaceY - 15, 13, '#123f7c', -0.3);
+    } else drawWord(words.filler, 3, surfaceY + 50, 24, '#5a2f02');
+    return canvas;
   }
-  const spot = name => {
-    const n = L.nodes.find(n => n[0] === name);
-    return [n[1], n[2]];
+
+  const spotPosition = name => {
+    const node = LINES.nodes.find(candidate => candidate[0] === name);
+    return [node[1], node[2]];
   };
-  return { ink, paint, layers, spot };
+  return { ink, paint, layers, spotPosition };
 })();

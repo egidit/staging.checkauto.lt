@@ -63,9 +63,6 @@
 .car-pane > * {
   pointer-events: auto;
 }
-.car-pane.is-away {
-  visibility: hidden;
-}
 .car-pane.container {
   left: 50%;
   right: auto;
@@ -179,6 +176,7 @@
 }
 .car-pane.is-away {
   opacity: 0;
+  visibility: hidden;
   transition:
     opacity 0.2s ease,
     transform 0.4s,
@@ -641,6 +639,8 @@
     display: block;
   }
   .pocket-numbers {
+    position: relative;
+    z-index: 2;
     display: flex;
     margin: 0 calc(var(--container-padding) - 7px);
   }
@@ -702,12 +702,8 @@
   .pocket-steps .deck-track {
     margin: 0.35rem 0 0 var(--container-padding);
   }
-  .service-switch,
-  .pocket-numbers {
+  .service-switch {
     z-index: 2;
-  }
-  .pocket-numbers {
-    position: relative;
   }
   /* the car above can be swiped as well */
   .pocket-steps .deck-track::before {

@@ -1,21 +1,21 @@
 (function () {
   'use strict';
 
-  /* The cookie window is switched off: the site keeps nothing that needs permission, and the language is
-     remembered for the visit only (js/visit.js). The window stays here ready to use. Set this to true when
-     something optional is added, such as analytics or ads, and describe it in the privacy policy, section 8. */
-  var WINDOW_ON = false;
+  // The cookie window is switched off: the site keeps nothing that needs permission, and the language is remembered for
+  // the visit only (js/visit.js). The window stays here ready to use. Set this to true when something optional is added,
+  // such as analytics or ads, and describe it in the privacy policy, section 8.
+  const WINDOW_ON = false;
 
-  var KEY = 'checkauto-cookie-consent';
-  var LANGUAGE_KEY = 'checkauto-lang';
-  var VERSION = 'cookies-2026-10-14';
-  var LIFETIME = 180 * 24 * 60 * 60 * 1000;
-  var record = null;
-  var banner;
-  var returnFocus;
-  var saveFailed = false;
-  var forcedOff = false;
-  var labels = {
+  const KEY = 'checkauto-cookie-consent';
+  const LANGUAGE_KEY = 'checkauto-lang';
+  const VERSION = 'cookies-2026-10-14';
+  const LIFETIME = 180 * 24 * 60 * 60 * 1000;
+  let record = null;
+  let banner;
+  let returnFocus;
+  let saveFailed = false;
+  let forcedOff = false;
+  const labels = {
     lt: {
       title: 'Slapukai',
       necessary: 'Svetainės veikimas',
@@ -51,20 +51,41 @@
   };
 
   function clearLanguage() {
-    try { localStorage.removeItem(LANGUAGE_KEY); } catch (_) {}
+    try {
+      localStorage.removeItem(LANGUAGE_KEY);
+    } catch {}
   }
 
   function readRecord() {
-    var raw;
-    var value;
-    try { raw = localStorage.getItem(KEY); } catch (_) { return record; }
-    try { value = JSON.parse(raw); } catch (_) { value = null; }
-    var now = Date.now();
-    if (value && value.version === VERSION && typeof value.preferences === 'boolean' &&
-        Number.isFinite(value.savedAt) && Number.isFinite(value.expiresAt) &&
-        value.savedAt <= now && value.expiresAt > now &&
-        value.expiresAt === value.savedAt + LIFETIME) return value;
-    if (raw) { try { localStorage.removeItem(KEY); } catch (_) {} }
+    let raw;
+    let value;
+    try {
+      raw = localStorage.getItem(KEY);
+    } catch {
+      return record;
+    }
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      value = null;
+    }
+    const now = Date.now();
+    if (
+      value &&
+      value.version === VERSION &&
+      typeof value.preferences === 'boolean' &&
+      Number.isFinite(value.savedAt) &&
+      Number.isFinite(value.expiresAt) &&
+      value.savedAt <= now &&
+      value.expiresAt > now &&
+      value.expiresAt === value.savedAt + LIFETIME
+    )
+      return value;
+    if (raw) {
+      try {
+        localStorage.removeItem(KEY);
+      } catch {}
+    }
     return null;
   }
 
@@ -80,14 +101,19 @@
 
   function getLanguage() {
     if (!preferencesAllowed()) return 'lt';
-    try { return localStorage.getItem(LANGUAGE_KEY) === 'en' ? 'en' : 'lt'; }
-    catch (_) { return 'lt'; }
+    try {
+      return localStorage.getItem(LANGUAGE_KEY) === 'en' ? 'en' : 'lt';
+    } catch {
+      return 'lt';
+    }
   }
 
   function rememberLanguage(language) {
     if (!preferencesAllowed()) return;
     if (language !== 'lt' && language !== 'en') return;
-    try { localStorage.setItem(LANGUAGE_KEY, language); } catch (_) {}
+    try {
+      localStorage.setItem(LANGUAGE_KEY, language);
+    } catch {}
   }
 
   function text() {
@@ -96,16 +122,16 @@
 
   function updateLabels() {
     if (!banner) return;
-    var copy = text();
-    banner.querySelectorAll('[data-consent-copy]').forEach(function (element) {
+    const copy = text();
+    banner.querySelectorAll('[data-consent-copy]').forEach(element => {
       element.textContent = copy[element.dataset.consentCopy];
     });
     banner.querySelector('[data-consent-optional]').checked = Boolean(record && record.preferences);
-    banner.querySelectorAll('[data-consent-info]').forEach(function (button) {
+    banner.querySelectorAll('[data-consent-info]').forEach(button => {
       button.setAttribute('aria-label', copy[button.dataset.consentInfo]);
     });
     banner.querySelector('[data-consent-error]').hidden = !saveFailed;
-    document.querySelectorAll('[data-cookie-settings]').forEach(function (button) {
+    document.querySelectorAll('[data-cookie-settings]').forEach(button => {
       button.hidden = false;
       button.textContent = copy.settings;
       button.setAttribute('aria-controls', 'cookie-consent');
@@ -114,12 +140,12 @@
   }
 
   function closeBanner() {
-    var hasFocus = banner.contains(document.activeElement);
+    const hasFocus = banner.contains(document.activeElement);
     banner.hidden = true;
     closeInfo();
     updateLabels();
     if (hasFocus) {
-      var target = returnFocus && returnFocus.isConnected ? returnFocus : document.querySelector('main');
+      const target = returnFocus && returnFocus.isConnected ? returnFocus : document.querySelector('main');
       if (target) {
         if (target.tagName !== 'BUTTON') target.setAttribute('tabindex', '-1');
         target.focus({ preventScroll: true });
@@ -139,19 +165,21 @@
   }
 
   function choose(preferences, dismiss) {
-    var now = Date.now();
-    var next = { version: VERSION, preferences: preferences, savedAt: now, expiresAt: now + LIFETIME };
+    const now = Date.now();
+    const next = { version: VERSION, preferences, savedAt: now, expiresAt: now + LIFETIME };
     // If the necessary consent record cannot be saved, fail closed for optional storage.
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
       forcedOff = false;
       record = next;
       saveFailed = false;
-    } catch (_) {
+    } catch {
       forcedOff = true;
       record = null;
       saveFailed = true;
-      try { localStorage.removeItem(KEY); } catch (_) {}
+      try {
+        localStorage.removeItem(KEY);
+      } catch {}
       clearLanguage();
       updateLabels();
       return;
@@ -161,14 +189,14 @@
     } else {
       clearLanguage();
     }
-    window.dispatchEvent(new CustomEvent('checkauto:consentchange', { detail: { preferences: preferences } }));
+    window.dispatchEvent(new CustomEvent('checkauto:consentchange', { detail: { preferences } }));
     if (dismiss !== false) closeBanner();
     else updateLabels();
   }
 
   function closeInfo(except) {
     if (!banner) return;
-    banner.querySelectorAll('.cookie-info').forEach(function (info) {
+    banner.querySelectorAll('.cookie-info').forEach(info => {
       if (info === except) return;
       info.dataset.pinned = 'false';
       info.querySelector('[data-consent-info]').setAttribute('aria-expanded', 'false');
@@ -177,9 +205,9 @@
   }
 
   function initInfo() {
-    banner.querySelectorAll('.cookie-info').forEach(function (info) {
-      var button = info.querySelector('[data-consent-info]');
-      var tooltip = info.querySelector('[role="tooltip"]');
+    banner.querySelectorAll('.cookie-info').forEach(info => {
+      const button = info.querySelector('[data-consent-info]');
+      const tooltip = info.querySelector('[role="tooltip"]');
       function show() {
         closeInfo(info);
         button.setAttribute('aria-expanded', 'true');
@@ -191,19 +219,25 @@
         tooltip.hidden = true;
       }
       info.addEventListener('mouseenter', show);
-      info.addEventListener('mouseleave', function () {
+      info.addEventListener('mouseleave', () => {
         if (info.dataset.pinned !== 'true' && !info.contains(document.activeElement)) hide();
       });
       button.addEventListener('focus', show);
-      info.addEventListener('focusout', function (event) {
+      info.addEventListener('focusout', event => {
         if (!info.contains(event.relatedTarget) && !info.matches(':hover')) hide();
       });
-      button.addEventListener('click', function () {
+      button.addEventListener('click', () => {
         if (info.dataset.pinned === 'true') hide();
-        else { info.dataset.pinned = 'true'; show(); }
+        else {
+          info.dataset.pinned = 'true';
+          show();
+        }
       });
-      info.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') { hide(); event.stopPropagation(); }
+      info.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          hide();
+          event.stopPropagation();
+        }
       });
     });
   }
@@ -214,7 +248,8 @@
     banner.className = 'cookie-banner';
     banner.setAttribute('role', 'region');
     banner.setAttribute('aria-labelledby', 'cookie-consent-title');
-    banner.innerHTML = '<div class="cookie-banner-heading"><h2 id="cookie-consent-title" data-consent-copy="title"></h2>' +
+    banner.innerHTML =
+      '<div class="cookie-banner-heading"><h2 id="cookie-consent-title" data-consent-copy="title"></h2>' +
       '<a href="/privatumo-politika/#cookies" data-consent-copy="privacy"></a></div>' +
       '<div class="cookie-category"><label class="cookie-category-label" for="cookie-necessary">' +
       '<span id="cookie-necessary-label" data-consent-copy="necessary"></span>' +
@@ -234,48 +269,63 @@
       '<button type="button" data-consent-accept data-consent-copy="accept"></button></div>' +
       '<p class="cookie-banner-error" role="status" data-consent-error data-consent-copy="error" hidden></p>';
     banner.hidden = Boolean(refreshRecord());
-    document.body.insertBefore(banner, document.body.firstChild);
+    document.body.prepend(banner);
     initInfo();
-    banner.querySelector('[data-consent-optional]').addEventListener('change', function (event) { choose(event.target.checked, false); });
-    banner.querySelector('[data-consent-reject]').addEventListener('click', function () { choose(false); });
-    banner.querySelector('[data-consent-accept]').addEventListener('click', function () { choose(true); });
-    document.addEventListener('click', function (event) {
-      var trigger = event.target.closest('[data-cookie-settings]');
+    banner.querySelector('[data-consent-optional]').addEventListener('change', event => {
+      choose(event.target.checked, false);
+    });
+    banner.querySelector('[data-consent-reject]').addEventListener('click', () => {
+      choose(false);
+    });
+    banner.querySelector('[data-consent-accept]').addEventListener('click', () => {
+      choose(true);
+    });
+    document.addEventListener('click', event => {
+      const trigger = event.target.closest('[data-cookie-settings]');
       if (trigger) openSettings(trigger);
       if (!event.target.closest('.cookie-info')) closeInfo();
     });
-    banner.addEventListener('keydown', function (event) {
+    banner.addEventListener('keydown', event => {
       if (event.key === 'Escape' && record) closeBanner();
     });
     window.addEventListener('checkauto:languagechange', updateLabels);
-    window.addEventListener('storage', function (event) {
+    window.addEventListener('storage', event => {
       if (event.key !== KEY && event.key !== null) return;
       refreshRecord();
       saveFailed = false;
       if (record) closeBanner();
-      else { banner.hidden = false; updateLabels(); }
+      else {
+        banner.hidden = false;
+        updateLabels();
+      }
     });
-    window.addEventListener('pageshow', function () {
+    window.addEventListener('pageshow', () => {
       if (!refreshRecord()) banner.hidden = false;
       updateLabels();
     });
     updateLabels();
   }
 
-  /* Without the window: the language lasts as long as the visit, records from the window's time are removed,
-     and the button that leads to its settings stays hidden. */
+  // Without the window: the language lasts as long as the visit, records from the window's time are removed, and the
+  // button that leads to its settings stays hidden.
   function runWithoutWindow() {
-    var visit = window.checkautoVisit || { get: function () {}, set: function () {} };
+    const visit = window.checkautoVisit || { get() {}, set() {} };
     try {
       if (localStorage.getItem(LANGUAGE_KEY) === 'en' && !visit.get('lang')) visit.set('lang', 'en');
       localStorage.removeItem(LANGUAGE_KEY);
       localStorage.removeItem(KEY);
-    } catch (_) {}
+    } catch {}
     window.checkautoConsent = {
-      preferencesAllowed: function () { return false; },
-      getLanguage: function () { return visit.get('lang') === 'en' ? 'en' : 'lt'; },
-      rememberLanguage: function (language) { visit.set('lang', language === 'en' ? 'en' : ''); },
-      openSettings: function () {}
+      preferencesAllowed() {
+        return false;
+      },
+      getLanguage() {
+        return visit.get('lang') === 'en' ? 'en' : 'lt';
+      },
+      rememberLanguage(language) {
+        visit.set('lang', language === 'en' ? 'en' : '');
+      },
+      openSettings() {}
     };
   }
 
@@ -287,10 +337,10 @@
   // Runs in the head, before every early language read and before page scripts.
   refreshRecord();
   window.checkautoConsent = {
-    preferencesAllowed: preferencesAllowed,
-    getLanguage: getLanguage,
-    rememberLanguage: rememberLanguage,
-    openSettings: openSettings
+    preferencesAllowed,
+    getLanguage,
+    rememberLanguage,
+    openSettings
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

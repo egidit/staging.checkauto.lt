@@ -1,7 +1,9 @@
+// The homepage: the odometers with their cases, the price as a share of the car's price, the illustration with its dots,
+// the road with the little car, and the numbers from the published inspections.
 (function () {
   'use strict';
 
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   function locale() {
     return document.documentElement.getAttribute('lang') === 'en' ? 'en-GB' : 'lt-LT';
@@ -27,80 +29,82 @@
     return window.checkautoI18n ? window.checkautoI18n.getLanguage() : 'lt';
   }
 
-  /* Odometer drums: one rolling strip of digits per figure, used by the hero card. */
+  // Odometer drums: one rolling strip of digits per figure, used by the hero card.
   function buildOdometer(element, text) {
-    var digits = document.createElement('span');
+    const digits = document.createElement('span');
     digits.className = 'home-odo-digits';
     digits.setAttribute('aria-hidden', 'true');
     digits.setAttribute('data-nosnippet', ''); // the drums hold every digit there is: nothing for a search engine's preview
 
-    text.split('').forEach(function (character) {
+    [...text].forEach(character => {
       if (/\d/.test(character)) {
-        var cell = document.createElement('span');
-        var strip = document.createElement('span');
+        const cell = document.createElement('span');
+        const strip = document.createElement('span');
         cell.className = 'home-odo-cell';
         strip.className = 'home-odo-strip';
-        for (var digit = 0; digit < 10; digit++) {
-          var face = document.createElement('span');
+        for (let digit = 0; digit < 10; digit++) {
+          const face = document.createElement('span');
           face.textContent = digit;
-          strip.appendChild(face);
+          strip.append(face);
         }
-        cell.appendChild(strip);
-        digits.appendChild(cell);
+        cell.append(strip);
+        digits.append(cell);
       } else {
-        var separator = document.createElement('span');
+        const separator = document.createElement('span');
         separator.className = 'home-odo-sep';
         separator.textContent = character === ',' ? ',' : '';
-        digits.appendChild(separator);
+        digits.append(separator);
       }
     });
 
-    var unit = document.createElement('span');
+    const unit = document.createElement('span');
     unit.className = 'home-odo-unit';
     unit.setAttribute('aria-hidden', 'true');
     unit.textContent = 'km';
 
-    var spoken = document.createElement('span');
+    const spoken = document.createElement('span');
     spoken.className = 'visually-hidden';
 
     element.textContent = '';
-    element.appendChild(digits);
-    element.appendChild(unit);
-    element.appendChild(spoken);
+    element.append(digits);
+    element.append(unit);
+    element.append(spoken);
     element.dataset.layout = text.replace(/\d/g, '0');
   }
 
   function parkAtZero(element) {
-    var strips = element.querySelectorAll('.home-odo-strip');
-    strips.forEach(function (strip) {
+    const strips = element.querySelectorAll('.home-odo-strip');
+    strips.forEach(strip => {
       strip.style.transition = 'none';
       strip.style.setProperty('--digit', 0);
     });
     void element.offsetWidth;
-    strips.forEach(function (strip) { strip.style.transition = ''; });
+    strips.forEach(strip => {
+      strip.style.transition = '';
+    });
   }
 
   function setOdometer(element, value, startFromZero) {
-    var text = formatNumber(value);
+    const text = formatNumber(value);
     if (element.dataset.layout !== text.replace(/\d/g, '0')) buildOdometer(element, text);
 
-    var strips = element.querySelectorAll('.home-odo-strip');
-    var digits = text.replace(/\D/g, '');
+    const strips = element.querySelectorAll('.home-odo-strip');
+    const digits = text.replace(/\D/g, '');
     if (startFromZero) parkAtZero(element);
-    strips.forEach(function (strip, index) {
+    strips.forEach((strip, index) => {
       strip.style.setProperty('--digit', digits.charAt(index));
-      strip.style.setProperty('--delay', (index * 0.06) + 's');
+      strip.style.setProperty('--delay', `${index * 0.06}s`);
     });
-    element.querySelector('.visually-hidden').textContent = text + ' km';
+    element.querySelector('.visually-hidden').textContent = `${text} km`;
   }
 
-  /* Lithuanian needs three noun forms (1 patikra, 2 patikros, 16 patikrų); English needs two. */
+  // Lithuanian needs three noun forms (1 patikra, 2 patikros, 16 patikrų); English needs two.
   function pluralForm(count) {
-    var form = new Intl.PluralRules(locale()).select(count);
+    const form = new Intl.PluralRules(locale()).select(count);
     return form === 'one' || form === 'few' ? form : 'other';
   }
 
-  document.querySelectorAll('[data-case-image] img').forEach(function (image) {
+  document.querySelectorAll('[data-case-image] img').forEach(image => {
     function hideUnavailableImage() {
       image.hidden = true;
       image.dataset.unavailable = 'true';
@@ -111,79 +115,88 @@
     if (image.complete && image.naturalWidth === 0) hideUnavailableImage();
   });
 
-  /* Cases on phones: arrows and dots for the row that swipes sideways. */
-  var casesList = document.querySelector('[data-cases-list]');
-  var casesNav = document.querySelector('[data-cases-nav]');
+  // Cases on phones: arrows and dots for the row that swipes sideways.
+  const casesList = document.querySelector('[data-cases-list]');
+  const casesNav = document.querySelector('[data-cases-nav]');
   if (casesList && casesNav) {
-    var caseCards = Array.prototype.slice.call(casesList.children);
-    var previousCase = casesNav.querySelector('[data-cases-prev]');
-    var nextCase = casesNav.querySelector('[data-cases-next]');
-    var caseDots = caseCards.map(function () {
-      return casesNav.querySelector('[data-cases-dots]').appendChild(document.createElement('i'));
-    });
-    var currentCase = 0;
+    const caseCards = [...casesList.children];
+    const previousCase = casesNav.querySelector('[data-cases-prev]');
+    const nextCase = casesNav.querySelector('[data-cases-next]');
+    const caseDots = caseCards.map(() => casesNav.querySelector('[data-cases-dots]').appendChild(document.createElement('i')));
+    let currentCase = 0;
 
-    var caseStep = function () {
-      return caseCards[1].offsetLeft - caseCards[0].offsetLeft;
-    };
+    const caseStep = () => caseCards[1].offsetLeft - caseCards[0].offsetLeft;
 
-    var renderCasesNav = function () {
+    const renderCasesNav = () => {
       if (!casesNav.offsetParent) return;
-      var last = caseCards.length - 1;
-      var atEnd = casesList.scrollLeft + casesList.clientWidth >= casesList.scrollWidth - 4;
+      const last = caseCards.length - 1;
+      const atEnd = casesList.scrollLeft + casesList.clientWidth >= casesList.scrollWidth - 4;
       currentCase = atEnd ? last : Math.min(last, Math.round(casesList.scrollLeft / caseStep()));
-      caseDots.forEach(function (dot, index) { dot.classList.toggle('is-current', index === currentCase); });
+      caseDots.forEach((dot, index) => {
+        dot.classList.toggle('is-current', index === currentCase);
+      });
       previousCase.disabled = currentCase === 0;
       nextCase.disabled = currentCase === last;
     };
 
-    var showCase = function (index) {
+    const showCase = index => {
       casesList.scrollTo({ left: index * caseStep(), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     };
 
-    previousCase.addEventListener('click', function () { showCase(currentCase - 1); });
-    nextCase.addEventListener('click', function () { showCase(currentCase + 1); });
+    previousCase.addEventListener('click', () => {
+      showCase(currentCase - 1);
+    });
+    nextCase.addEventListener('click', () => {
+      showCase(currentCase + 1);
+    });
     casesList.addEventListener('scroll', renderCasesNav, { passive: true });
     window.addEventListener('resize', renderCasesNav);
     renderCasesNav();
   }
 
-  /* Evidence card: odometer drums for the real rollback cases in the gallery. */
-  var evidence = document.querySelector('[data-evidence]');
-  var art = document.querySelector('[data-hero-art]');
-  var positionLeader = function () {};
-  var useGalleryCases = function () {};
+  // Evidence card: odometer drums for the real rollback cases in the gallery.
+  const evidence = document.querySelector('[data-evidence]');
+  const art = document.querySelector('[data-hero-art]');
+  let positionLeader = () => {};
+  let useGalleryCases = () => {};
 
   if (evidence) {
-    var buttonGroup = evidence.querySelector('.home-evidence-buttons');
-    var switchGroup = evidence.querySelector('.home-evidence-switch');
-    var caseButtons = Array.prototype.slice.call(buttonGroup.querySelectorAll('[data-case]'));
-    var caseDetails = Array.prototype.slice.call(evidence.querySelectorAll('[data-evidence-case]'));
-    var galleryCases = null;
-    var introPending = false;
-    var visitorPicked = false;
-    var shownOdo = evidence.querySelector('[data-odo="shown"]');
-    var actualOdo = evidence.querySelector('[data-odo="actual"]');
+    const buttonGroup = evidence.querySelector('.home-evidence-buttons');
+    const switchGroup = evidence.querySelector('.home-evidence-switch');
+    let caseButtons = [...buttonGroup.querySelectorAll('[data-case]')];
+    let caseDetails = [...evidence.querySelectorAll('[data-evidence-case]')];
+    let galleryCases = null;
+    let introPending = false;
+    let visitorPicked = false;
+    const shownOdo = evidence.querySelector('[data-odo="shown"]');
+    const actualOdo = evidence.querySelector('[data-odo="actual"]');
 
-    var activeButton = function () {
-      return caseButtons.filter(function (button) {
-        return button.getAttribute('aria-pressed') === 'true';
-      })[0] || caseButtons[0];
+    const activeButton = () => caseButtons.find(button => button.getAttribute('aria-pressed') === 'true') || caseButtons[0];
+
+    const renderButtonLabels = () => {
+      caseButtons.forEach(button => {
+        // The chosen one says what the number is; the others follow from it.
+        const hidden = formatNumber(Number(button.dataset.actual) - Number(button.dataset.shown));
+        button.textContent =
+          button.getAttribute('aria-pressed') === 'true'
+            ? translate('home.evidence.rolled_back', 'Atsukta {km}').replace('{km}', hidden)
+            : `+${hidden}`;
+      });
     };
 
-    var renderCase = function (button, animate) {
-      var shown = Number(button.dataset.shown);
-      var actual = Number(button.dataset.actual);
+    const renderCase = (button, animate) => {
+      const shown = Number(button.dataset.shown);
+      const actual = Number(button.dataset.actual);
 
-      caseButtons.forEach(function (other) {
+      caseButtons.forEach(other => {
         other.setAttribute('aria-pressed', String(other === button));
       });
       renderButtonLabels();
-      caseDetails.forEach(function (detail) {
+      caseDetails.forEach(detail => {
         detail.hidden = detail.dataset.evidenceCase !== button.dataset.case;
       });
 
-      var rolling = animate && !reduceMotion.matches;
+      const rolling = animate && !reduceMotion.matches;
       if (rolling) {
         evidence.classList.add('is-rolling');
         void evidence.offsetWidth;
@@ -191,69 +204,64 @@
       setOdometer(shownOdo, shown, rolling);
       setOdometer(actualOdo, actual, rolling);
       if (rolling) {
-        window.requestAnimationFrame(function () {
+        requestAnimationFrame(() => {
           evidence.classList.remove('is-rolling');
         });
       }
       positionLeader();
     };
 
-    var renderButtonLabels = function () {
-      caseButtons.forEach(function (button) {
-        /* The chosen one says what the number is; the others follow from it. */
-        var hidden = formatNumber(Number(button.dataset.actual) - Number(button.dataset.shown));
-        button.textContent = button.getAttribute('aria-pressed') === 'true'
-          ? translate('home.evidence.rolled_back', 'Atsukta {km}').replace('{km}', hidden)
-          : '+' + hidden;
-      });
-    };
-
-    /* Car names, verdicts and spoken labels of the gallery cases in the current language. */
-    var renderCaseCopy = function () {
+    // Car names, verdicts and spoken labels of the gallery cases in the current language.
+    const renderCaseCopy = () => {
       if (!galleryCases) return;
-      galleryCases.forEach(function (entry, index) {
-        var content = entry.item[currentLanguage()] || entry.item.lt;
+      galleryCases.forEach((entry, index) => {
+        const content = entry.item[currentLanguage()] || entry.item.lt;
         caseDetails[index].querySelector('.home-evidence-car').textContent = content.title;
         caseDetails[index].querySelector('.home-evidence-verdict').textContent = content.verdict;
-        caseButtons[index].setAttribute('aria-label', translate('home.evidence.case_aria', '{car}: rida atsukta {km} km')
-          .replace('{car}', content.title)
-          .replace('{km}', formatNumber(entry.hidden)));
+        caseButtons[index].setAttribute(
+          'aria-label',
+          translate('home.evidence.case_aria', '{car}: rida atsukta {km} km')
+            .replace('{car}', content.title)
+            .replace('{km}', formatNumber(entry.hidden))
+        );
       });
     };
 
-    /* Replace the cases written in the HTML with the largest rollbacks from the gallery data. */
-    useGalleryCases = function (cases) {
+    // Replace the cases written in the HTML with the largest rollbacks from the gallery data.
+    useGalleryCases = cases => {
       if (!cases.length) return;
-      /* Start on the largest rollback unless the visitor already picked a case that is still listed. */
-      var selected = activeButton().dataset.case;
-      var keepSelection = visitorPicked && cases.some(function (entry) { return String(entry.item.id) === selected; });
+      // Start on the largest rollback unless the visitor already picked a case that is still listed.
+      const selected = activeButton().dataset.case;
+      const keepSelection = visitorPicked && cases.some(entry => String(entry.item.id) === selected);
 
       galleryCases = cases;
-      caseDetails.forEach(function (detail) { detail.remove(); });
+      caseDetails.forEach(detail => {
+        detail.remove();
+      });
       buttonGroup.textContent = '';
 
-      caseDetails = cases.map(function (entry) {
-        var detail = document.createElement('div');
-        var car = document.createElement('p');
-        var verdict = document.createElement('p');
+      caseDetails = cases.map(entry => {
+        const detail = document.createElement('div');
+        const car = document.createElement('p');
+        const verdict = document.createElement('p');
         detail.className = 'home-evidence-case';
         detail.dataset.evidenceCase = entry.item.id;
         car.className = 'home-evidence-car';
-        verdict.className = 'home-evidence-verdict' + (entry.item.recommended ? ' home-evidence-verdict--recommended' : '');
-        detail.appendChild(car);
-        detail.appendChild(verdict);
-        evidence.insertBefore(detail, switchGroup);
+        verdict.className = `home-evidence-verdict${entry.item.recommended ? ' home-evidence-verdict--recommended' : ''}`;
+        detail.append(car);
+        detail.append(verdict);
+        switchGroup.before(detail);
         return detail;
       });
 
-      caseButtons = cases.map(function (entry, index) {
-        var button = document.createElement('button');
+      caseButtons = cases.map((entry, index) => {
+        const button = document.createElement('button');
         button.type = 'button';
         button.dataset.case = entry.item.id;
         button.dataset.shown = entry.shown;
         button.dataset.actual = entry.actual;
         button.setAttribute('aria-pressed', String(keepSelection ? String(entry.item.id) === selected : index === 0));
-        buttonGroup.appendChild(button);
+        buttonGroup.append(button);
         return button;
       });
 
@@ -266,8 +274,8 @@
       }
     };
 
-    buttonGroup.addEventListener('click', function (event) {
-      var button = event.target.closest('[data-case]');
+    buttonGroup.addEventListener('click', event => {
+      const button = event.target.closest('[data-case]');
       if (!button || button.getAttribute('aria-pressed') === 'true') return;
       visitorPicked = true;
       renderCase(button, true);
@@ -276,83 +284,86 @@
     renderButtonLabels();
     renderCase(activeButton(), false);
 
-    if ('IntersectionObserver' in window && !reduceMotion.matches) {
+    if (!reduceMotion.matches) {
       introPending = true;
       evidence.classList.add('is-rolling');
       parkAtZero(shownOdo);
       parkAtZero(actualOdo);
-      var introObserver = new IntersectionObserver(function (entries) {
-        if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
-        introObserver.disconnect();
-        introPending = false;
-        renderCase(activeButton(), true);
-      }, { threshold: 0.4 });
+      const introObserver = new IntersectionObserver(
+        entries => {
+          if (!entries.some(entry => entry.isIntersecting)) return;
+          introObserver.disconnect();
+          introPending = false;
+          renderCase(activeButton(), true);
+        },
+        { threshold: 0.4 }
+      );
       introObserver.observe(evidence);
     }
 
-    window.addEventListener('checkauto:languagechange', function () {
+    window.addEventListener('checkauto:languagechange', () => {
       renderCaseCopy();
       renderButtonLabels();
       renderCase(activeButton(), false);
     });
   }
 
-  /* Leader line from the illustration's anchor point to the evidence card. */
+  // Leader line from the illustration's anchor point to the evidence card.
   if (art && evidence) {
-    var leader = art.querySelector('[data-leader]');
-    var illustration = art.querySelector('.home-hero-illustration');
-    var leaderPath = leader.querySelector('path');
-    var leaderDot = leader.querySelector('circle');
-    var leaderFrame = 0;
+    const leader = art.querySelector('[data-leader]');
+    const illustration = art.querySelector('.home-hero-illustration');
+    const leaderPath = leader.querySelector('path');
+    const leaderDot = leader.querySelector('circle');
+    let leaderFrame = 0;
 
-    var drawLeader = function () {
+    const drawLeader = () => {
       leaderFrame = 0;
-      if (window.innerWidth < 1000) {
+      if (innerWidth < 1000) {
         leader.classList.remove('is-ready');
         return;
       }
 
-      var artBox = art.getBoundingClientRect();
-      var imageBox = illustration.getBoundingClientRect();
-      var cardBox = evidence.getBoundingClientRect();
+      const artBox = art.getBoundingClientRect();
+      const imageBox = illustration.getBoundingClientRect();
+      const cardBox = evidence.getBoundingClientRect();
       if (!imageBox.height) return;
 
-      var x = imageBox.left - artBox.left + imageBox.width * Number(illustration.dataset.anchorX) / 100;
-      var y = imageBox.top - artBox.top + imageBox.height * Number(illustration.dataset.anchorY) / 100;
-      var cardLeft = cardBox.left - artBox.left;
-      var cardRight = cardBox.right - artBox.left;
-      var cardTop = cardBox.top - artBox.top;
-      var dropX = Math.min(Math.max(x, cardLeft + 14), cardRight - 14);
+      const x = imageBox.left - artBox.left + (imageBox.width * Number(illustration.dataset.anchorX)) / 100;
+      const y = imageBox.top - artBox.top + (imageBox.height * Number(illustration.dataset.anchorY)) / 100;
+      const cardLeft = cardBox.left - artBox.left;
+      const cardRight = cardBox.right - artBox.left;
+      const cardTop = cardBox.top - artBox.top;
+      const dropX = Math.min(Math.max(x, cardLeft + 14), cardRight - 14);
 
-      leaderPath.setAttribute('d', 'M' + x + ' ' + y + 'H' + dropX + 'V' + cardTop);
+      leaderPath.setAttribute('d', `M${x} ${y}H${dropX}V${cardTop}`);
       leaderDot.setAttribute('cx', x);
       leaderDot.setAttribute('cy', y);
       leader.classList.add('is-ready');
     };
 
-    positionLeader = function () {
-      if (!leaderFrame) leaderFrame = window.requestAnimationFrame(drawLeader);
+    positionLeader = () => {
+      if (!leaderFrame) leaderFrame = requestAnimationFrame(drawLeader);
     };
 
     illustration.querySelector('img').addEventListener('load', positionLeader);
     window.addEventListener('resize', positionLeader);
-    if ('ResizeObserver' in window) new ResizeObserver(positionLeader).observe(art);
+    new ResizeObserver(positionLeader).observe(art);
     positionLeader();
   }
 
-  /* Price: the town gives the approximate price of a visit (js/pricing.js), then the slider
-     shows it as a share of the car's price. */
-  var price = document.querySelector('[data-price]');
+  // Price: the town gives the approximate price of a visit (js/pricing.js), then the slider shows it as a share of the
+  // car's price.
+  const price = document.querySelector('[data-price]');
   if (price) {
-    var priceTown = price.querySelector('[data-price-town]');
-    var priceInput = price.querySelector('[data-price-input]');
+    const priceTown = price.querySelector('[data-price-town]');
+    const priceInput = price.querySelector('[data-price-input]');
 
-    var renderPrice = function () {
-      var chosen = priceTown.value !== '';
-      var value = Number(priceInput.value);
-      var min = Number(priceInput.min);
-      var max = Number(priceInput.max);
-      var visit = window.checkautoPricing.visit('full_inspection', priceTown.value);
+    const renderPrice = () => {
+      const chosen = priceTown.value !== '';
+      const value = Number(priceInput.value);
+      const min = Number(priceInput.min);
+      const max = Number(priceInput.max);
+      const visit = window.checkautoPricing.visit('full_inspection', priceTown.value);
 
       price.classList.toggle('has-town', chosen);
       priceInput.disabled = !chosen;
@@ -361,18 +372,19 @@
       price.querySelector('[data-price-value]').textContent = chosen ? formatMoney(value) : '';
       if (!chosen) return;
 
-      price.querySelector('[data-price-fee]').textContent = visit.kind === 'about'
-        ? translate('home.offer.fee_about', 'apie {price}').replace('{price}', formatMoney(visit.amount))
-        : formatMoney(visit.amount);
+      price.querySelector('[data-price-fee]').textContent =
+        visit.kind === 'about'
+          ? translate('home.offer.fee_about', 'apie {price}').replace('{price}', formatMoney(visit.amount))
+          : formatMoney(visit.amount);
       price.querySelector('[data-price-share]').textContent = formatPercent(visit.amount / value);
       priceInput.setAttribute('aria-valuetext', formatMoney(value));
-      priceInput.style.setProperty('--fill', ((value - min) / (max - min) * 100) + '%');
+      priceInput.style.setProperty('--fill', `${((value - min) / (max - min)) * 100}%`);
     };
 
-    /* The town goes along to the booking form and to the services page. */
-    var visit = window.checkautoVisit;
-    if (visit && visit.get('town') && priceTown.querySelector('option[value="' + visit.get('town') + '"]')) priceTown.value = visit.get('town');
-    priceTown.addEventListener('change', function () {
+    // The town goes along to the booking form and to the services page.
+    const visit = window.checkautoVisit;
+    if (visit && visit.get('town') && priceTown.querySelector(`option[value="${visit.get('town')}"]`)) priceTown.value = visit.get('town');
+    priceTown.addEventListener('change', () => {
       if (visit) visit.set('town', priceTown.value);
       renderPrice();
     });
@@ -382,90 +394,82 @@
     renderPrice();
   }
 
-  /* Scope: each numbered hotspot opens a popover about that part of the inspection.
-     A mouse opens it on hover; a click or tap keeps it open until a press and its release
-     both land outside it, so a press that starts inside or a scroll never closes it. */
-  var scope = document.querySelector('[data-scope]');
+  // Scope: each numbered hotspot opens a popover about that part of the inspection. A mouse opens it on hover; a click
+  // or tap keeps it open until a press and its release both land outside it, so a press that starts inside or a scroll
+  // never closes it.
+  const scope = document.querySelector('[data-scope]');
   if (scope) {
-    var stage = scope.querySelector('.home-scope-stage');
-    var header = document.querySelector('.site-header');
-    var openSpot = null;
-    var pinned = false;
-    var closeTimer = 0;
-    var pressStartedOutside = false;
-    var usingKeyboard = false;
-    var lastPointer = '';
-    var layoutWidth = document.documentElement.clientWidth;
-    var TIP_GAP = 12;
-    var TIP_EDGE = 8;
-    var SPOT_SELECTOR = 'button[data-spot]';
-    var INSIDE_SELECTOR = 'button[data-spot], .home-scope-tip';
+    const stage = scope.querySelector('.home-scope-stage');
+    const header = document.querySelector('.site-header');
+    let openSpot = null;
+    let pinned = false;
+    let closeTimer = 0;
+    let pressStartedOutside = false;
+    let usingKeyboard = false;
+    let lastPointer = '';
+    let layoutWidth = document.documentElement.clientWidth;
+    const TIP_GAP = 12;
+    const TIP_EDGE = 8;
+    const SPOT_SELECTOR = 'button[data-spot]';
+    const INSIDE_SELECTOR = 'button[data-spot], .home-scope-tip';
 
-    var tipFor = function (button) {
-      return document.getElementById(button.getAttribute('aria-controls'));
+    const tipFor = button => document.getElementById(button.getAttribute('aria-controls'));
+
+    const isInside = element => Boolean(element?.closest?.(INSIDE_SELECTOR));
+
+    // The cookie window, when it is switched on, sits fixed over the bottom of the screen.
+    const coveredFromBelow = () => {
+      const banner = document.querySelector('.cookie-banner:not([hidden])');
+      const top = banner && getComputedStyle(banner).position === 'fixed' ? banner.getBoundingClientRect().top : 0;
+      return top > 0 ? Math.min(innerHeight, top) : innerHeight;
     };
 
-    var isInside = function (element) {
-      return Boolean(element && element.closest && element.closest(INSIDE_SELECTOR));
-    };
+    const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
-    /* The cookie window, when it is switched on, sits fixed over the bottom of the screen. */
-    var coveredFromBelow = function () {
-      var banner = document.querySelector('.cookie-banner:not([hidden])');
-      var top = banner && getComputedStyle(banner).position === 'fixed' ? banner.getBoundingClientRect().top : 0;
-      return top > 0 ? Math.min(window.innerHeight, top) : window.innerHeight;
-    };
+    // Try each side of the hotspot and keep the one that fits the screen best.
+    const placeTip = (button, tip) => {
+      const stageBox = stage.getBoundingClientRect();
+      const spotBox = button.getBoundingClientRect();
+      const width = tip.offsetWidth;
+      const height = tip.offsetHeight;
+      const viewWidth = document.documentElement.clientWidth;
+      const topEdge = Math.max(header.getBoundingClientRect().bottom, 0) + TIP_EDGE;
+      const bottomEdge = coveredFromBelow() - TIP_EDGE;
+      const centerX = spotBox.left + spotBox.width / 2;
+      const centerY = spotBox.top + spotBox.height / 2;
+      const centredLeft = Math.min(Math.max(centerX - width / 2, TIP_EDGE), viewWidth - TIP_EDGE - width);
+      const others = [...scope.querySelectorAll(SPOT_SELECTOR)]
+        .filter(other => other !== button)
+        .map(other => other.getBoundingClientRect());
 
-    var overlaps = function (a, b) {
-      return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-    };
-
-    /* Try each side of the hotspot and keep the one that fits the screen best. */
-    var placeTip = function (button, tip) {
-      var stageBox = stage.getBoundingClientRect();
-      var spotBox = button.getBoundingClientRect();
-      var width = tip.offsetWidth;
-      var height = tip.offsetHeight;
-      var viewWidth = document.documentElement.clientWidth;
-      var topEdge = Math.max(header ? header.getBoundingClientRect().bottom : 0, 0) + TIP_EDGE;
-      var bottomEdge = coveredFromBelow() - TIP_EDGE;
-      var centerX = spotBox.left + spotBox.width / 2;
-      var centerY = spotBox.top + spotBox.height / 2;
-      var centredLeft = Math.min(Math.max(centerX - width / 2, TIP_EDGE), viewWidth - TIP_EDGE - width);
-      var others = Array.prototype.slice.call(scope.querySelectorAll(SPOT_SELECTOR)).filter(function (other) {
-        return other !== button;
-      }).map(function (other) {
-        return other.getBoundingClientRect();
-      });
-
-      var best = null;
+      let best = null;
       [
         { side: 'right', left: spotBox.right + TIP_GAP, top: centerY - height / 2 },
         { side: 'left', left: spotBox.left - TIP_GAP - width, top: centerY - height / 2 },
         { side: 'bottom', left: centredLeft, top: spotBox.bottom + TIP_GAP },
         { side: 'top', left: centredLeft, top: spotBox.top - TIP_GAP - height }
-      ].forEach(function (option, order) {
-        var box = { left: option.left, top: option.top, right: option.left + width, bottom: option.top + height };
+      ].forEach((option, order) => {
+        const box = { left: option.left, top: option.top, right: option.left + width, bottom: option.top + height };
         if (box.left < TIP_EDGE || box.right > viewWidth - TIP_EDGE) return;
-        /* First keep the whole popover on screen (clear of the header and the booking bar),
-           then leave as many dots visible as possible, then follow the side order. */
-        var hidden = Math.max(0, topEdge - box.top) + Math.max(0, box.bottom - bottomEdge);
-        var covered = others.filter(function (other) { return overlaps(box, other); }).length;
-        var score = Math.round(hidden) * 1000 + covered * 10 + order;
-        if (!best || score < best.score) best = { side: option.side, left: option.left, top: option.top, score: score };
+        // First keep the whole popover on screen (clear of the header and the booking bar), then leave as many dots
+        // visible as possible, then follow the side order.
+        const hidden = Math.max(0, topEdge - box.top) + Math.max(0, box.bottom - bottomEdge);
+        const covered = others.filter(other => overlaps(box, other)).length;
+        const score = Math.round(hidden) * 1000 + covered * 10 + order;
+        if (!best || score < best.score) best = { side: option.side, left: option.left, top: option.top, score };
       });
 
       if (!best) best = { side: 'bottom', left: Math.max(centredLeft, TIP_EDGE), top: spotBox.bottom + TIP_GAP };
       tip.dataset.side = best.side;
-      tip.style.left = (best.left - stageBox.left) + 'px';
-      tip.style.top = (best.top - stageBox.top) + 'px';
-      tip.style.setProperty('--arrow', (best.side === 'left' || best.side === 'right' ? centerY - best.top : centerX - best.left) + 'px');
+      tip.style.left = `${best.left - stageBox.left}px`;
+      tip.style.top = `${best.top - stageBox.top}px`;
+      tip.style.setProperty('--arrow', `${best.side === 'left' || best.side === 'right' ? centerY - best.top : centerX - best.left}px`);
     };
 
-    var closeTip = function () {
-      window.clearTimeout(closeTimer);
+    const closeTip = () => {
+      clearTimeout(closeTimer);
       if (!openSpot) return;
-      var tip = tipFor(openSpot);
+      const tip = tipFor(openSpot);
       tip.classList.remove('is-open');
       tip.hidden = true;
       openSpot.setAttribute('aria-expanded', 'false');
@@ -473,15 +477,15 @@
       pinned = false;
     };
 
-    var openTip = function (button, pin) {
-      window.clearTimeout(closeTimer);
+    const openTip = (button, pin) => {
+      clearTimeout(closeTimer);
       if (openSpot === button) {
         pinned = pinned || pin;
         tipFor(button).classList.toggle('is-peek', !pinned);
         return;
       }
       closeTip();
-      var tip = tipFor(button);
+      const tip = tipFor(button);
       openSpot = button;
       pinned = pin;
       tip.hidden = false;
@@ -493,34 +497,34 @@
       tip.classList.add('is-open');
     };
 
-    var closeSoon = function () {
+    const closeSoon = () => {
       if (pinned) return;
-      window.clearTimeout(closeTimer);
-      closeTimer = window.setTimeout(closeTip, 150);
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(closeTip, 150);
     };
 
-    scope.addEventListener('pointerover', function (event) {
+    scope.addEventListener('pointerover', event => {
       if (event.pointerType !== 'mouse') return;
-      var button = event.target.closest(SPOT_SELECTOR);
+      const button = event.target.closest(SPOT_SELECTOR);
       if (button) {
-        /* A popover pinned with a click stays until another dot is clicked. */
+        // A popover pinned with a click stays until another dot is clicked.
         if (!(pinned && openSpot && openSpot !== button)) openTip(button, false);
       } else if (event.target.closest('.home-scope-tip')) {
-        window.clearTimeout(closeTimer);
+        clearTimeout(closeTimer);
       }
     });
 
-    scope.addEventListener('pointerout', function (event) {
+    scope.addEventListener('pointerout', event => {
       if (event.pointerType !== 'mouse' || !openSpot) return;
-      var from = event.target.closest(INSIDE_SELECTOR);
-      var to = event.relatedTarget && event.relatedTarget.closest ? event.relatedTarget.closest(INSIDE_SELECTOR) : null;
+      const from = event.target.closest(INSIDE_SELECTOR);
+      const to = event.relatedTarget?.closest?.(INSIDE_SELECTOR) ?? null;
       if (from && from !== to) closeSoon();
     });
 
-    scope.addEventListener('click', function (event) {
-      var button = event.target.closest(SPOT_SELECTOR);
+    scope.addEventListener('click', event => {
+      const button = event.target.closest(SPOT_SELECTOR);
       if (!button) return;
-      /* On touch only a press and release outside closes it, so tapping the open dot again keeps it. */
+      // On touch only a press and release outside closes it, so tapping the open dot again keeps it.
       if (openSpot === button && pinned) {
         if (lastPointer !== 'touch') closeTip();
       } else {
@@ -528,44 +532,44 @@
       }
     });
 
-    /* Touch keeps the pointer captured on the element first pressed, so read the release point instead. */
-    document.addEventListener('pointerdown', function (event) {
+    // Touch keeps the pointer captured on the element first pressed, so read the release point instead.
+    document.addEventListener('pointerdown', event => {
       usingKeyboard = false;
       lastPointer = event.pointerType;
       pressStartedOutside = Boolean(openSpot) && !isInside(event.target);
     });
-    document.addEventListener('pointerup', function (event) {
-      var released = document.elementFromPoint(event.clientX, event.clientY);
+    document.addEventListener('pointerup', event => {
+      const released = document.elementFromPoint(event.clientX, event.clientY);
       if (pressStartedOutside && openSpot && !isInside(released)) closeTip();
       pressStartedOutside = false;
     });
-    document.addEventListener('pointercancel', function () {
+    document.addEventListener('pointercancel', () => {
       pressStartedOutside = false;
     });
 
-    document.addEventListener('keydown', function (event) {
+    document.addEventListener('keydown', event => {
       usingKeyboard = true;
       lastPointer = '';
       if (event.key !== 'Escape' || !openSpot) return;
-      var button = openSpot;
-      var hadFocus = document.activeElement === button || tipFor(button).contains(document.activeElement);
+      const button = openSpot;
+      const hadFocus = document.activeElement === button || tipFor(button).contains(document.activeElement);
       closeTip();
       if (hadFocus) button.focus();
     });
 
-    /* Tabbing to anything else, another dot included, closes the popover.
-       A press moves focus too (even onto <main>), but presses are handled above. */
-    scope.addEventListener('focusout', function (event) {
-      var next = event.relatedTarget;
+    // Tabbing to anything else, another dot included, closes the popover. A press moves focus too (even onto <main>),
+    // but presses are handled above.
+    scope.addEventListener('focusout', event => {
+      const next = event.relatedTarget;
       if (usingKeyboard && openSpot && next && next !== openSpot && !tipFor(openSpot).contains(next)) closeTip();
     });
 
-    var repositionTip = function () {
+    const repositionTip = () => {
       if (openSpot) placeTip(openSpot, tipFor(openSpot));
     };
-    /* Phones resize the viewport height while scrolling (address bar); only a new width moves the popover. */
-    window.addEventListener('resize', function () {
-      var width = document.documentElement.clientWidth;
+    // Phones resize the viewport height while scrolling (address bar); only a new width moves the popover.
+    window.addEventListener('resize', () => {
+      const width = document.documentElement.clientWidth;
       if (width === layoutWidth) return;
       layoutWidth = width;
       repositionTip();
@@ -573,42 +577,101 @@
     window.addEventListener('checkauto:languagechange', repositionTip);
   }
 
-  /* Road: the live wave between island centres, drawn as one path the car follows at a steady speed.
-     With a mouse the car drives to the cursor; on touch screens it follows the scroll.
-     The illustrations sit above the road, so the car passes underneath the middle one. */
-  var map = document.querySelector('[data-road]');
+  // Road: the live wave between island centres, drawn as one path the car follows at a steady speed. With a mouse the
+  // car drives to the cursor; on touch screens it follows the scroll. The illustrations sit above the road, so the car
+  // passes underneath the middle one.
+  const map = document.querySelector('[data-road]');
   if (map) {
-    var base = map.querySelector('.home-road-base');
-    var line = map.querySelector('.home-road-line');
-    var car = map.querySelector('[data-road-car]');
-    var pictures = Array.prototype.slice.call(map.querySelectorAll('.home-steps img'));
-    var mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
-    var wide = true;
-    var size = 1;
-    var from = 0;
-    var to = 0;
-    var at = null;
-    var target = 0;
-    var back = false;
-    var turn = 0;
-    var last = 0;
-    var frame = 0;
-    var cursor = null;
+    const base = map.querySelector('.home-road-base');
+    const line = map.querySelector('.home-road-line');
+    const car = map.querySelector('[data-road-car]');
+    const pictures = [...map.querySelectorAll('.home-steps img')];
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+    let wide = true;
+    let size = 1;
+    let from = 0;
+    let to = 0;
+    let at = null;
+    let target = 0;
+    let back = false;
+    let turn = 0;
+    let last = 0;
+    let frame = 0;
+    let cursor = null;
 
-    var layout = function () {
-      var box = map.getBoundingClientRect(), half = 0, share = at === null ? 0 : (at - from) / (to - from);
-      wide = window.innerWidth >= 700;
-      var points = pictures.map(function (picture) {
-        var r = picture.getBoundingClientRect();
+    const place = () => {
+      const spot = base.getPointAtLength(at);
+      const before = base.getPointAtLength(at - 4);
+      const after = base.getPointAtLength(at + 4);
+      const angle = (Math.atan2(after.y - before.y, after.x - before.x) * 180) / Math.PI + turn;
+      car.setAttribute('transform', `translate(${spot.x.toFixed(2)} ${spot.y.toFixed(2)}) rotate(${angle.toFixed(2)}) scale(${size})`);
+    };
+
+    // Ease towards the target with a top speed, turning round before a longer trip the other way.
+    const drive = now => {
+      const time = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      const left = target - at;
+      last = now;
+      if (Math.abs(left) > (wide ? 36 : 18)) back = left < 0;
+      const facing = back ? 180 : 0;
+      const toTurn = facing - turn;
+      turn += toTurn * (1 - Math.exp(-time * 11));
+      const limit = (wide ? 620 : 260) * time * (1 - 0.85 * Math.min(1, Math.abs(toTurn) / 120));
+      at += Math.max(-limit, Math.min(limit, left * (1 - Math.exp(-time * 6))));
+      if (Math.abs(target - at) < 0.3 && Math.abs(facing - turn) < 0.5) {
+        at = target;
+        turn = facing;
+        frame = 0;
+      } else frame = requestAnimationFrame(drive);
+      place();
+    };
+
+    // Where the car should be: the point on the road below the cursor, or the scroll position.
+    const aim = () => {
+      if (reduceMotion.matches || at === null) return;
+      const box = map.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) return;
+      if (wide && mouse.matches) {
+        if (cursor === null) return;
+        let low = from;
+        let high = to;
+        const x = cursor - box.left;
+        for (let i = 0; i < 18; i++) {
+          const middle = (low + high) / 2;
+          if (base.getPointAtLength(middle).x < x) low = middle;
+          else high = middle;
+        }
+        target = low;
+      } else {
+        const progress = (innerHeight * 0.82 - box.top - box.height * 0.2) / (innerHeight * 0.45 + box.height * 0.35);
+        target = from + (to - from) * Math.min(1, Math.max(0, progress));
+      }
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(drive);
+      }
+    };
+
+    const layout = () => {
+      const box = map.getBoundingClientRect();
+      let half = 0;
+      const share = at === null ? 0 : (at - from) / (to - from);
+      wide = innerWidth >= 700;
+      const points = pictures.map(picture => {
+        const r = picture.getBoundingClientRect();
         half = Math.min(r.width, r.height * 1.2) * (wide ? 0.44 : 0.4);
         return [r.left - box.left + r.width / 2, r.top - box.top + r.height * (wide ? 0.66 : 0.6)];
       });
-      var d = 'M' + points[0];
-      points.slice(1).forEach(function (end, i) {
-        var x = points[i][0], y = points[i][1], w = end[0] - x, h = end[1] - y;
-        var spot = function (px, py) { return (x + w * px) + ' ' + (y + py); };
-        if (wide) d += 'C' + spot(0.13, 0) + ' ' + spot(0.21, 32) + ' ' + spot(0.33, 32) + 'S' + spot(0.54, -32) + ' ' + spot(0.67, -32) + 'S' + spot(0.87, 0) + ' ' + end[0] + ' ' + end[1];
-        else d += 'C' + (x + 34) + ' ' + (y + h * 0.17) + ' ' + (x + 34) + ' ' + (y + h * 0.33) + ' ' + x + ' ' + (y + h * 0.5) + 'S' + (x - 34) + ' ' + (y + h * 0.83) + ' ' + end[0] + ' ' + end[1];
+      let d = `M${points[0]}`;
+      points.slice(1).forEach((end, i) => {
+        const x = points[i][0];
+        const y = points[i][1];
+        const w = end[0] - x;
+        const h = end[1] - y;
+        const spot = (px, py) => `${x + w * px} ${y + py}`;
+        if (wide)
+          d += `C${spot(0.13, 0)} ${spot(0.21, 32)} ${spot(0.33, 32)}S${spot(0.54, -32)} ${spot(0.67, -32)}S${spot(0.87, 0)} ${end[0]} ${end[1]}`;
+        else d += `C${x + 34} ${y + h * 0.17} ${x + 34} ${y + h * 0.33} ${x} ${y + h * 0.5}S${x - 34} ${y + h * 0.83} ${end[0]} ${end[1]}`;
       });
       base.setAttribute('d', d);
       line.setAttribute('d', d);
@@ -623,66 +686,37 @@
       aim();
     };
 
-    var place = function () {
-      var spot = base.getPointAtLength(at), before = base.getPointAtLength(at - 4), after = base.getPointAtLength(at + 4);
-      var angle = Math.atan2(after.y - before.y, after.x - before.x) * 180 / Math.PI + turn;
-      car.setAttribute('transform', 'translate(' + spot.x.toFixed(2) + ' ' + spot.y.toFixed(2) + ') rotate(' + angle.toFixed(2) + ') scale(' + size + ')');
-    };
-
-    /* Where the car should be: the point on the road below the cursor, or the scroll position. */
-    var aim = function () {
-      if (reduceMotion.matches || at === null) return;
-      var box = map.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > window.innerHeight) return;
-      if (wide && mouse.matches) {
-        if (cursor === null) return;
-        var low = from, high = to, x = cursor - box.left;
-        for (var i = 0; i < 18; i++) {
-          var middle = (low + high) / 2;
-          if (base.getPointAtLength(middle).x < x) low = middle; else high = middle;
-        }
-        target = low;
-      } else {
-        var progress = (window.innerHeight * 0.82 - box.top - box.height * 0.2) / (window.innerHeight * 0.45 + box.height * 0.35);
-        target = from + (to - from) * Math.min(1, Math.max(0, progress));
-      }
-      if (!frame) { last = window.performance.now(); frame = window.requestAnimationFrame(drive); }
-    };
-
-    /* Ease towards the target with a top speed, turning round before a longer trip the other way. */
-    var drive = function (now) {
-      var time = Math.min(0.05, Math.max(0.001, (now - last) / 1000)), left = target - at;
-      last = now;
-      if (Math.abs(left) > (wide ? 36 : 18)) back = left < 0;
-      var facing = back ? 180 : 0, toTurn = facing - turn;
-      turn += toTurn * (1 - Math.exp(-time * 11));
-      var limit = (wide ? 620 : 260) * time * (1 - 0.85 * Math.min(1, Math.abs(toTurn) / 120));
-      at += Math.max(-limit, Math.min(limit, left * (1 - Math.exp(-time * 6))));
-      if (Math.abs(target - at) < 0.3 && Math.abs(facing - turn) < 0.5) { at = target; turn = facing; frame = 0; } else frame = window.requestAnimationFrame(drive);
-      place();
-    };
-
     window.addEventListener('scroll', aim, { passive: true });
-    window.addEventListener('pointermove', function (event) { if (event.pointerType === 'mouse') { cursor = event.clientX; aim(); } }, { passive: true });
-    if ('ResizeObserver' in window) new ResizeObserver(layout).observe(map);
-    else window.addEventListener('resize', layout);
+    window.addEventListener(
+      'pointermove',
+      event => {
+        if (event.pointerType === 'mouse') {
+          cursor = event.clientX;
+          aim();
+        }
+      },
+      { passive: true }
+    );
+    new ResizeObserver(layout).observe(map);
     layout();
-    pictures.forEach(function (picture) { picture.addEventListener('load', layout); });
+    pictures.forEach(picture => {
+      picture.addEventListener('load', layout);
+    });
   }
 
-  /* A car has a page of its own, for shared links and search engines. From here it opens in the gallery's window, among the others. */
-  document.querySelectorAll('.home-case-open').forEach(function (link) {
-    link.addEventListener('click', function (event) {
+  // A car has a page of its own, for shared links and search engines. From here it opens in the gallery's window, among
+  // the others.
+  document.querySelectorAll('.home-case-open').forEach(link => {
+    link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      window.location.assign(window.checkautoI18n.address('/galerija/') + '#atvejis-' + link.dataset.caseId);
+      location.assign(`${window.checkautoI18n.address('/galerija/')}#atvejis-${link.dataset.caseId}`);
     });
   });
 
-  /* Gallery figures: counts and odometer rollbacks computed from the published cases.
-     The numbers written in the HTML are the fallback until /data/gallery.json loads. */
-  var GALLERY_DATA_URL = '/data/gallery.json';
-  var GALLERY_COPY = {
+  // Gallery figures: counts and odometer rollbacks computed from the published cases. The numbers written in the HTML
+  // are the fallback until /data/gallery.json loads.
+  const GALLERY_COPY = {
     totalLabel: {
       figure: 'total',
       key: 'home.tally.total_label',
@@ -710,85 +744,71 @@
     }
   };
 
-  var figureElements = Array.prototype.slice.call(document.querySelectorAll('[data-gallery-figure]'));
-  var copyElements = Array.prototype.slice.call(document.querySelectorAll('[data-gallery-copy]'));
-  var figures = {};
-  figureElements.forEach(function (element) {
+  const figureElements = [...document.querySelectorAll('[data-gallery-figure]')];
+  const copyElements = [...document.querySelectorAll('[data-gallery-copy]')];
+  let figures = {};
+  figureElements.forEach(element => {
     figures[element.dataset.galleryFigure] = Number(element.textContent.replace(/\D/g, ''));
   });
 
-  /* Odometer readings are whole kilometres; tolerate "202 000" typed as text. */
+  // Odometer readings are whole kilometres; tolerate "202 000" typed as text.
   function readKilometres(value) {
     if (value === null || value === undefined || value === '') return null;
-    var number = typeof value === 'number' ? value : Number(String(value).replace(/\D/g, ''));
+    const number = typeof value === 'number' ? value : Number(String(value).replace(/\D/g, ''));
     return number > 0 ? Math.round(number) : null;
   }
 
   function galleryFigures(items) {
-    var rollbacks = items.filter(function (item) {
-      return item.category === 'mileage' || Boolean(item.odometer);
-    });
-    /* Only cases with both readings show how much was hidden; a missing dashboard reading is left out. */
-    var measured = rollbacks.map(function (item) {
-      var odometer = item.odometer || {};
-      var shown = readKilometres(odometer.shown);
-      var actual = readKilometres(odometer.actual);
-      return { item: item, shown: shown, actual: actual, hidden: shown && actual ? actual - shown : 0 };
-    }).filter(function (entry) {
-      return entry.hidden > 0;
-    }).sort(function (a, b) {
-      return b.hidden - a.hidden || a.item.id - b.item.id;
-    });
+    const rollbacks = items.filter(item => item.category === 'mileage' || Boolean(item.odometer));
+    // Only cases with both readings show how much was hidden; a missing dashboard reading is left out.
+    const measured = rollbacks
+      .map(item => {
+        const odometer = item.odometer || {};
+        const shown = readKilometres(odometer.shown);
+        const actual = readKilometres(odometer.actual);
+        return { item, shown, actual, hidden: shown && actual ? actual - shown : 0 };
+      })
+      .filter(entry => entry.hidden > 0)
+      .sort((a, b) => b.hidden - a.hidden || a.item.id - b.item.id);
 
     return {
       total: items.length,
-      notRecommended: items.filter(function (item) { return item.recommended === false; }).length,
-      recommended: items.filter(function (item) { return item.recommended === true; }).length,
+      notRecommended: items.filter(item => item.recommended === false).length,
+      recommended: items.filter(item => item.recommended === true).length,
       rollbacks: rollbacks.length,
       cases: measured.slice(0, 3)
     };
   }
 
   function renderGalleryFigures() {
-    figureElements.forEach(function (element) {
+    figureElements.forEach(element => {
       element.textContent = formatNumber(figures[element.dataset.galleryFigure]);
     });
-    copyElements.forEach(function (element) {
-      var copy = GALLERY_COPY[element.dataset.galleryCopy];
-      var count = figures[copy.figure];
-      var template;
-      if (typeof copy.lt === 'string') {
-        template = translate(copy.key, copy.lt);
-      } else {
-        var form = pluralForm(count);
-        template = translate(copy.key + '_' + form, copy.lt[form]);
-      }
-      element.textContent = template.replace('{count}', formatNumber(count));
+    copyElements.forEach(element => {
+      const copy = GALLERY_COPY[element.dataset.galleryCopy];
+      const count = figures[copy.figure];
+      const form = pluralForm(count);
+      element.textContent = translate(`${copy.key}_${form}`, copy.lt[form]).replace('{count}', formatNumber(count));
     });
   }
 
   if (figureElements.length || copyElements.length || evidence) {
     renderGalleryFigures();
     window.addEventListener('checkauto:languagechange', renderGalleryFigures);
-    fetch(GALLERY_DATA_URL, { cache: 'no-cache', credentials: 'same-origin' })
-      .then(function (response) {
-        if (!response.ok) throw new Error('Gallery request failed: ' + response.status);
+    fetch('/data/gallery.json', { cache: 'no-cache', credentials: 'same-origin' })
+      .then(response => {
+        if (!response.ok) throw new Error(`Gallery request failed: ${response.status}`);
         return response.json();
       })
-      .then(function (data) {
-        if (!data || !Array.isArray(data.items) || !data.items.length) return;
-        var result = galleryFigures(data.items);
-        figures = {
-          total: result.total,
-          notRecommended: result.notRecommended,
-          recommended: result.recommended,
-          rollbacks: result.rollbacks
-        };
+      .then(data => {
+        if (!data.items.length) return;
+        const { cases, ...counts } = galleryFigures(data.items);
+        figures = counts;
         renderGalleryFigures();
-        useGalleryCases(result.cases);
+        useGalleryCases(cases);
       })
-      .catch(function () {
-        /* Keep the figures written in the HTML. */
+      .catch(() => {
+        // Keep the figures written in the HTML.
       });
   }
 })();

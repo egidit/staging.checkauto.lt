@@ -1,512 +1,334 @@
-/* ==========================================================================
-   i18n.js - Internationalization system for checkauto.lt
-   
-   Lithuanian (lt) is the default language, hardcoded in HTML.
-   English translations are loaded from /lang/en/common.json + per-page JSON.
-   Every page also has its own English address under /en/, already written in
-   English by tools/pages.mjs. The language can be switched on the spot in both;
-   the address, the links and the title follow.
-   js/cookie-consent.js decides how long the chosen language is remembered.
-
-   No dependencies. Pure vanilla JS.
-   ========================================================================== */
-
+// Two languages. Every page is written in Lithuanian and has its own address in English under /en/, already in English
+// (tools/pages.mjs). Here the language changes on the spot: the texts come from /lang/en/common.json and the page's own
+// file, or from the page's Lithuanian pair, and the address, the links and the title follow.
+// js/cookie-consent.js decides how long the choice is remembered.
 (function () {
   'use strict';
 
-  const DEFAULT_LANG = 'lt';
-  const SUPPORTED_LANGS = ['lt', 'en'];
-  const TRANSLATION_TIMEOUT_MS = 5000;
+  const TIMEOUT_MS = 5000;
 
-  /** Cache for loaded translation chunks */
-  const translationCache = {};
-
-  /** Cache for merged per-page translations */
-  const translations = {};
-
-  /** The language this page's file is written in; the pages under /en/ carry their scripts' English texts with them */
-  const WRITTEN = document.documentElement.getAttribute('data-written') || DEFAULT_LANG;
-  const carried = document.getElementById('translations');
-
-  let currentLanguage = WRITTEN;
-  let currentTranslationData = carried ? JSON.parse(carried.textContent) : null;
-  const writtenData = currentTranslationData;
-  let shownLanguage = WRITTEN;
-  let languageRequest = 0;
-
-  /** The page's texts as they were written, by language: this page's own, captured once on init, and those of its Lithuanian pair */
-  const snapshots = {};
-
-  /**
-   * Map URL pathname to the page-specific JSON filename (without extension).
-   */
-  const PAGE_MAP = {
-    '/':            'home',
-    '/paslaugos/':  'services',
-    '/duk/':        'faq',
-    '/apie/':       'about',
-    '/kontaktai/':  'contact',
-    '/galerija/':   'gallery',
+  // The page's texts in /lang/en/
+  const TEXTS = {
+    '/': 'home',
+    '/paslaugos/': 'services',
+    '/duk/': 'faq',
+    '/apie/': 'about',
+    '/kontaktai/': 'contact',
+    '/galerija/': 'gallery',
     '/privatumo-politika/': 'privacy',
     '/taisykles-ir-salygos/': 'terms',
     '/sutarties-atsisakymas/': 'withdrawal',
     '/vizitas/': 'my-visit'
   };
 
-  /**
-   * The address of every page in English. The inspected cars have their own pages under the gallery.
-   */
+  // The address of every page in English. The inspected cars have their own pages under the gallery.
   const ENGLISH = {
-    '/':            '/en/',
-    '/paslaugos/':  '/en/services/',
-    '/galerija/':   '/en/gallery/',
-    '/apie/':       '/en/about/',
-    '/duk/':        '/en/faq/',
-    '/kontaktai/':  '/en/booking/',
+    '/': '/en/',
+    '/paslaugos/': '/en/services/',
+    '/galerija/': '/en/gallery/',
+    '/apie/': '/en/about/',
+    '/duk/': '/en/faq/',
+    '/kontaktai/': '/en/booking/',
     '/privatumo-politika/': '/en/privacy-policy/',
     '/taisykles-ir-salygos/': '/en/terms/',
     '/sutarties-atsisakymas/': '/en/withdrawal/',
     '/vizitas/': '/en/visit/'
   };
 
-  /**
-   * The same place in the given language: ('/paslaugos/?a=1#b', 'en') gives '/en/services/?a=1#b'.
-   * An address that has no pair comes back as it is.
-   */
+  // What is translated in an element that carries a key: how its text is read and how it is written.
+  const labelOf = element => (element.tagName === 'IMG' ? 'alt' : 'aria-label');
+  const PARTS = [
+    [
+      'data-i18n-html',
+      element => element.innerHTML,
+      (element, text) => {
+        element.innerHTML = text;
+      }
+    ],
+    [
+      'data-i18n',
+      element => element.textContent,
+      (element, text) => {
+        element.textContent = text;
+      }
+    ],
+    ['data-i18n-placeholder', element => element.placeholder, (element, text) => element.setAttribute('placeholder', text)],
+    [
+      'data-i18n-aria',
+      element => element.getAttribute(labelOf(element)) ?? '',
+      (element, text) => element.setAttribute(labelOf(element), text)
+    ]
+  ];
+
+  // The language this page's file is written in; the pages under /en/ carry the English texts of their scripts.
+  const WRITTEN = document.documentElement.getAttribute('data-written') || 'lt';
+  const carried = document.getElementById('translations');
+  const carriedTexts = carried ? JSON.parse(carried.textContent) : null;
+
+  let language = WRITTEN;
+  let texts = carriedTexts;
+  let shown = WRITTEN;
+  let english = null;
+  let request = 0;
+
+  // The page's texts as they were written: this page's own, taken down at the start, and those of its Lithuanian pair.
+  const snapshots = {};
+
+  // The same place in the given language: ('/paslaugos/?a=1#b', 'en') gives '/en/services/?a=1#b'. An address that has
+  // no pair comes back as it is.
   function address(url, lang) {
     const path = url.replace(/[?#][\s\S]*$/, '');
     for (const lithuanian in ENGLISH) {
       const from = lang === 'en' ? lithuanian : ENGLISH[lithuanian];
       const to = lang === 'en' ? ENGLISH[lithuanian] : lithuanian;
-      if (path === from || (lithuanian === '/galerija/' && path.indexOf(from) === 0)) return to + url.slice(from.length);
+      if (path === from || (lithuanian === '/galerija/' && path.startsWith(from))) return to + url.slice(from.length);
     }
     return url;
   }
 
   function currentPath() {
-    return window.location.pathname.replace(/index\.html$/, '');
+    return location.pathname.replace(/index\.html$/, '');
   }
 
-  /**
-   * The page as it was opened, and its key; the address may change later, when a car is opened in the gallery.
-   */
+  // As the page was opened; the address may change later, when a car is opened in the gallery.
   const OPENED = currentPath();
-  const PAGE = (function () {
-    const path = address(OPENED, DEFAULT_LANG);
-    return PAGE_MAP[path] || (path.indexOf('/galerija/') === 0 ? 'gallery' : 'home');
-  })();
 
-  /**
-   * Deep-merge source into target (mutates target).
-   */
-  function deepMerge(target, source) {
-    for (const key in source) {
-      if (
-        source[key] && typeof source[key] === 'object' && !Array.isArray(source[key]) &&
-        target[key] && typeof target[key] === 'object' && !Array.isArray(target[key])
-      ) {
-        deepMerge(target[key], source[key]);
-      } else {
-        target[key] = source[key];
-      }
-    }
-    return target;
+  function lookUp(data, key) {
+    return key.split('.').reduce((part, name) => part?.[name], data);
   }
 
-  /**
-   * Resolve a dot-notation key against a nested object.
-   */
-  function resolve(obj, path) {
-    return path.split('.').reduce((acc, part) => {
-      return acc && acc[part] !== undefined ? acc[part] : null;
-    }, obj);
-  }
-
-  function getStoredLanguage() {
-    return window.checkautoConsent ? window.checkautoConsent.getLanguage() : DEFAULT_LANG;
-  }
-
-  function storeLanguage(lang) {
-    if (window.checkautoConsent) window.checkautoConsent.rememberLanguage(lang);
-  }
-
-  function normalizeTranslation(value) {
-    return Array.isArray(value) ? value.join('') : value;
-  }
-
-  function accessibleTranslationAttribute(element) {
-    return element.tagName === 'IMG' ? 'alt' : 'aria-label';
-  }
-
-  /**
-   * Take down every text of a page as it is written, so that it can be put back later.
-   */
   function capture(root) {
-    const words = { texts: {}, blocks: {}, placeholders: {}, labels: {}, title: root.title };
-    root.querySelectorAll('[data-i18n-html]').forEach(el => {
-      words.blocks[el.getAttribute('data-i18n-html')] = el.innerHTML;
-    });
-
-    root.querySelectorAll('[data-i18n]').forEach(el => {
-      words.texts[el.getAttribute('data-i18n')] = el.textContent;
-    });
-
-    root.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-      words.placeholders[el.getAttribute('data-i18n-placeholder')] = el.getAttribute('placeholder') || '';
-    });
-
-    root.querySelectorAll('[data-i18n-aria]').forEach(el => {
-      words.labels[el.getAttribute('data-i18n-aria')] = el.getAttribute(accessibleTranslationAttribute(el)) || '';
+    const words = { title: root.title };
+    PARTS.forEach(([attribute, read]) => {
+      words[attribute] = {};
+      root.querySelectorAll(`[${attribute}]`).forEach(element => {
+        words[attribute][element.getAttribute(attribute)] = read(element);
+      });
     });
     return words;
   }
 
-  /**
-   * Put the captured texts back.
-   */
-  function restore(words) {
-    document.querySelectorAll('[data-i18n-html]').forEach(el => {
-      const block = words.blocks[el.getAttribute('data-i18n-html')];
-      if (block !== undefined) el.innerHTML = block;
-    });
-
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-      const text = words.texts[el.getAttribute('data-i18n')];
-      if (text !== undefined) el.textContent = text;
-    });
-
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-      const value = words.placeholders[el.getAttribute('data-i18n-placeholder')];
-      if (value !== undefined) el.setAttribute('placeholder', value);
-    });
-
-    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
-      const value = words.labels[el.getAttribute('data-i18n-aria')];
-      if (value !== undefined) el.setAttribute(accessibleTranslationAttribute(el), value);
-    });
-  }
-
-  /**
-   * Apply translations to all elements with [data-i18n] on the page.
-   */
-  function applyTranslations(data) {
-    if (!data) return;
-
-    // HTML blocks, used for long-form legal documents with inline links.
-    document.querySelectorAll('[data-i18n-html]').forEach(el => {
-      const key = el.getAttribute('data-i18n-html');
-      const value = resolve(data, key);
-      if (value !== null) {
-        el.innerHTML = normalizeTranslation(value);
-      }
-    });
-
-    // Standard text content
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-      const value = resolve(data, el.getAttribute('data-i18n'));
-      if (value !== null) el.textContent = value;
-    });
-
-    // Placeholders for inputs/textareas
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-      const key = el.getAttribute('data-i18n-placeholder');
-      const value = resolve(data, key);
-      if (value !== null) el.setAttribute('placeholder', value);
-    });
-
-    // Accessible labels (image alternatives use alt; controls and regions use aria-label).
-    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
-      const key = el.getAttribute('data-i18n-aria');
-      const value = resolve(data, key);
-      if (value !== null) el.setAttribute(accessibleTranslationAttribute(el), value);
-    });
-  }
-
-  /**
-   * Update the visual state of language dropdown.
-   */
-  function updateSwitcherUI(lang) {
-    document.querySelectorAll('.lang-dropdown').forEach(dropdown => {
-      dropdown.setAttribute('data-active-lang', lang);
-      dropdown.querySelectorAll('[data-lang]').forEach(option => {
-        var isActive = option.getAttribute('data-lang') === lang;
-        option.classList.toggle('active', isActive);
-        option.setAttribute('aria-selected', String(isActive));
-        if (dropdown.classList.contains('open')) {
-          option.setAttribute('tabindex', isActive ? '0' : '-1');
-        }
+  function write(textOf) {
+    PARTS.forEach(([attribute, , put]) => {
+      document.querySelectorAll(`[${attribute}]`).forEach(element => {
+        const text = textOf(attribute, element.getAttribute(attribute));
+        // The legal documents are kept line by line.
+        if (text !== undefined) put(element, Array.isArray(text) ? text.join('') : text);
       });
     });
   }
 
-  /**
-   * Fetch a single JSON chunk and cache it.
-   */
-  function fetchChunk(lang, name) {
-    const cacheKey = lang + '/' + name;
-    if (translationCache[cacheKey]) {
-      return Promise.resolve(translationCache[cacheKey]);
-    }
+  async function fetchTexts(name) {
     const controller = new AbortController();
-    const timeout = window.setTimeout(function () { controller.abort(); }, TRANSLATION_TIMEOUT_MS);
-    return fetch('/lang/' + lang + '/' + name + '.json?v=5c3ad671', { signal: controller.signal })
-      .then(function (res) {
-        if (!res.ok) throw new Error('Translation request failed: ' + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        translationCache[cacheKey] = data;
-        return data;
-      }).finally(function () {
-        window.clearTimeout(timeout);
-      });
-  }
-
-  /**
-   * Load English translations: common.json + the current page's JSON,
-   * merged into a single object.
-   */
-  function loadTranslations(lang) {
-    const page = PAGE;
-    const mergeKey = lang + ':' + page;
-    if (translations[mergeKey]) {
-      return Promise.resolve(translations[mergeKey]);
+    const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    try {
+      const response = await fetch(`/lang/en/${name}.json?v=78386103`, { signal: controller.signal });
+      if (!response.ok) throw new Error(`Translation request failed: ${response.status}`);
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
     }
-    return Promise.all([
-      fetchChunk(lang, 'common'),
-      fetchChunk(lang, page)
-    ]).then(function (results) {
-      var merged = {};
-      deepMerge(merged, results[0]);
-      deepMerge(merged, results[1]);
-      translations[mergeKey] = merged;
-      return merged;
-    });
   }
 
-  /**
-   * On a page written in English: its Lithuanian texts, from its Lithuanian pair.
-   */
-  function loadLithuanian() {
-    return fetch(address(OPENED, DEFAULT_LANG)).then(function (res) {
-      if (!res.ok) throw new Error('Lithuanian page request failed: ' + res.status);
-      return res.text();
-    }).then(function (html) {
-      snapshots[DEFAULT_LANG] = capture(new DOMParser().parseFromString(html, 'text/html'));
-    });
+  async function loadEnglish() {
+    if (!english) {
+      const path = address(OPENED, 'lt');
+      const own = TEXTS[path] || (path.startsWith('/galerija/') ? 'gallery' : 'home');
+      const [common, page] = await Promise.all([fetchTexts('common'), fetchTexts(own)]);
+      english = { ...common, ...page };
+    }
+    return english;
   }
 
-  /**
-   * The address, the links and the title follow the language, so the page can be shared or loaded again as it is.
-   */
+  // On a page written in English: its Lithuanian texts, from its Lithuanian pair.
+  async function loadLithuanian() {
+    const response = await fetch(address(OPENED, 'lt'));
+    if (!response.ok) throw new Error(`Lithuanian page request failed: ${response.status}`);
+    snapshots.lt = capture(new DOMParser().parseFromString(await response.text(), 'text/html'));
+    return null;
+  }
+
+  // The address, the links and the title follow the language, so the page can be shared or loaded again as it is.
   function follow(lang, title) {
     document.querySelectorAll('a[href^="/"]').forEach(link => {
       const other = link.hasAttribute('data-language-switch');
-      link.setAttribute('href', address(link.getAttribute('href'), (lang === 'en') === other ? DEFAULT_LANG : 'en'));
+      link.setAttribute('href', address(link.getAttribute('href'), (lang === 'en') === other ? 'lt' : 'en'));
     });
     const canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) return; // "Page not found" has no address of its own
     const url = new URL(canonical.href);
     canonical.href = url.origin + address(url.pathname, lang);
     if (title) document.title = title;
-    try { history.replaceState(history.state, '', address(currentPath(), lang) + window.location.search + window.location.hash); } catch (_) {}
+    try {
+      history.replaceState(history.state, '', address(currentPath(), lang) + location.search + location.hash);
+    } catch {}
   }
 
-  function announceLanguageChange(lang, fallback) {
-    window.dispatchEvent(new CustomEvent('checkauto:languagechange', {
-      detail: { lang: lang, fallback: Boolean(fallback) }
-    }));
-  }
-
-  /**
-   * Show the page in a language whose texts are at hand: written down in a snapshot, or in data from the JSON files.
-   */
-  function show(lang, data, fallback) {
-    if (shownLanguage !== lang) {
-      if (snapshots[lang]) restore(snapshots[lang]);
-      else applyTranslations(data);
-      shownLanguage = lang;
-      follow(lang, snapshots[lang] ? snapshots[lang].title : resolve(data, 'meta.title'));
+  // Shows the page in a language whose texts are at hand: in a snapshot, or in data from the files.
+  function show(lang, data) {
+    const snapshot = snapshots[lang];
+    if (shown !== lang) {
+      write(snapshot ? (attribute, key) => snapshot[attribute][key] : (attribute, key) => lookUp(data, key));
+      shown = lang;
+      follow(lang, snapshot ? snapshot.title : lookUp(data, 'meta.title'));
     }
-    currentLanguage = lang;
-    currentTranslationData = data;
-    updateSwitcherUI(lang);
+    language = lang;
+    texts = data;
+    markChosen(lang);
     document.documentElement.setAttribute('lang', lang);
     document.documentElement.classList.remove('i18n-loading');
-    announceLanguageChange(lang, fallback);
+    window.dispatchEvent(new CustomEvent('checkauto:languagechange'));
   }
 
-  /**
-   * Set the active language, remember it, and re-render text.
-   * The texts a page was written with are at hand; the other language is fetched once:
-   * English from /lang/en/, Lithuanian from the page's Lithuanian pair.
-   */
-  function setLanguage(lang) {
-    if (SUPPORTED_LANGS.indexOf(lang) === -1) return Promise.resolve(false);
-    const requestId = ++languageRequest;
-
-    if (snapshots[lang]) {
-      show(lang, lang === DEFAULT_LANG ? null : writtenData);
-      storeLanguage(lang);
-      return Promise.resolve(true);
-    }
-
-    return (lang === DEFAULT_LANG ? loadLithuanian() : loadTranslations(lang)).then(function (data) {
-      if (requestId !== languageRequest) return false;
-      show(lang, data || null);
-      storeLanguage(lang);
-      return true;
-    }).catch(function (error) {
-      if (requestId !== languageRequest) return false;
-      /* What the page was written in stays; without the Lithuanian texts its Lithuanian pair is opened instead. */
-      if (lang === DEFAULT_LANG) {
-        storeLanguage(lang);
-        window.location.assign(address(currentPath(), lang) + window.location.search + window.location.hash);
+  // The texts a page was written with are at hand; the other language is fetched once.
+  async function setLanguage(lang) {
+    if (lang !== 'lt' && lang !== 'en') return false;
+    const own = ++request;
+    let data = lang === 'en' ? carriedTexts : null;
+    if (!snapshots[lang]) {
+      try {
+        data = lang === 'en' ? await loadEnglish() : await loadLithuanian();
+        if (own !== request) return false;
+      } catch (error) {
+        if (own !== request) return false;
+        // What the page was written in stays; without the Lithuanian texts its Lithuanian pair is opened instead.
+        if (lang === 'lt') {
+          remember(lang);
+          location.assign(address(currentPath(), lang) + location.search + location.hash);
+          return false;
+        }
+        show('lt', null);
+        console.warn('English translations could not be loaded; Lithuanian content remains visible.', error);
         return false;
       }
-      show(DEFAULT_LANG, null, true);
-      console.warn('English translations could not be loaded; Lithuanian content remains visible.', error);
-      return false;
+    }
+    show(lang, data);
+    remember(lang);
+    return true;
+  }
+
+  function remember(lang) {
+    window.checkautoConsent?.rememberLanguage(lang);
+  }
+
+  function translate(key, fallback = '') {
+    const text = language === 'en' && texts ? lookUp(texts, key) : null;
+    return typeof text === 'string' ? text : fallback;
+  }
+
+  // ---------- The list of languages in the header ----------
+
+  function markChosen(lang) {
+    const dropdown = document.querySelector('.lang-dropdown');
+    if (!dropdown) return;
+    dropdown.setAttribute('data-active-lang', lang);
+    dropdown.querySelectorAll('[data-lang]').forEach(option => {
+      const isActive = option.dataset.lang === lang;
+      option.classList.toggle('active', isActive);
+      option.setAttribute('aria-selected', String(isActive));
     });
   }
 
-  function translate(key, fallback) {
-    if (currentLanguage !== DEFAULT_LANG && currentTranslationData) {
-      const value = normalizeTranslation(resolve(currentTranslationData, key));
-      if (typeof value === 'string') return value;
+  function initDropdown() {
+    const dropdown = document.querySelector('.lang-dropdown');
+    if (!dropdown) return;
+    const toggle = dropdown.querySelector('[data-language-toggle]');
+    const options = [...dropdown.querySelectorAll('[data-lang]')];
+
+    const isOpen = () => dropdown.classList.contains('open');
+    const chosen = () => options.findIndex(option => option.dataset.lang === dropdown.dataset.activeLang);
+
+    function focusOption(index) {
+      const next = (index + options.length) % options.length;
+      options.forEach((option, order) => {
+        option.setAttribute('tabindex', order === next ? '0' : '-1');
+      });
+      options[next].focus();
     }
-    return fallback === undefined ? '' : fallback;
+
+    function open(index) {
+      dropdown.classList.add('open');
+      toggle.setAttribute('aria-expanded', 'true');
+      focusOption(index);
+    }
+
+    function close(restoreFocus) {
+      dropdown.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      options.forEach(option => {
+        option.setAttribute('tabindex', '-1');
+      });
+      if (restoreFocus) toggle.focus();
+    }
+
+    function choose(option) {
+      setLanguage(option.dataset.lang);
+      close(true);
+    }
+
+    toggle.addEventListener('click', event => {
+      event.stopPropagation();
+      if (isOpen()) close(true);
+      else open(chosen());
+    });
+
+    toggle.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        open(event.key === 'ArrowUp' ? options.length - 1 : chosen());
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        close(true);
+      }
+    });
+
+    options.forEach((option, index) => {
+      option.addEventListener('click', event => {
+        event.stopPropagation();
+        choose(option);
+      });
+
+      option.addEventListener('keydown', event => {
+        const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: options.length - 1 }[event.key];
+        if (next !== undefined) {
+          event.preventDefault();
+          focusOption(next);
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          choose(option);
+        } else if (event.key === 'Escape' || event.key === 'Tab') {
+          close(event.key === 'Escape');
+        }
+      });
+    });
+
+    document.addEventListener('click', () => {
+      if (isOpen()) close(false);
+    });
   }
 
-  /**
-   * Initialize the i18n system.
-   */
   function init() {
-    // Take the page's own texts down before anything changes them
+    // Before anything changes them
     snapshots[WRITTEN] = capture(document);
 
-    // An English address is always English; elsewhere the language chosen during this visit is kept
-    const first = WRITTEN !== DEFAULT_LANG ? WRITTEN : (OPENED.indexOf('/en/') === 0 ? 'en' : getStoredLanguage());
-    if (snapshots[first]) show(first, writtenData);
+    // An English address is always English; elsewhere the language chosen during this visit is kept.
+    let first = WRITTEN;
+    if (first === 'lt') first = OPENED.startsWith('/en/') ? 'en' : window.checkautoConsent?.getLanguage() || 'lt';
+    if (snapshots[first]) show(first, carriedTexts);
     else {
       document.documentElement.setAttribute('lang', first);
       setLanguage(first);
     }
-
-    function closeDropdown(dropdown, restoreFocus) {
-      if (!dropdown) return;
-      var toggle = dropdown.querySelector('[data-language-toggle]');
-      dropdown.classList.remove('open');
-      if (toggle) toggle.setAttribute('aria-expanded', 'false');
-      dropdown.querySelectorAll('[data-lang]').forEach(function (option) {
-        option.setAttribute('tabindex', '-1');
-      });
-      if (restoreFocus && toggle) toggle.focus();
-    }
-
-    function closeOtherDropdowns(current) {
-      document.querySelectorAll('.lang-dropdown.open').forEach(function (dropdown) {
-        if (dropdown !== current) closeDropdown(dropdown, false);
-      });
-    }
-
-    document.querySelectorAll('.lang-dropdown').forEach(function (dropdown) {
-      var toggle = dropdown.querySelector('[data-language-toggle]');
-      var options = Array.prototype.slice.call(dropdown.querySelectorAll('[data-lang]'));
-      if (!toggle || !options.length) return;
-
-      function selectedIndex() {
-        var activeLang = dropdown.getAttribute('data-active-lang') || DEFAULT_LANG;
-        var index = options.findIndex(function (option) {
-          return option.getAttribute('data-lang') === activeLang;
-        });
-        return index < 0 ? 0 : index;
-      }
-
-      function focusOption(index) {
-        var safeIndex = (index + options.length) % options.length;
-        options.forEach(function (option, optionIndex) {
-          option.setAttribute('tabindex', optionIndex === safeIndex ? '0' : '-1');
-        });
-        options[safeIndex].focus();
-      }
-
-      function openDropdown(preferredIndex) {
-        closeOtherDropdowns(dropdown);
-        dropdown.classList.add('open');
-        toggle.setAttribute('aria-expanded', 'true');
-        focusOption(typeof preferredIndex === 'number' ? preferredIndex : selectedIndex());
-      }
-
-      function chooseOption(option) {
-        var lang = option && option.getAttribute('data-lang');
-        if (lang) setLanguage(lang);
-        closeDropdown(dropdown, true);
-      }
-
-      toggle.addEventListener('click', function (event) {
-        event.stopPropagation();
-        if (dropdown.classList.contains('open')) closeDropdown(dropdown, true);
-        else openDropdown(selectedIndex());
-      });
-
-      toggle.addEventListener('keydown', function (event) {
-        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-          event.preventDefault();
-          openDropdown(event.key === 'ArrowUp' ? options.length - 1 : selectedIndex());
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          closeDropdown(dropdown, true);
-        }
-      });
-
-      options.forEach(function (option, index) {
-        option.addEventListener('click', function (event) {
-          event.stopPropagation();
-          chooseOption(option);
-        });
-
-        option.addEventListener('keydown', function (event) {
-          if (event.key === 'ArrowDown') {
-            event.preventDefault();
-            focusOption(index + 1);
-          } else if (event.key === 'ArrowUp') {
-            event.preventDefault();
-            focusOption(index - 1);
-          } else if (event.key === 'Home') {
-            event.preventDefault();
-            focusOption(0);
-          } else if (event.key === 'End') {
-            event.preventDefault();
-            focusOption(options.length - 1);
-          } else if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            chooseOption(option);
-          } else if (event.key === 'Escape' || event.key === 'Tab') {
-            closeDropdown(dropdown, event.key === 'Escape');
-          }
-        });
-      });
-    });
-
-    document.addEventListener('click', function () {
-      document.querySelectorAll('.lang-dropdown.open').forEach(function (dropdown) {
-        closeDropdown(dropdown, false);
-      });
-    });
+    initDropdown();
   }
 
-  // Run on DOM ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 
   window.checkautoI18n = {
-    setLanguage: setLanguage,
-    translate: translate,
-    getLanguage: function () { return currentLanguage; },
-    address: function (url, lang) { return address(url, lang || currentLanguage); }
+    setLanguage,
+    translate,
+    getLanguage: () => language,
+    address: (url, lang = language) => address(url, lang)
   };
 })();

@@ -48,6 +48,16 @@ node tools/notify.mjs
 
 It tells Bing and the other search engines of IndexNow which pages are new. Google reads `sitemap.xml` by itself.
 
+## Style of the code
+
+Prettier formats the scripts and the styles (`.prettierrc.json`; the drawings in `.prettierignore` are data and stay as they are):
+
+```bash
+npx prettier --write "{js,tools,tests}/*.{js,mjs}" "css/*.css"
+```
+
+Scripts do without what iPhones before iOS 15.4 lack, such as `findLast`, `at` or `structuredClone`.
+
 ## Checks
 
 ```bash

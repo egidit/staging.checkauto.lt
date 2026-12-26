@@ -10,7 +10,7 @@ const server = http.createServer(async (req, res) => {
   try {
     let pathname = new URL(req.url, 'http://localhost').pathname;
     if (pathname.endsWith('/')) pathname += 'index.html';
-    const filename = path.resolve(root, '.' + pathname);
+    const filename = path.resolve(root, `.${pathname}`);
     if (!filename.startsWith(root)) throw new Error('Outside root');
     const data = await fs.readFile(filename);
     const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
@@ -34,8 +34,8 @@ async function geometry(page) {
       groups: [...document.querySelectorAll('.faq-group')].map(group => ({
         heading: box(group),
         list: box(group.querySelector('.faq-list')),
-        rows: [...group.querySelectorAll('details, summary')].map(box),
-      })),
+        rows: [...group.querySelectorAll('details, summary')].map(box)
+      }))
     };
   });
 }
@@ -62,7 +62,7 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(base + '/duk/');
+    await page.goto(`${base}/duk/`);
     await page.evaluate(() => document.fonts.ready);
     for (const width of touch ? [390] : [320, 390, 640, 768, 1024, 1280, 1920]) {
       await page.setViewportSize({ width, height: 900 });
@@ -77,27 +77,40 @@ try {
         const summaries = page.locator('.faq-item summary');
         const screenshot = !touch && width === 1280 && lang === 'lt' && process.env.CHECKAUTO_FAQ_SCREENSHOTS;
         const screenshotStyle = '.site-header { visibility: hidden !important; }';
-        if (screenshot) await page.locator('.faq-group').first().screenshot({ path: '/private/tmp/checkauto-faq-collapsed.png', style: screenshotStyle });
-        for (let i = 0; i < await summaries.count(); i++) {
+        if (screenshot)
+          await page.locator('.faq-group').first().screenshot({ path: '/private/tmp/checkauto-faq-collapsed.png', style: screenshotStyle });
+        for (let i = 0; i < (await summaries.count()); i++) {
           const summary = summaries.nth(i);
-          if (touch) await summary.tap(); else await summary.click();
+          if (touch) await summary.tap();
+          else await summary.click();
           assert.equal(await summary.evaluate(el => el.parentElement.open), true);
           assertStable(collapsed, await geometry(page), `${width}/${lang}/${i} expanded`);
-          if (screenshot && i === 0) await page.locator('.faq-group').first().screenshot({ path: '/private/tmp/checkauto-faq-expanded.png', style: screenshotStyle });
-          if (touch) await summary.tap(); else await summary.click();
+          if (screenshot && i === 0)
+            await page
+              .locator('.faq-group')
+              .first()
+              .screenshot({ path: '/private/tmp/checkauto-faq-expanded.png', style: screenshotStyle });
+          if (touch) await summary.tap();
+          else await summary.click();
           assertStable(collapsed, await geometry(page), `${width}/${lang}/${i} collapsed`);
         }
-        await page.evaluate(() => document.querySelectorAll('.faq-item').forEach(item => item.open = true));
+        await page.evaluate(() => document.querySelectorAll('.faq-item').forEach(item => (item.open = true)));
         assertStable(collapsed, await geometry(page), `${width}/${lang} all expanded`);
-        await page.evaluate(() => document.querySelectorAll('.faq-item').forEach(item => item.open = false));
+        await page.evaluate(() => document.querySelectorAll('.faq-item').forEach(item => (item.open = false)));
       }
     }
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+    await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
     const enlarged = await geometry(page);
     await page.locator('.faq-item summary').first().focus();
     await page.keyboard.press('Enter');
-    assert.equal(await page.locator('.faq-item').first().evaluate(el => el.open), true);
+    assert.equal(
+      await page
+        .locator('.faq-item')
+        .first()
+        .evaluate(el => el.open),
+      true
+    );
     assertStable(enlarged, await geometry(page), '200% text / keyboard expanded');
     await page.keyboard.press('Enter');
     assertStable(enlarged, await geometry(page), '200% text / keyboard collapsed');

@@ -1,121 +1,140 @@
-/* One case, on a sheet above the page. Any page can open it, so a finding is read without losing your place. A case's own page
-   (js/case-page.js) shows the same contents and brings them to life with enliven(). */
+// One case in a window above the page; any page can open it. A case's own page (js/case-page.js) has the same contents
+// and brings them to life with enliven().
 checkautoPage.sheet = (function () {
-  const { $, $$, calm, clamp, mix, smooth, esc, spring, odometer, photo, cutPhotos, icon, heading, album, talk, pageTitle, link, t } = checkautoPage;
+  const {
+    $,
+    $$,
+    prefersReducedMotion,
+    clamp,
+    lerp,
+    smoothstep,
+    escapeHtml,
+    spring,
+    odometer,
+    photoHtml,
+    cutPhotos,
+    icon,
+    caseHeading,
+    photoAlbum,
+    conversation,
+    pageTitle,
+    localizeAddress,
+    t
+  } = checkautoPage;
   document.body.insertAdjacentHTML(
     'beforeend',
     '<div class="case-modal" role="dialog" aria-modal="true" aria-labelledby="ct"><div class="case-modal-backdrop"></div><div class="case-sheet"></div></div><div class="photo-flight" aria-hidden="true"></div>'
   );
-  const box = $('.case-modal'),
-    sh = $('.case-sheet', box),
-    bg = $('.case-modal-backdrop', box),
-    fly = $('.photo-flight');
-  let now = null,
-    o = {},
-    pushed = false,
-    named = '';
-  const phone = () => innerWidth < 760;
+  const modal = $('.case-modal');
+  const box = $('.case-sheet', modal);
+  const backdrop = $('.case-modal-backdrop', modal);
+  const flyingPhoto = $('.photo-flight');
+  let currentItem = null;
+  let options = {};
+  let isAddressPushed = false;
+  let previousTitle = '';
+  const isPhone = () => innerWidth < 760;
   const fade = spring(
     0,
-    v => {
-      const a = clamp(v);
-      bg.style.opacity = a;
-      sh.style.opacity = phone() ? 1 : smooth(0.05, 0.7, a);
-      sh.style.transform = phone() ? `translateY(${(1 - v) * 100}%)` : `translateY(${(1 - v) * 26}px)`;
+    value => {
+      const opacity = clamp(value);
+      backdrop.style.opacity = opacity;
+      box.style.opacity = isPhone() ? 1 : smoothstep(0.05, 0.7, opacity);
+      box.style.transform = isPhone() ? `translateY(${(1 - value) * 100}%)` : `translateY(${(1 - value) * 26}px)`;
     },
     190
   );
-  const rect = e => {
-    const r = e.getBoundingClientRect();
-    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  const rectOf = element => {
+    const rect = element.getBoundingClientRect();
+    return { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
   };
-  const inView = e => {
-    if (!e || !e.isConnected || (!e.offsetParent && getComputedStyle(e).position !== 'fixed')) return false;
-    const r = e.getBoundingClientRect();
-    return r.width && r.bottom > 70 && r.top < innerHeight - 10;
+  const isInView = element => {
+    if (!element || !element.isConnected || (!element.offsetParent && getComputedStyle(element).position !== 'fixed')) return false;
+    const rect = element.getBoundingClientRect();
+    return rect.width && rect.bottom > 70 && rect.top < innerHeight - 10;
   };
-  /* Rolls the control units' reading from what the dashboard claimed to what was really there. */
-  const dials = (root, c, when) => {
-    const is = odometer($('[data-is]', root), 'km', 6);
-    if (c.odo.shown) {
-      const w = $('[data-was]', root);
-      odometer(w, 'km', 6).set(c.odo.shown).say(c.odo.shown);
-      w.classList.add('is-crossed');
+  // Rolls the control units' reading from what the dashboard claimed to what was really there.
+  const rollReadings = (root, item, schedule) => {
+    const actualOdometer = odometer($('[data-is]', root), 'km', 6);
+    if (item.odo.shown) {
+      const shownReading = $('[data-was]', root);
+      odometer(shownReading, 'km', 6).set(item.odo.shown).say(item.odo.shown);
+      shownReading.classList.add('is-crossed');
     }
-    const box = $('[data-is]', root);
-    is.set(0).say(c.odo.actual);
-    if (calm) return is.roll(c.odo.actual);
-    box.classList.add('is-unknown');
-    when(() =>
+    const actualReading = $('[data-is]', root);
+    actualOdometer.set(0).say(item.odo.actual);
+    if (prefersReducedMotion) return actualOdometer.roll(item.odo.actual);
+    actualReading.classList.add('is-unknown');
+    schedule(() =>
       setTimeout(() => {
-        box.classList.remove('is-unknown');
-        is.roll(c.odo.actual);
+        actualReading.classList.remove('is-unknown');
+        actualOdometer.roll(item.odo.actual);
       }, 200)
     );
   };
-  /* The photo that was touched flies into the sheet, and back to where it came from. */
-  function flight(from, to, c, part, done) {
-    fly.innerHTML = photo(c, part);
-    cutPhotos(fly);
-    fly.classList.add('is-flying');
+  // The photo that was touched flies into the sheet, and back to where it came from.
+  function flyPhoto(from, to, item, part, onEnd) {
+    flyingPhoto.innerHTML = photoHtml(item, part);
+    cutPhotos(flyingPhoto);
+    flyingPhoto.classList.add('is-flying');
     spring(
       0,
-      v => {
-        const q = n => mix(from[n], to[n], v);
-        fly.style.transform = `translate3d(${q('x')}px,${q('y')}px,0)`;
-        fly.style.width = q('w') + 'px';
-        fly.style.height = q('h') + 'px';
-        if (v === 1) {
-          fly.classList.remove('is-flying');
-          done();
+      progress => {
+        const between = key => lerp(from[key], to[key], progress);
+        flyingPhoto.style.transform = `translate3d(${between('x')}px,${between('y')}px,0)`;
+        flyingPhoto.style.width = `${between('w')}px`;
+        flyingPhoto.style.height = `${between('h')}px`;
+        if (progress === 1) {
+          flyingPhoto.classList.remove('is-flying');
+          onEnd();
         }
       },
       210
     ).go(1);
   }
-  /* A detail photo is shown whole; the same photo, blurred, fills what is left. */
-  const whole = b => {
-    const on = (phone() || b.classList.contains('is-front')) && b.dataset.p !== '0';
-    b.classList.toggle('is-whole', on);
-    if (on && !$('.photo-backdrop', b)) {
-      const back = document.createElement('span');
-      back.className = 'photo-backdrop';
-      back.append(b.lastElementChild.cloneNode(true));
-      delete back.firstChild.dataset.done;
-      b.prepend(back);
-      cutPhotos(b);
+  // A detail photo is shown whole; the same photo, blurred, fills what is left.
+  const showWhole = button => {
+    const isWhole = (isPhone() || button.classList.contains('is-front')) && button.dataset.p !== '0';
+    button.classList.toggle('is-whole', isWhole);
+    if (isWhole && !$('.photo-backdrop', button)) {
+      const background = document.createElement('span');
+      background.className = 'photo-backdrop';
+      background.append(button.lastElementChild.cloneNode(true));
+      delete background.firstChild.dataset.done;
+      button.prepend(background);
+      cutPhotos(button);
     }
   };
-  /* The photos of a case: on a phone a row to swipe through, on a wide screen a tap brings one to the front. */
-  function enliven(root, c) {
+  // The photos of a case: on a phone a row to swipe through, on a wide screen a tap brings one to the front.
+  function enliven(root, item) {
     cutPhotos(root);
-    if (c.odo) dials(root, c, go => setTimeout(go, 350));
-    const pics = $('.case-sheet-photos', root),
-      dot = $('.case-sheet-count', root);
-    $$('button', pics).forEach(whole);
-    pics.onscroll = () => {
-      dot.textContent = Math.round((pics.scrollLeft / (pics.scrollWidth - pics.clientWidth || 1)) * 3) + 1 + ' / 4';
+    if (item.odo) rollReadings(root, item, play => setTimeout(play, 350));
+    const photos = $('.case-sheet-photos', root);
+    const counter = $('.case-sheet-count', root);
+    $$('button', photos).forEach(showWhole);
+    photos.onscroll = () => {
+      counter.textContent = `${Math.round((photos.scrollLeft / (photos.scrollWidth - photos.clientWidth || 1)) * 3) + 1} / 4`;
     };
-    pics.onclick = e => {
-      const b = e.target.closest('button'),
-        big = $('.is-front', pics);
-      if (phone() || !b || b === big) return;
-      const A = rect(b),
-        B = rect(big),
-        next = b.nextSibling;
-      pics.insertBefore(b, big);
-      next ? pics.insertBefore(big, next) : pics.append(big);
-      b.classList.add('is-front');
-      big.classList.remove('is-front');
-      whole(b);
-      whole(big);
-      if (!calm)
-        for (const [el, from] of [
-          [b, A],
-          [big, B]
+    photos.onclick = event => {
+      const button = event.target.closest('button');
+      const front = $('.is-front', photos);
+      if (isPhone() || !button || button === front) return;
+      const oldButtonRect = rectOf(button);
+      const oldFrontRect = rectOf(front);
+      const next = button.nextSibling;
+      front.before(button);
+      next ? photos.insertBefore(front, next) : photos.append(front);
+      button.classList.add('is-front');
+      front.classList.remove('is-front');
+      showWhole(button);
+      showWhole(front);
+      if (!prefersReducedMotion)
+        for (const [element, from] of [
+          [button, oldButtonRect],
+          [front, oldFrontRect]
         ]) {
-          const to = rect(el);
-          el.animate(
+          const to = rectOf(element);
+          element.animate(
             [
               {
                 transform: `translate(${from.x - to.x}px,${from.y - to.y}px) scale(${from.w / to.w},${from.h / to.h})`,
@@ -130,165 +149,166 @@ checkautoPage.sheet = (function () {
     };
   }
 
-  function fill(c, dir) {
-    now = c;
-    const set = o.set && o.set.includes(c) ? o.set : [c],
-      i = set.indexOf(c);
-    sh.innerHTML = `<header><h2 id="ct" tabindex="-1">${heading(c)}</h2></header><button type="button" class="case-sheet-close" aria-label="${esc(t('cases.close', 'Uždaryti'))}">${icon('<path d="m6 6 12 12M18 6 6 18"/>', 20)}</button>
-    <div class="case-sheet-body">${album(c, dir ? 0 : o.part || 0)}
-    ${talk(c)}</div>
-    <footer>${set.length > 1 ? `<button type="button" data-go="-1">${icon('<path d="m15 5-7 7 7 7"/>', 18)}${esc(t('cases.previous', 'Ankstesnis'))}</button><p>${esc(t('cases.position', '{i} iš {n}', { i: i + 1, n: set.length }))}</p><button type="button" data-go="1">${esc(t('cases.next', 'Kitas'))}${icon('<path d="m9 5 7 7-7 7"/>', 18)}</button>` : `<a class="case-sheet-all" href="${link('/galerija/')}">${esc(t('cases.all', 'Visos patikros'))}${icon('<path d="m9 5 7 7-7 7"/>', 18)}</a>`}</footer>`;
-    enliven(sh, c);
-    $('.case-sheet-close', sh).onclick = () => shut();
-    $$('[data-go]', sh).forEach(b => (b.onclick = () => turn(+b.dataset.go)));
-    const all = $('.case-sheet-all', sh);
-    if (all)
-      all.onclick = () => {
-        pushed = false;
+  function showCase(item, direction) {
+    currentItem = item;
+    const items = options.set && options.set.includes(item) ? options.set : [item];
+    const i = items.indexOf(item);
+    box.innerHTML = `<header><h2 id="ct" tabindex="-1">${caseHeading(item)}</h2></header><button type="button" class="case-sheet-close" aria-label="${escapeHtml(t('cases.close', 'Uždaryti'))}">${icon('<path d="m6 6 12 12M18 6 6 18"/>', 20)}</button>
+    <div class="case-sheet-body">${photoAlbum(item, direction ? 0 : options.part || 0)}
+    ${conversation(item)}</div>
+    <footer>${items.length > 1 ? `<button type="button" data-go="-1">${icon('<path d="m15 5-7 7 7 7"/>', 18)}${escapeHtml(t('cases.previous', 'Ankstesnis'))}</button><p>${escapeHtml(t('cases.position', '{i} iš {n}', { i: i + 1, n: items.length }))}</p><button type="button" data-go="1">${escapeHtml(t('cases.next', 'Kitas'))}${icon('<path d="m9 5 7 7-7 7"/>', 18)}</button>` : `<a class="case-sheet-all" href="${localizeAddress('/galerija/')}">${escapeHtml(t('cases.all', 'Visos patikros'))}${icon('<path d="m9 5 7 7-7 7"/>', 18)}</a>`}</footer>`;
+    enliven(box, item);
+    $('.case-sheet-close', box).onclick = () => shut();
+    $$('[data-go]', box).forEach(button => (button.onclick = () => turn(+button.dataset.go)));
+    const allLink = $('.case-sheet-all', box);
+    if (allLink)
+      allLink.onclick = () => {
+        isAddressPushed = false;
         shut(false);
       };
-    if (o.pages) document.title = pageTitle(c);
-    if (dir && !calm)
-      $('.case-sheet-body', sh).animate(
+    if (options.pages) document.title = pageTitle(item);
+    if (direction && !prefersReducedMotion)
+      $('.case-sheet-body', box).animate(
         [
-          { opacity: 0, transform: `translateX(${dir * 36}px)` },
+          { opacity: 0, transform: `translateX(${direction * 36}px)` },
           { opacity: 1, transform: 'none' }
         ],
         { duration: 320, easing: 'cubic-bezier(.16,.84,.24,1)' }
       );
   }
-  /* The case's own page if it has one, so that the open window can be shared; a case added since the pages were last written has
-     only its number. */
-  const mark = c => (o.pages ? link(c.page) : location.href.split('#')[0] + location.hash);
-  /* set: cases to leaf through; from: the photo that was touched and part: which photo it is; pages: the address and the title of
-     the page follow the open case */
-  function open(c, opts = {}) {
-    if (opts.pages && !now) named = document.title;
-    o = opts;
-    fill(c);
-    pushed = false;
+  // The case's own page if it has one, so that the open window can be shared; a case added since the pages were last
+  // written has only its number.
+  const addressOf = item => (options.pages ? localizeAddress(item.page) : location.href.split('#')[0] + location.hash);
+  // set: cases to leaf through; from: finds the photo that was touched; part: which photo it is; home: finds the element
+  // that gets the focus back; pages: the address and the title of the page follow the open case; push: false keeps the
+  // browser history as it is
+  function open(item, newOptions = {}) {
+    if (newOptions.pages && !currentItem) previousTitle = document.title;
+    options = newOptions;
+    showCase(item);
+    isAddressPushed = false;
     try {
-      if (opts.push !== false) {
-        history.pushState({ sheet: 1 }, '', mark(c));
-        pushed = true;
-      } else if (o.pages) history.replaceState({ sheet: 1 }, '', mark(c));
+      if (newOptions.push !== false) {
+        history.pushState({ sheet: 1 }, '', addressOf(item));
+        isAddressPushed = true;
+      } else if (options.pages) history.replaceState({ sheet: 1 }, '', addressOf(item));
     } catch {}
-    fade.set(calm ? 1 : 0);
-    document.documentElement.style.setProperty('--scrollbar', innerWidth - document.documentElement.clientWidth + 'px');
-    box.classList.add('is-open');
+    fade.set(prefersReducedMotion ? 1 : 0);
+    document.documentElement.style.setProperty('--scrollbar', `${innerWidth - document.documentElement.clientWidth}px`);
+    modal.classList.add('is-open');
     document.body.classList.add('case-open');
-    sh.style.transform = 'none';
-    const big = $('.is-front', sh),
-      to = rect(big);
-    $('#ct', sh).focus({ preventScroll: true });
-    if (calm) return;
+    box.style.transform = 'none';
+    const front = $('.is-front', box);
+    const to = rectOf(front);
+    $('#ct', box).focus({ preventScroll: true });
+    if (prefersReducedMotion) return;
     fade.set(0);
     fade.go(1);
-    const src = o.from && o.from(c);
-    if (inView(src)) {
-      big.style.visibility = src.style.visibility = 'hidden';
-      flight(rect(src), to, c, o.part || 0, () => {
-        big.style.visibility = src.style.visibility = '';
+    const source = options.from && options.from(item);
+    if (isInView(source)) {
+      front.style.visibility = source.style.visibility = 'hidden';
+      flyPhoto(rectOf(source), to, item, options.part || 0, () => {
+        front.style.visibility = source.style.visibility = '';
       });
     }
   }
-  function shut(back = true) {
-    if (!now) return;
-    const c = now,
-      src = o.from && o.from(c),
-      home = o.home && o.home(c);
-    now = null;
-    if (back) {
-      if (pushed) {
+  function shut(isAddressRestored = true) {
+    if (!currentItem) return;
+    const item = currentItem;
+    const source = options.from && options.from(item);
+    const returnTarget = options.home && options.home(item);
+    currentItem = null;
+    if (isAddressRestored) {
+      if (isAddressPushed) {
         try {
           history.back();
         } catch {}
-      } else if (o.pages)
+      } else if (options.pages)
         try {
-          history.replaceState({}, '', link('/galerija/') + location.search);
+          history.replaceState({}, '', localizeAddress('/galerija/') + location.search);
         } catch {}
     }
-    if (o.pages) document.title = named;
-    pushed = false;
-    const end = () => {
-      box.classList.remove('is-open');
+    if (options.pages) document.title = previousTitle;
+    isAddressPushed = false;
+    const finish = () => {
+      modal.classList.remove('is-open');
       document.body.classList.remove('case-open');
-      sh.innerHTML = '';
-      dispatchEvent(new Event('checkauto:caseclosed'));
-      const h = home || (src && src.closest('button,a'));
-      if (h && h.isConnected) h.focus({ preventScroll: true });
+      box.innerHTML = '';
+      window.dispatchEvent(new Event('checkauto:caseclosed'));
+      const focusTarget = returnTarget || (source && source.closest('button,a'));
+      if (focusTarget && focusTarget.isConnected) focusTarget.focus({ preventScroll: true });
     };
-    if (calm) return end();
-    const pic = $(`.case-sheet-photos [data-p="${o.part || 0}"]`, sh),
-      r = rect(pic),
-      seen = r.x > -40 && r.x < innerWidth - 60 && r.y > 0;
-    if (inView(src) && seen) {
-      pic.style.visibility = src.style.visibility = 'hidden';
-      flight(r, rect(src), c, o.part || 0, () => {
-        src.style.visibility = '';
+    if (prefersReducedMotion) return finish();
+    const photo = $(`.case-sheet-photos [data-p="${options.part || 0}"]`, box);
+    const rect = rectOf(photo);
+    const isPhotoVisible = rect.x > -40 && rect.x < innerWidth - 60 && rect.y > 0;
+    if (isInView(source) && isPhotoVisible) {
+      photo.style.visibility = source.style.visibility = 'hidden';
+      flyPhoto(rect, rectOf(source), item, options.part || 0, () => {
+        source.style.visibility = '';
       });
     }
     fade.go(0, 260);
-    const on = fade.on;
-    fade.on = v => {
-      on(v);
-      if (v === 0) {
-        fade.on = on;
-        end();
+    const onChange = fade.on;
+    fade.on = value => {
+      onChange(value);
+      if (value === 0) {
+        fade.on = onChange;
+        finish();
       }
     };
   }
-  function turn(k) {
-    if (!now || !o.set || o.set.length < 2) return;
-    const n = o.set[(o.set.indexOf(now) + k + o.set.length) % o.set.length];
-    o.part = 0;
-    fill(n, k);
-    if (o.pages)
+  function turn(step) {
+    if (!currentItem || !options.set || options.set.length < 2) return;
+    const next = options.set[(options.set.indexOf(currentItem) + step + options.set.length) % options.set.length];
+    options.part = 0;
+    showCase(next, step);
+    if (options.pages)
       try {
-        history.replaceState({ sheet: 1 }, '', mark(n));
+        history.replaceState({ sheet: 1 }, '', addressOf(next));
       } catch {}
-    $('#ct', sh).focus({ preventScroll: true });
+    $('#ct', box).focus({ preventScroll: true });
   }
-  bg.onclick = () => shut();
-  /* The keyboard belongs to the open window, wherever the focus was left (for example on the cookie notice). */
-  document.addEventListener('keydown', e => {
-    if (!now || (e.target.closest && e.target.closest('.cookie-banner'))) return;
-    if (e.key === 'Escape') shut();
-    else if (e.key === 'ArrowRight') turn(1);
-    else if (e.key === 'ArrowLeft') turn(-1);
-    else if (e.key === 'Tab') {
-      const q = $$('button,a', sh).filter(b => b.offsetParent),
-        i = q.indexOf(document.activeElement);
-      if (e.shiftKey ? i <= 0 : i === q.length - 1 || !sh.contains(document.activeElement)) {
-        e.preventDefault();
-        q[e.shiftKey ? q.length - 1 : 0].focus();
+  backdrop.onclick = () => shut();
+  // The keyboard belongs to the open window, wherever the focus was left (for example on the cookie notice).
+  document.addEventListener('keydown', event => {
+    if (!currentItem || (event.target.closest && event.target.closest('.cookie-banner'))) return;
+    if (event.key === 'Escape') shut();
+    else if (event.key === 'ArrowRight') turn(1);
+    else if (event.key === 'ArrowLeft') turn(-1);
+    else if (event.key === 'Tab') {
+      const focusable = $$('button,a', box).filter(element => element.offsetParent);
+      const i = focusable.indexOf(document.activeElement);
+      if (event.shiftKey ? i <= 0 : i === focusable.length - 1 || !box.contains(document.activeElement)) {
+        event.preventDefault();
+        focusable[event.shiftKey ? focusable.length - 1 : 0].focus();
       }
     }
   });
-  /* On a phone the sheet can be pulled down by its top. */
-  let g = null;
-  box.addEventListener('pointerdown', e => {
-    if (phone() && e.target.closest('.case-sheet header')) g = { y: e.clientY, d: 0 };
+  // On a phone the sheet can be pulled down by its top.
+  let drag = null;
+  modal.addEventListener('pointerdown', event => {
+    if (isPhone() && event.target.closest('.case-sheet header')) drag = { y: event.clientY, distance: 0 };
   });
-  box.addEventListener('pointermove', e => {
-    if (!g) return;
-    g.d = Math.max(0, e.clientY - g.y);
-    sh.style.transform = `translateY(${g.d}px)`;
-    bg.style.opacity = 1 - clamp(g.d / 700);
+  modal.addEventListener('pointermove', event => {
+    if (!drag) return;
+    drag.distance = Math.max(0, event.clientY - drag.y);
+    box.style.transform = `translateY(${drag.distance}px)`;
+    backdrop.style.opacity = 1 - clamp(drag.distance / 700);
   });
-  const drop = () => {
-    if (!g) return;
-    const d = g.d;
-    g = null;
-    fade.x = 1 - d / sh.offsetHeight;
-    if (d > 110) shut();
+  const endDrag = () => {
+    if (!drag) return;
+    const distance = drag.distance;
+    drag = null;
+    fade.x = 1 - distance / box.offsetHeight;
+    if (distance > 110) shut();
     else fade.go(1);
   };
-  box.addEventListener('pointerup', drop);
-  box.addEventListener('pointercancel', drop);
-  addEventListener('popstate', () => {
-    if (now && !(history.state && history.state.sheet) && !/^#atvejis/.test(location.hash)) {
-      pushed = false;
+  modal.addEventListener('pointerup', endDrag);
+  modal.addEventListener('pointercancel', endDrag);
+  window.addEventListener('popstate', () => {
+    if (currentItem && !(history.state && history.state.sheet) && !location.hash.startsWith('#atvejis')) {
+      isAddressPushed = false;
       shut(false);
     }
   });
@@ -296,10 +316,10 @@ checkautoPage.sheet = (function () {
     open,
     shut,
     turn,
-    dials,
+    rollReadings,
     enliven,
     get now() {
-      return now;
+      return currentItem;
     }
   };
 })();

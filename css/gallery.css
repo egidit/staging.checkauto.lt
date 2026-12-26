@@ -209,16 +209,13 @@
 .tile-text b {
   display: -webkit-box;
   overflow: hidden;
-  margin-top: 0.15rem;
+  margin: 0.15rem 0 0.75rem;
   font-size: clamp(0.98rem, 0.9rem + 0.35vw, 1.14rem);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.015em;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
-}
-.tile-text b {
-  margin-bottom: 0.75rem;
 }
 .tile-text .advice {
   margin-top: auto;
@@ -277,6 +274,7 @@
   }
   .gallery-tile {
     --in: 0.35rem;
+    border-radius: 1.35rem;
   }
   .tile-media .photo-frame {
     border-radius: 1rem;
@@ -295,9 +293,6 @@
   .tile-odo small {
     margin-bottom: 0.12rem;
     font-size: 0.7rem;
-  }
-  .gallery-tile {
-    border-radius: 1.35rem;
   }
   .tile-text {
     padding: 0.65rem 0.5rem 0.5rem;

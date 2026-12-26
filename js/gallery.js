@@ -1,271 +1,314 @@
+// The gallery: filters, the wall of cards and the window with one case.
 (function () {
   'use strict';
-  const { $, $$, calm, t: say, speak, link, clamp, mix, esc, spring, seen, cases, photo, tile, cutPhotos, icon, sheet } = checkautoPage;
-  const wall = $('#wall'),
-    bar = $('#bar');
-  /* The list is written in the page (tools/pages.mjs), and every card leads to the page of its case. */
-  const pages = new Map($$('.gallery-tile', wall).map(e => [+e.dataset.id, e.getAttribute('href')]));
-  const narrow = matchMedia('(max-width: 699px)');
-  let all = [],
-    list = [],
-    T = new Map(),
-    stale = false;
-  const f = { v: '', make: '', cat: '' };
-  const DOWN = '<path d="m6 9 6 6 6-6"/>',
-    short = yes => (yes ? say('cases.buy', 'Pirkti') : say('cases.no_buy', 'Nepirkti'));
+  const {
+    $,
+    $$,
+    prefersReducedMotion,
+    t,
+    onLanguage,
+    localizeAddress,
+    clamp,
+    lerp,
+    escapeHtml,
+    spring,
+    onceVisible,
+    loadCases,
+    photoHtml,
+    galleryTile,
+    cutPhotos,
+    icon,
+    sheet
+  } = checkautoPage;
+  const wall = $('#wall');
+  const bar = $('#bar');
+  // tools/pages.mjs writes the cards into the page; each one links to the page of its case.
+  const pageAddresses = new Map($$('.gallery-tile', wall).map(element => [+element.dataset.id, element.getAttribute('href')]));
+  const narrowScreen = matchMedia('(max-width: 699px)');
+  let all = [];
+  let shownItems = [];
+  const tiles = new Map();
+  let isStale = false;
+  const filter = { v: '', make: '', cat: '' };
+  const ARROW_DOWN = '<path d="m6 9 6 6 6-6"/>';
+  const verdictText = isAdvised => (isAdvised ? t('cases.buy', 'Pirkti') : t('cases.no_buy', 'Nepirkti'));
 
-  /* ---------- List: every card is one cell, so the eye can run along the rows ---------- */
-  /* the detail behind the car shows under a mouse; a phone has no use for it */
-  const hover = matchMedia('(hover: hover)').matches;
-  function build() {
-    T.clear();
-    for (const c of all) c.page = link(pages.get(c.id) || '/galerija/#atvejis-' + c.id);
-    /* The cards that are there already stay, unless the cases or the language have changed. */
-    const made = document.createElement('template'),
-      html = root => [...root.children].map(e => e.outerHTML).join('');
-    made.innerHTML = all.map(tile).join('');
-    if (html(wall) !== html(made.content)) wall.innerHTML = made.innerHTML;
-    if (hover) all.forEach((c, i) => $('.photo-frame', wall.children[i]).insertAdjacentHTML('beforeend', photo(c, c.key, 'loading="lazy"')));
-    for (const c of all) {
-      const e = $(`[data-id="${c.id}"]`, wall),
-        t = { c, e, on: false };
+  // ---------- List: every card is one cell, so the eye can run along the rows ----------
+  // The detail behind the car shows only under a mouse.
+  const canHover = matchMedia('(hover: hover)').matches;
+  function buildTiles() {
+    tiles.clear();
+    for (const item of all) item.page = localizeAddress(pageAddresses.get(item.id) || `/galerija/#atvejis-${item.id}`);
+    // The cards that are there already stay, unless the cases or the language have changed.
+    const template = document.createElement('template');
+    const htmlOf = root => [...root.children].map(element => element.outerHTML).join('');
+    template.innerHTML = all.map(galleryTile).join('');
+    if (htmlOf(wall) !== htmlOf(template.content)) wall.innerHTML = template.innerHTML;
+    if (canHover)
+      all.forEach((item, i) =>
+        $('.photo-frame', wall.children[i]).insertAdjacentHTML('beforeend', photoHtml(item, item.key, 'loading="lazy"'))
+      );
+    for (const item of all) {
+      const element = $(`[data-id="${item.id}"]`, wall);
+      const tile = { item, element, on: false };
       const paint = () => {
-        const o = clamp(t.so.x);
-        e.style.transform = `translate3d(${t.sx.x.toFixed(2)}px,${t.sy.x.toFixed(2)}px,0) scale(${mix(0.94, 1, o)})`;
-        e.style.opacity = o;
-        e.style.visibility = o < 0.01 ? 'hidden' : '';
+        const opacity = clamp(tile.springOpacity.x);
+        element.style.transform = `translate3d(${tile.springX.x.toFixed(2)}px,${tile.springY.x.toFixed(2)}px,0) scale(${lerp(0.94, 1, opacity)})`;
+        element.style.opacity = opacity;
+        element.style.visibility = opacity < 0.01 ? 'hidden' : '';
       };
-      t.sx = spring(0, () => t.so && paint(), 210);
-      t.sy = spring(0, () => t.so && paint(), 210);
-      t.so = spring(0, paint, 260);
-      T.set(c.id, t);
-      if (c.odo) sheet.dials(e, c, go => seen(e, go, 0.25));
+      tile.springX = spring(0, () => tile.springOpacity && paint(), 210);
+      tile.springY = spring(0, () => tile.springOpacity && paint(), 210);
+      tile.springOpacity = spring(0, paint, 260);
+      tiles.set(item.id, tile);
+      if (item.odo) sheet.rollReadings(element, item, play => onceVisible(element, play, 0.25));
     }
     cutPhotos(wall);
   }
-  function place(quick) {
-    const W = wall.clientWidth;
-    stale = !W;
-    if (stale) return;
+  function placeTiles(isInstant) {
+    const wallWidth = wall.clientWidth;
+    isStale = !wallWidth;
+    if (isStale) return;
     wall.classList.add('is-live');
-    const cols = W < 700 ? 2 : 3,
-      gap = W < 700 ? 8 : 16,
-      cell = (W - gap * (cols - 1)) / cols,
-      ph = cell * (W < 700 ? 0.92 : 0.78);
-    wall.style.setProperty('--ph', ph + 'px');
-    for (const t of T.values()) t.e.style.width = cell + 'px';
-    const tall = new Map(
-      list.map(c => {
-        const e = T.get(c.id).e;
-        e.style.height = 'auto';
-        return [c.id, e];
+    const columns = wallWidth < 700 ? 2 : 3;
+    const gap = wallWidth < 700 ? 8 : 16;
+    const cellWidth = (wallWidth - gap * (columns - 1)) / columns;
+    const photoHeight = cellWidth * (wallWidth < 700 ? 0.92 : 0.78);
+    wall.style.setProperty('--ph', `${photoHeight}px`);
+    for (const tile of tiles.values()) tile.element.style.width = `${cellWidth}px`;
+    const heights = new Map(
+      shownItems.map(item => {
+        const element = tiles.get(item.id).element;
+        element.style.height = 'auto';
+        return [item.id, element];
       })
     );
-    for (const [id, e] of tall) tall.set(id, e.offsetHeight);
-    const at = new Map();
+    for (const [id, element] of heights) heights.set(id, element.offsetHeight);
+    const positions = new Map();
     let y = 0;
-    for (let i = 0; i < list.length; i += cols) {
-      const row = list.slice(i, i + cols),
-        h = Math.max(...row.map(c => tall.get(c.id)));
-      row.forEach((c, n) => at.set(c.id, { x: n * (cell + gap), y, h }));
-      y += h + gap;
+    for (let i = 0; i < shownItems.length; i += columns) {
+      const row = shownItems.slice(i, i + columns);
+      const height = Math.max(...row.map(item => heights.get(item.id)));
+      row.forEach((item, column) => positions.set(item.id, { x: column * (cellWidth + gap), y, h: height }));
+      y += height + gap;
     }
-    let k = 0;
-    for (const t of T.values()) {
-      const p = at.get(t.c.id),
-        e = t.e;
-      e.inert = !p;
-      if (p) e.style.height = p.h + 'px';
-      if (!p) {
-        t.so.go(0, 420);
-        t.on = false;
+    let shownCount = 0;
+    for (const tile of tiles.values()) {
+      const position = positions.get(tile.item.id);
+      const element = tile.element;
+      element.inert = !position;
+      if (position) element.style.height = `${position.h}px`;
+      if (!position) {
+        tile.springOpacity.go(0, 420);
+        tile.on = false;
         continue;
       }
-      if (quick || calm) {
-        t.sx.set(p.x);
-        t.sy.set(p.y);
-        t.so.set(1);
-      } else if (!t.on) {
-        t.sx.set(p.x);
-        t.sy.set(p.y + 24);
-        const w = Math.min(k, 9) * 18;
+      if (isInstant || prefersReducedMotion) {
+        tile.springX.set(position.x);
+        tile.springY.set(position.y);
+        tile.springOpacity.set(1);
+      } else if (!tile.on) {
+        tile.springX.set(position.x);
+        tile.springY.set(position.y + 24);
+        const delay = Math.min(shownCount, 9) * 18;
         setTimeout(() => {
-          if (t.on) {
-            t.sy.go(p.y);
-            t.so.go(1);
+          if (tile.on) {
+            tile.springY.go(position.y);
+            tile.springOpacity.go(1);
           }
-        }, w);
+        }, delay);
       } else {
-        t.sx.go(p.x);
-        t.sy.go(p.y);
+        tile.springX.go(position.x);
+        tile.springY.go(position.y);
       }
-      t.on = true;
-      k++;
+      tile.on = true;
+      shownCount++;
     }
-    wall.style.height = Math.max(0, y - gap) + 'px';
+    wall.style.height = `${Math.max(0, y - gap)}px`;
   }
-  const hit = (c, g) => (!g.v || c.yes === (g.v === 'yes')) && (!g.make || c.make === g.make) && (!g.cat || c.cat === g.cat);
-  /* Every number in a list of choices tells how many cases that choice would leave, given the other filters. How many there are now
-     is what the heading says; screen readers hear it here. */
-  function filters() {
-    const n = g => all.filter(c => hit(c, { ...f, ...g })).length;
-    const name = (key, value) =>
-      key === 'cat' ? (all.find(c => c.cat === value) || {}).tag || '' : key === 'v' ? (value ? short(value === 'yes') : '') : value;
-    const opts = (key, first) => {
-      const keys = (key === 'v' ? ['no', 'yes'] : [...new Set(all.map(c => c[key]))])
-        .map(k => [k, n({ [key]: k })])
+  const isMatch = (item, choice) =>
+    (!choice.v || item.yes === (choice.v === 'yes')) &&
+    (!choice.make || item.make === choice.make) &&
+    (!choice.cat || item.cat === choice.cat);
+  // The number next to a choice tells how many cases it would leave, given the other filters. How many are shown now is
+  // in the heading; screen readers hear it here.
+  function showFilters() {
+    const countWith = change => all.filter(item => isMatch(item, { ...filter, ...change })).length;
+    const choiceName = (key, value) =>
+      key === 'cat'
+        ? (all.find(item => item.cat === value) || {}).tag || ''
+        : key === 'v'
+          ? value
+            ? verdictText(value === 'yes')
+            : ''
+          : value;
+    const optionsHtml = (key, allLabel) => {
+      const choices = (key === 'v' ? ['no', 'yes'] : [...new Set(all.map(item => item[key]))])
+        .map(value => [value, countWith({ [key]: value })])
         .sort((a, b) => key !== 'v' && (b[1] - a[1] || a[0].localeCompare(b[0], 'lt')));
-      return (
-        `<option value="">${esc(first)}</option>` +
-        keys
-          .map(
-            ([k, m]) =>
-              `<option value="${esc(k)}"${f[key] === k ? ' selected' : ''}${m ? '' : ' disabled'}>${esc(name(key, k))} (${m})</option>`
-          )
-          .join('')
-      );
+      return `<option value="">${escapeHtml(allLabel)}</option>${choices
+        .map(
+          ([value, count]) =>
+            `<option value="${escapeHtml(value)}"${filter[key] === value ? ' selected' : ''}${count ? '' : ' disabled'}>${escapeHtml(choiceName(key, value))} (${count})</option>`
+        )
+        .join('')}`;
     };
-    const x = bar.scrollLeft,
-      focus =
-        document.activeElement && bar.contains(document.activeElement) ? document.activeElement.dataset.k || document.activeElement.id : '';
-    /* On a phone all three filters are the same kind of button, so they fit next to each other. */
-    const small = narrow.matches;
-    bar.innerHTML =
-      (small
+    const scrollPosition = bar.scrollLeft;
+    const focusedKey =
+      document.activeElement && bar.contains(document.activeElement) ? document.activeElement.dataset.k || document.activeElement.id : '';
+    // On a phone all three filters are the same kind of button, so they fit next to each other.
+    const isNarrow = narrowScreen.matches;
+    bar.innerHTML = `${
+      (isNarrow
         ? ''
-        : [
-            ['', say('gallery.all', 'Visi')],
-            ['no', short(false)],
-            ['yes', short(true)]
+        : `${[
+            ['', t('gallery.all', 'Visi')],
+            ['no', verdictText(false)],
+            ['yes', verdictText(true)]
           ]
             .map(
-              ([v, t]) =>
-                `<button type="button" class="gallery-pill${f.v === v ? ' is-active' : ''}" data-k="v${v}" data-v="${v}" aria-pressed="${f.v === v}">${t}</button>`
+              ([value, label]) =>
+                `<button type="button" class="gallery-pill${filter.v === value ? ' is-active' : ''}" data-k="v${value}" data-v="${value}" aria-pressed="${filter.v === value}">${label}</button>`
             )
-            .join('') + '<hr>') +
+            .join('')}<hr>`) +
       [
-        ['make', say('gallery.make', 'Markė'), say('gallery.all_makes', 'Visos markės')],
-        ['cat', say('gallery.problem', 'Problema'), say('gallery.all_problems', 'Visos problemos')],
-        ...(small ? [['v', say('gallery.verdict', 'Išvada'), say('gallery.all_verdicts', 'Visos išvados')]] : [])
+        ['make', t('gallery.make', 'Markė'), t('gallery.all_makes', 'Visos markės')],
+        ['cat', t('gallery.problem', 'Problema'), t('gallery.all_problems', 'Visos problemos')],
+        ...(isNarrow ? [['v', t('gallery.verdict', 'Išvada'), t('gallery.all_verdicts', 'Visos išvados')]] : [])
       ]
         .map(
-          ([k, t, a]) =>
-            `<label class="gallery-pill gallery-select${f[k] ? ' has-value' : ''}"><span>${esc(name(k, f[k]) || t)}</span>${icon(DOWN, 16)}<select id="f-${k}" aria-label="${esc(t)}">${opts(k, a)}</select></label>`
+          ([key, label, allLabel]) =>
+            `<label class="gallery-pill gallery-select${filter[key] ? ' has-value' : ''}"><span>${escapeHtml(choiceName(key, filter[key]) || label)}</span>${icon(ARROW_DOWN, 16)}<select id="f-${key}" aria-label="${escapeHtml(label)}">${optionsHtml(key, allLabel)}</select></label>`
         )
-        .join('') +
-      `<div class="gallery-tally"><p class="visually-hidden" role="status">${esc(say('gallery.showing', 'Rodoma {shown} iš {total}', { shown: list.length, total: all.length }))}</p><button type="button" data-k="reset"${f.v || f.make || f.cat ? '' : ' hidden'}>${esc(say('gallery.clear', 'Išvalyti'))}</button></div>`;
-    bar.scrollLeft = x;
-    if (focus)
-      (document.getElementById(focus) || $(`[data-k="${focus}"]:not([hidden])`, bar) || $('.gallery-pill', bar)).focus({
+        .join('')
+    }<div class="gallery-tally"><p class="visually-hidden" role="status">${escapeHtml(t('gallery.showing', 'Rodoma {shown} iš {total}', { shown: shownItems.length, total: all.length }))}</p><button type="button" data-k="reset"${filter.v || filter.make || filter.cat ? '' : ' hidden'}>${escapeHtml(t('gallery.clear', 'Išvalyti'))}</button></div>`;
+    bar.scrollLeft = scrollPosition;
+    if (focusedKey)
+      (document.getElementById(focusedKey) || $(`[data-k="${focusedKey}"]:not([hidden])`, bar) || $('.gallery-pill', bar)).focus({
         preventScroll: true
       });
   }
-  function apply(quick) {
-    list = all.filter(c => hit(c, f));
-    filters();
-    headline();
-    $('.gallery-empty').hidden = !!list.length;
-    $('.gallery-empty').textContent = say('gallery.empty', 'Tokių patikrų dar nepaskelbėme.');
-    place(quick);
-    /* The heading holds the answer, so a new choice brings it back into view. */
-    if (!quick && scrollY > 0) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  function applyFilter(isInstant) {
+    shownItems = all.filter(item => isMatch(item, filter));
+    showFilters();
+    showHeadline();
+    $('.gallery-empty').hidden = !!shownItems.length;
+    $('.gallery-empty').textContent = t('gallery.empty', 'Tokių patikrų dar nepaskelbėme.');
+    placeTiles(isInstant);
+    // The heading holds the answer, so a new choice brings it back into view.
+    if (!isInstant && scrollY > 0) scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   }
-  bar.onclick = e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.k === 'reset') Object.assign(f, { v: '', make: '', cat: '' });
-    else f.v = b.dataset.v;
-    apply();
+  bar.onclick = event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.k === 'reset') Object.assign(filter, { v: '', make: '', cat: '' });
+    else filter.v = button.dataset.v;
+    applyFilter();
   };
-  bar.onchange = e => {
-    f[e.target.id.slice(2)] = e.target.value;
-    apply();
+  bar.onchange = event => {
+    filter[event.target.id.slice(2)] = event.target.value;
+    applyFilter();
   };
 
-  const show = (c, push) =>
-    sheet.open(c, {
-      set: list.includes(c) ? list : all,
+  const openCase = (item, push) =>
+    sheet.open(item, {
+      set: shownItems.includes(item) ? shownItems : all,
       pages: true,
       push,
-      from: c => {
-        const t = T.get(c.id);
-        return t && t.on && $('.photo-frame', t.e);
+      from: current => {
+        const tile = tiles.get(current.id);
+        return tile && tile.on && $('.photo-frame', tile.element);
       }
     });
 
-  /* ---------- Start: everything here is counted from the published cases ---------- */
-  /* "Iš 27 patikrintų automobilių 15 patarėme nepirkti", and with a filter "Iš 8 patikrintų Volkswagen 5 patarėme nepirkti". */
-  function headline() {
-    const n = list.length,
-      no = list.filter(c => !c.yes).length,
-      make = f.make,
-      tens = n % 100 > 10 && n % 100 < 20,
-      single = !tens && n % 10 === 1,
-      word = single ? 'automobilį' : !tens && n % 10 > 1 ? 'automobilius' : 'automobilių',
-      put = (first, second, good) =>
-        ($('#gh').innerHTML = `${esc(first)} <b${good ? ' class="is-good"' : ''}>${esc(second)}</b>`);
-    if (!n) return;
-    const wasNo = say('gallery.advised_no', 'patarėme nepirkti'),
-      wasYes = say('gallery.advised_yes', 'patarėme pirkti');
-    if (f.v)
-      return put(
-        make ? say('gallery.count_make', '{n} {make}', { n, make }) : say('gallery.count', '{n} {word}', { n, word: f.v === 'yes' ? word : single ? 'automobilio' : 'automobilių' }),
-        f.v === 'yes' ? wasYes : wasNo,
-        f.v === 'yes'
+  // ---------- Start: everything here is counted from the published cases ----------
+  // "Iš 27 patikrintų automobilių 15 patarėme nepirkti", and with a filter "Iš 8 patikrintų Volkswagen 5 patarėme
+  // nepirkti".
+  function showHeadline() {
+    const count = shownItems.length;
+    const notAdvised = shownItems.filter(item => !item.yes).length;
+    const make = filter.make;
+    const isTeen = count % 100 > 10 && count % 100 < 20;
+    const isSingular = !isTeen && count % 10 === 1;
+    const carWord = isSingular ? 'automobilį' : !isTeen && count % 10 > 1 ? 'automobilius' : 'automobilių';
+    const write = (mainText, emphasis, isGood) =>
+      ($('#gh').innerHTML = `${escapeHtml(mainText)} <b${isGood ? ' class="is-good"' : ''}>${escapeHtml(emphasis)}</b>`);
+    if (!count) return;
+    const advisedAgainst = t('gallery.advised_no', 'patarėme nepirkti');
+    const advisedFor = t('gallery.advised_yes', 'patarėme pirkti');
+    if (filter.v)
+      return write(
+        make
+          ? t('gallery.count_make', '{n} {make}', { n: count, make })
+          : t('gallery.count', '{n} {word}', { n: count, word: filter.v === 'yes' ? carWord : isSingular ? 'automobilio' : 'automobilių' }),
+        filter.v === 'yes' ? advisedFor : advisedAgainst,
+        filter.v === 'yes'
       );
-    if (n === 1 && (make || f.cat))
-      return put(make ? say('gallery.one_make', 'Vienas patikrintas {make}', { make }) : say('gallery.one_such', 'Vienas toks automobilis'), no ? wasNo : wasYes, !no);
-    const first = f.cat
+    if (count === 1 && (make || filter.cat))
+      return write(
+        make ? t('gallery.one_make', 'Vienas patikrintas {make}', { make }) : t('gallery.one_such', 'Vienas toks automobilis'),
+        notAdvised ? advisedAgainst : advisedFor,
+        !notAdvised
+      );
+    const first = filter.cat
       ? make
-        ? say('gallery.of_such_make', single ? 'Iš {n} tokio {make}' : 'Iš {n} tokių {make}', { n, make })
-        : say('gallery.of_such', single ? 'Iš {n} tokio automobilio' : 'Iš {n} tokių automobilių', { n })
+        ? t('gallery.of_such_make', isSingular ? 'Iš {n} tokio {make}' : 'Iš {n} tokių {make}', { n: count, make })
+        : t('gallery.of_such', isSingular ? 'Iš {n} tokio automobilio' : 'Iš {n} tokių automobilių', { n: count })
       : make
-        ? say('gallery.of_make', single ? 'Iš {n} patikrinto {make}' : 'Iš {n} patikrintų {make}', { n, make })
-        : say('gallery.title_inspected', single ? 'Iš {total} patikrinto automobilio' : 'Iš {total} patikrintų automobilių', { total: n });
-    put(first, no ? say('gallery.title_advised', '{no} patarėme nepirkti', { no }) : say('gallery.all_good', 'visus patarėme pirkti'), !no);
+        ? t('gallery.of_make', isSingular ? 'Iš {n} patikrinto {make}' : 'Iš {n} patikrintų {make}', { n: count, make })
+        : t('gallery.title_inspected', isSingular ? 'Iš {total} patikrinto automobilio' : 'Iš {total} patikrintų automobilių', {
+            total: count
+          });
+    write(
+      first,
+      notAdvised
+        ? t('gallery.title_advised', '{no} patarėme nepirkti', { no: notAdvised })
+        : t('gallery.all_good', 'visus patarėme pirkti'),
+      !notAdvised
+    );
   }
-  /* Links from other pages: #nepirkti, #pirkti or #atvejis-9. With an open case the address is that of its page. */
-  let started = false,
-    width = 0;
-  function route() {
-    const h = location.hash.slice(1),
-      c = all.find(c => 'atvejis-' + c.id === h || c.page === location.pathname),
-      kind = h === 'nepirkti' || h === 'pirkti';
-    if (kind) Object.assign(f, { v: h === 'pirkti' ? 'yes' : 'no', make: '', cat: '' });
-    if (!started || kind) apply(true);
-    if (!c && sheet.now && !kind) sheet.shut(false);
-    if (c && (!sheet.now || c.id !== sheet.now.id)) show(c, false);
+  // Links from other pages: #nepirkti, #pirkti or #atvejis-9. With an open case the address is that of its page.
+  let isStarted = false;
+  let lastWidth = 0;
+  function followAddress() {
+    const hash = location.hash.slice(1);
+    const item = all.find(candidate => `atvejis-${candidate.id}` === hash || candidate.page === location.pathname);
+    const isFilterLink = hash === 'nepirkti' || hash === 'pirkti';
+    if (isFilterLink) Object.assign(filter, { v: hash === 'pirkti' ? 'yes' : 'no', make: '', cat: '' });
+    if (!isStarted || isFilterLink) applyFilter(true);
+    if (!item && sheet.now && !isFilterLink) sheet.shut(false);
+    if (item && (!sheet.now || item.id !== sheet.now.id)) openCase(item, false);
   }
   function start() {
-    wall.onclick = e => {
-      const t = e.target.closest('[data-id]');
-      if (!t || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      show(all.find(c => c.id === +t.dataset.id));
+    wall.onclick = event => {
+      const clicked = event.target.closest('[data-id]');
+      if (!clicked || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openCase(all.find(item => item.id === +clicked.dataset.id));
     };
-    addEventListener('hashchange', route);
-    addEventListener('popstate', () => location.hash || route());
-    route();
-    started = true;
-    width = innerWidth;
-    addEventListener('resize', () => {
-      if (innerWidth !== width || stale) {
-        width = innerWidth;
-        place(true);
+    window.addEventListener('hashchange', followAddress);
+    window.addEventListener('popstate', () => location.hash || followAddress());
+    followAddress();
+    isStarted = true;
+    lastWidth = innerWidth;
+    window.addEventListener('resize', () => {
+      if (innerWidth !== lastWidth || isStale) {
+        lastWidth = innerWidth;
+        placeTiles(true);
       }
     });
-    document.fonts.ready.then(() => place(true));
-    if (narrow.addEventListener) narrow.addEventListener('change', filters);
+    document.fonts.ready.then(() => placeTiles(true));
+    if (narrowScreen.addEventListener) narrowScreen.addEventListener('change', showFilters);
   }
-  speak(() =>
-    cases()
+  onLanguage(() =>
+    loadCases()
       .then(items => {
         all = items;
-        build();
-        if (started) apply(true);
+        buildTiles();
+        if (isStarted) applyFilter(true);
         else start();
       })
-      /* Without the data there are no filters and no window, but the list is there and its cards lead to the pages. */
+      // Without the data there are no filters and no window, but the cards in the page still lead to the case pages.
       .catch(console.error)
   );
 })();

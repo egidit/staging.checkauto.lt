@@ -1,322 +1,347 @@
+// The services page: the choice of service, the car scene that follows the scroll, the map of towns and the example report.
 (function () {
   'use strict';
   const {
     $,
     $$,
-    calm,
-    english,
+    prefersReducedMotion,
+    isEnglish,
     t,
-    speak,
+    onLanguage,
     clamp,
-    mix,
-    smooth,
-    nb,
-    money,
-    esc,
-    tick,
-    seen,
-    cases,
-    photo,
+    lerp,
+    smoothstep,
+    keepTogether,
+    formatMoney,
+    escapeHtml,
+    onEachFrame,
+    onceVisible,
+    loadCases,
+    photoHtml,
     cutPhotos,
-    price,
-    onPrice,
-    link,
+    visitPrice,
+    onPriceChange,
+    localizeAddress,
     reportSample,
     sheet,
     deck
   } = checkautoPage;
-  const page = $('main'),
-    wrap = $('.car-stage'),
-    bay = $('.car-view'),
-    intro = $('.car-intro'),
-    steps = $('.car-steps');
+  const page = $('main');
+  const stage = $('.car-stage');
+  const carView = $('.car-view');
+  const intro = $('.car-intro');
+  const stepsPanel = $('.car-steps');
   const SERVICES = [
     { code: 'full_inspection', book: ['services.s1.cta', 'Rezervuoti išsamią patikrą'] },
     { code: 'computer_diagnostics', book: ['services.s2.cta', 'Rezervuoti diagnostiką'] }
   ];
-  const BOOK = code => link(`/kontaktai/?service=${code}#booking-form`),
-    book = i => t(...SERVICES[i].book);
-  /* The steps of each service are written in the page. This says what the car shows meanwhile. pin: the place on the car, in the
-   illustration's pixels; card: where its finding hangs from there; view: what the camera looks at and how close; tag: a reading;
-   spot: which published finding belongs to it. */
-  const spotOf = checkautoCarDrawing.spot;
-  const LISTS = [
+  const bookingAddress = serviceCode => localizeAddress(`/kontaktai/?service=${serviceCode}#booking-form`);
+  const bookingLabel = index => t(...SERVICES[index].book);
+  // What the car shows at each step; the texts are written in the page. Positions are in the illustration's pixels.
+  // view: what the camera looks at (x, y), how close (k), the lens (centre lx, ly, radius lr) and the effects;
+  // pin: the place on the car; card: where its finding hangs from there; tag: a reading and its place;
+  // spot: which published finding belongs here.
+  const spotPosition = checkautoCarDrawing.spotPosition;
+  const STEPS = [
     [
       { view: { heat: 1, lr: 96, lx: 727, ly: 306, skin: 1 }, pin: [795, 374], card: [6, 74], tag: ['0,40 mm', 729.6, 207], spot: 'paint' },
       { view: { x: 505, y: 372, k: 1.2, lr: 84, dim: 0.62 }, pin: [549, 498], card: [150, -8], spot: 'brakes' },
-      { view: { scan: 1, y: 286 }, pin: spotOf('dash'), card: [-222, -58], spot: 'mileage' },
+      { view: { scan: 1, y: 286 }, pin: spotPosition('dash'), card: [-222, -58], spot: 'mileage' },
       { view: { drive: 1, k: 0.94 } }
     ],
     [
-      { view: { scan: 1, y: 286 }, pin: spotOf('dash'), card: [-222, -58], spot: 'dash' },
-      { view: { scan: 1, x: 500, y: 350, k: 1.12 }, pin: spotOf('radar'), card: [92, 92], spot: 'radar' },
-      { view: { scan: 1, x: 505, y: 280, k: 1.08 }, pin: spotOf('bat'), card: [-110, -166], spot: 'battery' },
+      { view: { scan: 1, y: 286 }, pin: spotPosition('dash'), card: [-222, -58], spot: 'dash' },
+      { view: { scan: 1, x: 500, y: 350, k: 1.12 }, pin: spotPosition('radar'), card: [92, 92], spot: 'radar' },
+      { view: { scan: 1, x: 505, y: 280, k: 1.08 }, pin: spotPosition('bat'), card: [-110, -166], spot: 'battery' },
       { view: { k: 0.94 } }
     ]
   ];
-  /* If no case is marked for a place, the first one that speaks of it is used. */
-  const SPEAKS = {
-    paint: c => !c.yes && /glaist/i.test(c.said),
-    brakes: c => /stabdžių disk/i.test(c.said),
-    mileage: c => c.odo && c.odo.gap,
-    dash: c => c.cat === 'electrical' && !c.yes,
-    radar: c => /radar|kamer/i.test(c.said),
-    battery: c => /akumuliator/i.test(c.said)
+  // If no case is marked for a place, the first one that speaks of it is used.
+  const MATCHES_SPOT = {
+    paint: item => !item.yes && /glaist/i.test(item.said),
+    brakes: item => /stabdžių disk/i.test(item.said),
+    mileage: item => item.odo && item.odo.gap,
+    dash: item => item.cat === 'electrical' && !item.yes,
+    radar: item => /radar|kamer/i.test(item.said),
+    battery: item => /akumuliator/i.test(item.said)
   };
-  const N = LISTS[0].length;
-  const lists = $$('.step-list'),
-    rows = lists.map(l => $$(':scope>li', l));
+  const STEP_COUNT = STEPS[0].length;
+  const stepLists = $$('.step-list');
+  const stepRows = stepLists.map(list => $$(':scope>li', list));
 
-  /* ---------- The choice of service. It is one choice, shown on the first screen and again above the steps ---------- */
-  let pickd = 0;
-  const opts = $('.service-options'),
-    sw = $('.service-switch');
-  /* "nuo 100 €" until the town is known, then the price with the way there. */
-  const drawPrices = n =>
-    $$('[data-price]').forEach(p => {
-      const v = checkautoPricing.visit(p.dataset.price, n || ''),
-        word = { from: t('services.town.from', 'nuo'), about: t('services.town.about', 'apie'), exact: '' }[v.kind];
-      p.innerHTML = (word ? `<small>${word}</small> ` : '') + money(Math.round(v.amount));
+  // ---------- Choice of service ----------
+  // One choice, shown on the first screen and again above the steps.
+  let chosenService = 0;
+  const serviceOptions = $('.service-options');
+  const switcher = $('.service-switch');
+  // "nuo 100 €" until the town is known, then the price with the way there.
+  const drawPrices = town =>
+    $$('[data-price]').forEach(element => {
+      const price = checkautoPricing.visit(element.dataset.price, town || '');
+      const prefix = { from: t('services.town.from', 'nuo'), about: t('services.town.about', 'apie'), exact: '' }[price.kind];
+      element.innerHTML = (prefix ? `<small>${prefix}</small> ` : '') + formatMoney(Math.round(price.amount));
     });
-  function choose(i, focus) {
-    const was = pickd;
-    pickd = i;
-    sw.dataset.on = i;
-    for (const box of [opts, sw])
-      $$('[role=radio]', box).forEach((o, k) => {
-        o.setAttribute('aria-checked', k === i);
-        o.tabIndex = k === i ? 0 : -1;
-        if (focus === box && k === i) o.focus({ preventScroll: true });
+  function chooseService(index, boxToFocus) {
+    const previousService = chosenService;
+    chosenService = index;
+    switcher.dataset.on = index;
+    for (const box of [serviceOptions, switcher])
+      $$('[role=radio]', box).forEach((option, i) => {
+        option.setAttribute('aria-checked', i === index);
+        option.tabIndex = i === index ? 0 : -1;
+        if (boxToFocus === box && i === index) option.focus({ preventScroll: true });
       });
-    const a = $('[data-book]', intro);
-    a.textContent = book(i);
-    a.href = BOOK(SERVICES[i].code);
-    $('.steps-note').classList.toggle('is-idle', i !== 1);
-    lists.forEach((l, k) => {
-      l.hidden = k !== i;
-      if (k === i && was !== i && !calm)
-        l.animate(
+    const bookingLink = $('[data-book]', intro);
+    bookingLink.textContent = bookingLabel(index);
+    bookingLink.href = bookingAddress(SERVICES[index].code);
+    $('.steps-note').classList.toggle('is-idle', index !== 1);
+    stepLists.forEach((list, i) => {
+      list.hidden = i !== index;
+      if (i === index && previousService !== index && !prefersReducedMotion)
+        list.animate(
           [
-            { opacity: 0, transform: `translateX(${i ? 14 : -14}px)` },
+            { opacity: 0, transform: `translateX(${index ? 14 : -14}px)` },
             { opacity: 1, transform: 'none' }
           ],
           { duration: 380, easing: 'cubic-bezier(.16,.84,.24,1)' }
         );
     });
-    if (was !== i || !dk) pocket();
-    if (F && !flat()) measure(); /* the other service's texts have another width */
-    active = -9;
-    read();
+    if (previousService !== index || !pocketDeck) drawPocketSteps();
+    if (framing && !isFlat()) measure(); // the texts of the other service differ in size
+    activeStep = -9;
+    readScroll();
   }
-  /* On a phone the steps do not hold the page: they move on by themselves, one text at a time, and follow a finger. */
-  let dk = null,
-    turn = 0;
-  const pk = $('.pocket-steps');
-  function pocket() {
-    const steps = rows[pickd].map(li => ({ title: $('button', li).textContent, items: $$('ul li', li).map(e => e.textContent) }));
-    pk.innerHTML = `<div class="pocket-numbers" role="group" aria-label="${esc(t('services.steps.list', 'Žingsniai'))}">${steps.map((s, i) => `<button type="button" class="deck-mark" aria-label="${esc(t('services.steps.one', '{n} žingsnis: {title}', { n: i + 1, title: s.title }))}"><b>${i + 1}</b></button>`).join('')}</div><div class="deck-track">${steps.map((s, i) => `<div class="pocket-step"><h3>${esc(s.title)}</h3><ul>${s.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${pickd && i === N - 1 ? `<p class="pocket-note">${esc($('.steps-note').textContent)}</p>` : ''}</div>`).join('')}</div>`;
-    if (dk) dk.destroy();
-    turn = 0;
-    dk = deck({
-      root: pk,
-      track: $('.deck-track', pk),
-      touch: $('.deck-track', pk),
-      marks: [$$('.pocket-numbers button', pk)],
+  // On a phone the steps do not hold the page: they move on by themselves, one text at a time, and follow a finger.
+  let pocketDeck = null;
+  let pocketStep = 0;
+  const pocket = $('.pocket-steps');
+  function drawPocketSteps() {
+    const steps = stepRows[chosenService].map(row => ({
+      title: $('button', row).textContent,
+      items: $$('ul li', row).map(item => item.textContent)
+    }));
+    pocket.innerHTML = `<div class="pocket-numbers" role="group" aria-label="${escapeHtml(t('services.steps.list', 'Žingsniai'))}">${steps.map((step, i) => `<button type="button" class="deck-mark" aria-label="${escapeHtml(t('services.steps.one', '{n} žingsnis: {title}', { n: i + 1, title: step.title }))}"><b>${i + 1}</b></button>`).join('')}</div><div class="deck-track">${steps.map((step, i) => `<div class="pocket-step"><h3>${escapeHtml(step.title)}</h3><ul>${step.items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>${chosenService && i === STEP_COUNT - 1 ? `<p class="pocket-note">${escapeHtml($('.steps-note').textContent)}</p>` : ''}</div>`).join('')}</div>`;
+    if (pocketDeck) pocketDeck.destroy();
+    pocketStep = 0;
+    pocketDeck = deck({
+      root: pocket,
+      track: $('.deck-track', pocket),
+      touch: $('.deck-track', pocket),
+      marks: [$$('.pocket-numbers button', pocket)],
       change: i => {
-        turn = i;
-        if (!wide()) read();
+        pocketStep = i;
+        if (!isWide()) readScroll();
       }
     });
-    LISTS[pickd].forEach((s, i) => {
-      if (s.mark) $$('.pocket-step', pk)[i].append(s.mark.row);
+    STEPS[chosenService].forEach((step, i) => {
+      if (step.mark) $$('.pocket-step', pocket)[i].append(step.mark.row);
     });
-    dk.set(0);
-    dk.sleep(active < 0);
+    pocketDeck.set(0);
+    pocketDeck.sleep(activeStep < 0);
   }
-  for (const box of [opts, sw]) {
-    /* From the steps, the other service starts at its own first step. */
-    const go = (i, focus) => {
-      if (box === sw && i !== pickd && P > 1.45 && wide()) jump(1);
-      choose(i, focus);
+  for (const box of [serviceOptions, switcher]) {
+    // From the steps, the other service starts at its own first step.
+    const switchTo = (index, boxToFocus) => {
+      if (box === switcher && index !== chosenService && progress > 1.45 && isWide()) scrollToStep(1);
+      chooseService(index, boxToFocus);
     };
-    box.onclick = e => {
-      const o = e.target.closest('[role=radio]');
-      if (o) go($$('[role=radio]', box).indexOf(o));
+    box.onclick = event => {
+      const option = event.target.closest('[role=radio]');
+      if (option) switchTo($$('[role=radio]', box).indexOf(option));
     };
-    box.onkeydown = e => {
-      if (/^Arrow/.test(e.key)) {
-        e.preventDefault();
-        go(1 - pickd, box);
+    box.onkeydown = event => {
+      if (event.key.startsWith('Arrow')) {
+        event.preventDefault();
+        switchTo(1 - chosenService, box);
       }
     };
   }
 
-  /* ---------- Scene ---------- */
-  const wide = () => innerWidth >= 900 || innerWidth / innerHeight > 1.35,
-    tie = $('.finding-line'),
-    tag = $('.car-reading'),
-    [ln0, ln1] = $$('line', tie);
-  let view = null,
-    raf = null,
-    P = 0,
-    active = -9,
-    clock = 0,
-    open = 0,
-    shown = true,
-    F = null;
-  const SCAN = [-0.52, 1.78],
-    REST = { x: 517, y: 306, k: 1, lr: 0, scan: 0, heat: 0, drive: 0, dim: 0, lx: 477, ly: 455, skin: 0 };
-  /* Every value has its own weight: effects leave quickly, the camera glides, the laser takes its time. */
-  const STIFF = { x: 40, y: 40, z: 40, ox: 40, oy: 40, lr: 60, dim: 60, heat: 60, drive: 42, scan: 13, lx: 40, ly: 40, skin: 60 },
-    cam = Object.fromEntries(Object.keys(STIFF).map(k => [k, { x: 0, v: 0, to: 0 }]));
-  /* How much room the text leaves for the car, on the first screen and beside the steps. */
+  // ---------- Scene ----------
+  const isWide = () => innerWidth >= 900 || innerWidth / innerHeight > 1.35;
+  const findingLine = $('.finding-line');
+  const reading = $('.car-reading');
+  const [firstLine, secondLine] = $$('line', findingLine);
+  let scene = null;
+  let stopPainting = null;
+  let progress = 0;
+  let activeStep = -9;
+  let clock = 0;
+  let lensRadius = 0;
+  let isShown = true;
+  let framing = null;
+  const SCAN_RANGE = [-0.52, 1.78];
+  const RESTING_VIEW = { x: 517, y: 306, k: 1, lr: 0, scan: 0, heat: 0, drive: 0, dim: 0, lx: 477, ly: 455, skin: 0 };
+  // Every value has its own weight: effects leave quickly, the camera glides, the laser takes its time.
+  const STIFFNESS = { x: 40, y: 40, z: 40, ox: 40, oy: 40, lr: 60, dim: 60, heat: 60, drive: 42, scan: 13, lx: 40, ly: 40, skin: 60 };
+  const camera = Object.fromEntries(Object.keys(STIFFNESS).map(name => [name, { x: 0, v: 0, to: 0 }]));
+  // Fits the car into the room the text leaves, on the first screen and beside the steps.
   function measure() {
-    const w = bay.clientWidth,
-      h = bay.clientHeight,
-      big = wide(),
-      b = bay.getBoundingClientRect(),
-      body = $('.car-steps .car-steps-body');
-    if (!big) return pocketSize(w, h, b);
-    const fold = Math.max(...$$('.step-fold>div').map(e => e.scrollHeight)),
-      row = Math.max(...lists.map(l => (l.hidden ? 0 : $('button', l).offsetHeight))),
-      top0 = $('.step-lists').getBoundingClientRect().top - body.getBoundingClientRect().top;
-    const need = top0 + row * N + fold + $('.steps-note').offsetHeight + 20;
-    bay.style.setProperty('--need', need + 'px');
-    bay.classList.toggle('is-low', h < 720);
-    const tx = body.getBoundingClientRect().right - b.left + 8;
-    bay.style.setProperty('--tx', tx + 'px');
-    const hl = $('.service-options').getBoundingClientRect().right - b.left + 22,
-      z0 = Math.min((w + 60 - hl) / 1160, h / 720, 1.2),
-      L = tx + 44,
-      R = Math.min(w - 20, L + 1040),
-      z = Math.min((R - L) / 700, (h - 70) / 520, 1.5);
-    F = { hero: { x: 610, y: 372, z: z0, ox: (hl + 580 * z0) / w, oy: 0.52 }, z, ox: (L + R) / 2 / w, oy: h < 720 ? 0.5 : 0.47 };
-    stay(w, h);
-  }
-  /* The text sits right under the car. What is left stays free at the bottom, where a browser may put its own bar. */
-  function pocketSize(w, h, b) {
-    const need = $('.car-steps .car-steps-body').offsetHeight,
-      free = h - need,
-      car = clamp(free * 0.9, 150, w * 0.7 + 30),
-      up = Math.max(6, (free - car) * 0.38),
-      room = up + car;
-    bay.style.setProperty('--room', room + 'px');
-    bay.style.setProperty('--need', h - room + 'px');
-    const top = $('h1', intro).getBoundingClientRect().bottom - b.top,
-      low = $('.car-intro-actions').getBoundingClientRect().top - b.top;
-    F = {
-      hero: { x: 600, y: 366, z: Math.min((w * 1.12) / 1200, ((low - top) * 0.98) / 690), ox: 0.5, oy: (top + low) / 2 / h },
-      z: Math.min((w - 20) / 700, (car - 10) / 440),
-      ox: 0.5,
-      oy: (up + car / 2) / h
+    const w = carView.clientWidth;
+    const h = carView.clientHeight;
+    const isBig = isWide();
+    const bounds = carView.getBoundingClientRect();
+    const stepsBody = $('.car-steps .car-steps-body');
+    if (!isBig) return measurePocket(w, h, bounds);
+    const foldHeight = Math.max(...$$('.step-fold>div').map(element => element.scrollHeight));
+    const rowHeight = Math.max(...stepLists.map(list => (list.hidden ? 0 : $('button', list).offsetHeight)));
+    const listsTop = $('.step-lists').getBoundingClientRect().top - stepsBody.getBoundingClientRect().top;
+    const neededHeight = listsTop + rowHeight * STEP_COUNT + foldHeight + $('.steps-note').offsetHeight + 20;
+    carView.style.setProperty('--need', `${neededHeight}px`);
+    carView.classList.toggle('is-low', h < 720);
+    const textRight = stepsBody.getBoundingClientRect().right - bounds.left + 8;
+    carView.style.setProperty('--tx', `${textRight}px`);
+    const heroLeft = $('.service-options').getBoundingClientRect().right - bounds.left + 22;
+    const heroZoom = Math.min((w + 60 - heroLeft) / 1160, h / 720, 1.2);
+    const left = textRight + 44;
+    const right = Math.min(w - 20, left + 1040);
+    const zoom = Math.min((right - left) / 700, (h - 70) / 520, 1.5);
+    framing = {
+      hero: { x: 610, y: 372, z: heroZoom, ox: (heroLeft + 580 * heroZoom) / w, oy: 0.52 },
+      z: zoom,
+      ox: (left + right) / 2 / w,
+      oy: h < 720 ? 0.5 : 0.47
     };
-    stay(w, h);
-    if (dk) dk.place();
+    placeStill(w, h);
   }
-  /* Until the scene is ready, the illustration stands exactly where the scene will draw it. */
-  function stay(w, h) {
-    const c = F.hero,
-      i = $('.car-still', bay).style;
-    i.left = c.ox * w - c.x * c.z + 'px';
-    i.top = c.oy * h - c.y * c.z + 'px';
-    i.width = 1200 * c.z + 'px';
+  // The text sits right under the car. What is left stays free at the bottom, where a browser may put its own bar.
+  function measurePocket(w, h, bounds) {
+    const neededHeight = $('.car-steps .car-steps-body').offsetHeight;
+    const freeHeight = h - neededHeight;
+    const carHeight = clamp(freeHeight * 0.9, 150, w * 0.7 + 30);
+    const carTop = Math.max(6, (freeHeight - carHeight) * 0.38);
+    const carBottom = carTop + carHeight;
+    carView.style.setProperty('--room', `${carBottom}px`);
+    carView.style.setProperty('--need', `${h - carBottom}px`);
+    const headingBottom = $('h1', intro).getBoundingClientRect().bottom - bounds.top;
+    const actionsTop = $('.car-intro-actions').getBoundingClientRect().top - bounds.top;
+    framing = {
+      hero: {
+        x: 600,
+        y: 366,
+        z: Math.min((w * 1.12) / 1200, ((actionsTop - headingBottom) * 0.98) / 690),
+        ox: 0.5,
+        oy: (headingBottom + actionsTop) / 2 / h
+      },
+      z: Math.min((w - 20) / 700, (carHeight - 10) / 440),
+      ox: 0.5,
+      oy: (carTop + carHeight / 2) / h
+    };
+    placeStill(w, h);
+    if (pocketDeck) pocketDeck.place();
   }
-  function aim() {
-    const s = active < 0 ? null : LISTS[pickd][active],
-      v = { ...REST, ...(s ? s.view : { scan: pickd }) };
-    if (!F) return v;
-    if (s) {
-      const k = wide() ? v.k : 1 + (v.k - 1) * 0.4;
-      if (!wide()) {
-        if (s.tag) v.lr = 112;
-        v.x = mix(REST.x, v.x, 0.5);
-        v.y = REST.y + (v.lr ? 16 : 0);
+  // Until the scene is ready, the illustration stands exactly where the scene will draw it.
+  function placeStill(w, h) {
+    const hero = framing.hero;
+    const style = $('.car-still', carView).style;
+    style.left = `${hero.ox * w - hero.x * hero.z}px`;
+    style.top = `${hero.oy * h - hero.y * hero.z}px`;
+    style.width = `${1200 * hero.z}px`;
+  }
+  function targetView() {
+    const step = activeStep < 0 ? null : STEPS[chosenService][activeStep];
+    const target = { ...RESTING_VIEW, ...(step ? step.view : { scan: chosenService }) };
+    if (!framing) return target;
+    if (step) {
+      const zoom = isWide() ? target.k : 1 + (target.k - 1) * 0.4;
+      if (!isWide()) {
+        if (step.tag) target.lr = 112;
+        target.x = lerp(RESTING_VIEW.x, target.x, 0.5);
+        target.y = RESTING_VIEW.y + (target.lr ? 16 : 0);
       }
-      Object.assign(v, { z: F.z * k, ox: F.ox, oy: F.oy });
-    } else Object.assign(v, F.hero);
-    delete v.k;
-    return v;
+      Object.assign(target, { z: framing.z * zoom, ox: framing.ox, oy: framing.oy });
+    } else Object.assign(target, framing.hero);
+    delete target.k;
+    return target;
   }
-  function wake() {
-    if (view && !raf) raf = tick(paint);
+  function startPainting() {
+    if (scene && !stopPainting) stopPainting = onEachFrame(paintFrame);
   }
-  /* Puts the pin, its line and the finding where the camera now shows that place. */
-  function hang() {
-    const s = active < 0 ? null : LISTS[pickd][active],
-      m = s && s.mark,
-      w = bay.clientWidth,
-      h = bay.clientHeight,
-      z = cam.z.x,
-      to = (x, y) => `translate(${(cam.ox.x * w + (x - cam.x.x) * z).toFixed(1)}px,${(cam.oy.x * h + (y - cam.y.x) * z).toFixed(1)}px)`;
-    if (s && s.tag) {
-      tag.textContent = s.tag[0].replace(',', comma());
-      tag.style.transform = to(s.tag[1], s.tag[2]) + (wide() ? ' translate(-50%,-50%)' : ' translate(-50%,-78%)');
-      if (open > 58) for (const e of [tag, tie, m && m.pin, m && m.card]) if (e) e.classList.add('is-shown');
+  // Puts the pin, its line and the finding where the camera now shows that place.
+  function placeFinding() {
+    const step = activeStep < 0 ? null : STEPS[chosenService][activeStep];
+    const mark = step && step.mark;
+    const w = carView.clientWidth;
+    const h = carView.clientHeight;
+    const zoom = camera.z.x;
+    const placeAt = (x, y) =>
+      `translate(${(camera.ox.x * w + (x - camera.x.x) * zoom).toFixed(1)}px,${(camera.oy.x * h + (y - camera.y.x) * zoom).toFixed(1)}px)`;
+    if (step && step.tag) {
+      reading.textContent = step.tag[0].replace(',', decimalMark());
+      reading.style.transform = placeAt(step.tag[1], step.tag[2]) + (isWide() ? ' translate(-50%,-50%)' : ' translate(-50%,-78%)');
+      if (lensRadius > 58)
+        for (const element of [reading, findingLine, mark && mark.pin, mark && mark.card]) if (element) element.classList.add('is-shown');
     }
-    if (!m) return;
-    const X = cam.ox.x * w + (s.pin[0] - cam.x.x) * z,
-      Y = cam.oy.x * h + (s.pin[1] - cam.y.x) * z;
-    m.pin.style.transform = to(...s.pin);
-    m.pin.style.display = s.view.lr && !wide() ? 'none' : '';
-    /* no line leads away from the lens on a phone */ if (!wide()) return;
-    const W = m.w || (m.w = m.card.offsetWidth),
-      H = m.h || (m.h = m.card.offsetHeight),
-      up = s.card[1] < 0 && s.card[0] < 0,
-      tx = parseFloat(bay.style.getPropertyValue('--tx'));
-    const cx = clamp(X + s.card[0] * z - W / 2, tx + 8, Math.max(tx + 8, w - W - 24)),
-      y0 = clamp(Y + s.card[1] * z - (up ? H : 0), 20, h - H - 26),
-      hides = X > cx - 14 && X < cx + W + 14 && Y > y0 - 14 && Y < y0 + H + 14,
-      cy = hides ? Math.min(Y + 30, h - H - 12) : y0;
-    m.card.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`;
-    const ex = clamp(X, cx + 26, cx + W - 26),
-      ey = clamp(Y, cy + 26, cy + H - 26),
-      d = Math.hypot(ex - X, ey - Y) || 1;
-    for (const l of [ln0, ln1])
-      for (const [k, v] of Object.entries({ x1: X + ((ex - X) / d) * 9, y1: Y + ((ey - Y) / d) * 9, x2: ex, y2: ey }))
-        l.setAttribute(k, v.toFixed(1));
+    if (!mark) return;
+    const pinX = camera.ox.x * w + (step.pin[0] - camera.x.x) * zoom;
+    const pinY = camera.oy.x * h + (step.pin[1] - camera.y.x) * zoom;
+    mark.pin.style.transform = placeAt(...step.pin);
+    mark.pin.style.display = step.view.lr && !isWide() ? 'none' : '';
+    // On a phone the finding stands with the text of its step, so no line leads to it.
+    if (!isWide()) return;
+    const cardWidth = mark.w || (mark.w = mark.card.offsetWidth);
+    const cardHeight = mark.h || (mark.h = mark.card.offsetHeight);
+    const isAbove = step.card[1] < 0 && step.card[0] < 0;
+    const textRight = parseFloat(carView.style.getPropertyValue('--tx'));
+    const cardX = clamp(pinX + step.card[0] * zoom - cardWidth / 2, textRight + 8, Math.max(textRight + 8, w - cardWidth - 24));
+    const preferredY = clamp(pinY + step.card[1] * zoom - (isAbove ? cardHeight : 0), 20, h - cardHeight - 26);
+    const hidesPin = pinX > cardX - 14 && pinX < cardX + cardWidth + 14 && pinY > preferredY - 14 && pinY < preferredY + cardHeight + 14;
+    const cardY = hidesPin ? Math.min(pinY + 30, h - cardHeight - 12) : preferredY;
+    mark.card.style.transform = `translate(${cardX.toFixed(1)}px,${cardY.toFixed(1)}px)`;
+    const endX = clamp(pinX, cardX + 26, cardX + cardWidth - 26);
+    const endY = clamp(pinY, cardY + 26, cardY + cardHeight - 26);
+    const distance = Math.hypot(endX - pinX, endY - pinY) || 1;
+    for (const line of [firstLine, secondLine])
+      for (const [name, value] of Object.entries({
+        x1: pinX + ((endX - pinX) / distance) * 9,
+        y1: pinY + ((endY - pinY) / distance) * 9,
+        x2: endX,
+        y2: endY
+      }))
+        line.setAttribute(name, value.toFixed(1));
   }
-  function paint(dt) {
-    if (!view || !F) {
-      raf = null;
+  function paintFrame(seconds) {
+    if (!scene || !framing) {
+      stopPainting = null;
       return false;
     }
-    clock += dt;
-    let left = 0;
-    const n = Math.ceil(dt / 0.008),
-      q = dt / n;
-    for (const k in cam) {
-      const c = cam[k],
-        f = k === 'heat' && c.to > c.x ? 9 : STIFF[k],
-        unit = /^(x|y|lr|lx|ly)$/.test(k) ? 400 : 1;
-      for (let i = 0; i < n; i++) {
-        c.v += (f * (c.to - c.x) - 2 * Math.sqrt(f) * c.v) * q;
-        c.x += c.v * q;
+    clock += seconds;
+    let movingCount = 0;
+    const substeps = Math.ceil(seconds / 0.008);
+    const substep = seconds / substeps;
+    for (const name in camera) {
+      const spring = camera[name];
+      const stiffness = name === 'heat' && spring.to > spring.x ? 9 : STIFFNESS[name];
+      const scale = /^(x|y|lr|lx|ly)$/.test(name) ? 400 : 1;
+      for (let i = 0; i < substeps; i++) {
+        spring.v += (stiffness * (spring.to - spring.x) - 2 * Math.sqrt(stiffness) * spring.v) * substep;
+        spring.x += spring.v * substep;
       }
-      if (Math.abs(c.to - c.x) < 4e-4 * unit && Math.abs(c.v) < 2e-3 * unit) {
-        c.x = c.to;
-        c.v = 0;
-      } else left++;
+      if (Math.abs(spring.to - spring.x) < 4e-4 * scale && Math.abs(spring.v) < 2e-3 * scale) {
+        spring.x = spring.to;
+        spring.v = 0;
+      } else movingCount++;
     }
-    const g = k => cam[k].x,
-      scan = mix(...SCAN, clamp(g('scan'))),
-      lr = g('lr') * (1 - clamp(g('skin')) * (1 - smooth(0.7, 0.95, g('heat')))),
-      beam = clamp((scan - SCAN[0]) * 9) * clamp((SCAN[1] - scan) * 9);
-    open = lr;
-    view.draw(
+    const current = name => camera[name].x;
+    const scan = lerp(...SCAN_RANGE, clamp(current('scan')));
+    const radius = current('lr') * (1 - clamp(current('skin')) * (1 - smoothstep(0.7, 0.95, current('heat'))));
+    const beam = clamp((scan - SCAN_RANGE[0]) * 9) * clamp((SCAN_RANGE[1] - scan) * 9);
+    lensRadius = radius;
+    scene.draw(
       {
-        x: g('x'),
-        y: g('y'),
-        z: g('z'),
-        ox: g('ox'),
-        oy: g('oy'),
-        lx: g('lx'),
-        ly: g('ly'),
-        lr,
-        la: smooth(3, 40, lr),
-        skin: clamp(g('skin')),
-        heat: clamp(g('heat')),
-        drive: clamp(g('drive')),
-        dim: clamp(g('dim')),
+        x: current('x'),
+        y: current('y'),
+        z: current('z'),
+        ox: current('ox'),
+        oy: current('oy'),
+        lx: current('lx'),
+        ly: current('ly'),
+        lr: radius,
+        la: smoothstep(3, 40, radius),
+        skin: clamp(current('skin')),
+        heat: clamp(current('heat')),
+        drive: clamp(current('drive')),
+        dim: clamp(current('dim')),
         a: 1,
         b: 0,
         scan,
@@ -324,369 +349,384 @@
       },
       clock
     );
-    hang();
-    /* nothing is drawn while a case covers the page, or when nothing moves */
-    if (!shown || (sheet.now && !left) || !(left || scan > SCAN[0] + 0.01 || g('drive') > 0.01)) {
-      raf = null;
+    placeFinding();
+    // Nothing is drawn while a case covers the page or when nothing moves.
+    if (!isShown || (sheet.now && !movingCount) || !(movingCount || scan > SCAN_RANGE[0] + 0.01 || current('drive') > 0.01)) {
+      stopPainting = null;
       return false;
     }
   }
-  new IntersectionObserver(e => {
-    shown = e[0].isIntersecting;
-    if (shown) wake();
-  }).observe(bay);
-  addEventListener('checkauto:caseclosed', wake);
+  new IntersectionObserver(entries => {
+    isShown = entries[0].isIntersecting;
+    if (isShown) startPainting();
+  }).observe(carView);
+  window.addEventListener('checkauto:caseclosed', startPainting);
 
-  /* ---------- Scroll chooses the step; the picture then moves there by itself and always comes to rest on a finished view ---------- */
-  const flat = () => wrap.classList.contains('is-flat'),
-    LEN = 0.36,
-    HOLD = 0.55,
-    head = () => parseFloat(getComputedStyle(bay).top) || 0,
-    unit = () => (bay.clientHeight + head()) * LEN;
+  // ---------- Scroll ----------
+  // Scrolling only chooses the step; the picture then moves there by itself and always rests on a finished view.
+  const isFlat = () => stage.classList.contains('is-flat');
+  // Scroll lengths in screen heights: for each step on a wide screen, in all on a phone.
+  const STEP_LENGTH = 0.36;
+  const POCKET_LENGTH = 0.55;
+  const headerOffset = () => parseFloat(getComputedStyle(carView).top) || 0;
+  const stepDistance = () => (carView.clientHeight + headerOffset()) * STEP_LENGTH;
   function layout() {
-    if (flat() || !wrap.offsetParent) return;
-    wrap.style.height = `calc(${100 + (wide() ? LEN * 100 * N + 12 : HOLD * 100)}svh - var(--header-height))`;
+    if (isFlat() || !stage.offsetParent) return;
+    stage.style.height = `calc(${100 + (isWide() ? STEP_LENGTH * 100 * STEP_COUNT + 12 : POCKET_LENGTH * 100)}svh - var(--header-height))`;
     measure();
-    if (view) {
-      view.size();
-      view.sharp(F.z * 1.2);
+    if (scene) {
+      scene.size();
+      scene.sharp(framing.z * 1.2);
     }
-    for (const l of LISTS) for (const s of l) if (s.mark) s.mark.w = s.mark.h = 0;
-    active = -9;
-    read(true);
+    for (const list of STEPS) for (const step of list) if (step.mark) step.mark.w = step.mark.h = 0;
+    activeStep = -9;
+    readScroll(true);
   }
-  function read(still) {
-    if (flat() || !wrap.offsetParent) return;
-    const gone = head() - wrap.getBoundingClientRect().top;
-    P = wide() ? clamp(gone / unit(), 0, N) : gone / bay.clientHeight < 0.22 ? 0 : turn + 1;
-    const i = P < 0.5 ? -1 : clamp(Math.round(P) - 1, 0, N - 1);
-    rows[pickd].forEach((r, k) => r.style.setProperty('--g', clamp(P - 1 - k + 0.5)));
-    if (i === active) return;
-    active = i;
-    const hero = i < 0;
-    if (dk) dk.sleep(hero || wide());
-    intro.classList.toggle('is-away', !hero);
-    intro.inert = !hero;
-    steps.classList.toggle('is-away', hero);
-    steps.inert = hero;
-    bay.classList.toggle('has-steps', !hero);
-    rows[pickd].forEach((r, k) => {
-      r.classList.toggle('is-now', k === i);
-      r.classList.toggle('is-past', k < i);
-      $('button', r).setAttribute('aria-expanded', k === i);
+  function readScroll(isInstant) {
+    if (isFlat() || !stage.offsetParent) return;
+    const scrolled = headerOffset() - stage.getBoundingClientRect().top;
+    progress = isWide() ? clamp(scrolled / stepDistance(), 0, STEP_COUNT) : scrolled / carView.clientHeight < 0.22 ? 0 : pocketStep + 1;
+    const index = progress < 0.5 ? -1 : clamp(Math.round(progress) - 1, 0, STEP_COUNT - 1);
+    stepRows[chosenService].forEach((row, i) => row.style.setProperty('--g', clamp(progress - 1 - i + 0.5)));
+    if (index === activeStep) return;
+    activeStep = index;
+    const isIntro = index < 0;
+    if (pocketDeck) pocketDeck.sleep(isIntro || isWide());
+    intro.classList.toggle('is-away', !isIntro);
+    intro.inert = !isIntro;
+    stepsPanel.classList.toggle('is-away', isIntro);
+    stepsPanel.inert = isIntro;
+    carView.classList.toggle('has-steps', !isIntro);
+    stepRows[chosenService].forEach((row, i) => {
+      row.classList.toggle('is-now', i === index);
+      row.classList.toggle('is-past', i < index);
+      $('button', row).setAttribute('aria-expanded', i === index);
     });
-    LISTS.forEach((l, a) =>
-      l.forEach((s, k) => {
-        if (!s.mark) return;
-        clearTimeout(s.mark.t);
-        const on = a === pickd && k === i,
-          put = () => [s.mark.pin, s.mark.card].forEach(e => e.classList.toggle('is-shown', on));
-        if (!on) put();
-        else if (!s.tag)
-          s.mark.t = setTimeout(
+    STEPS.forEach((list, service) =>
+      list.forEach((step, i) => {
+        if (!step.mark) return;
+        clearTimeout(step.mark.t);
+        const isCurrent = service === chosenService && i === index;
+        const toggleFinding = () => [step.mark.pin, step.mark.card].forEach(element => element.classList.toggle('is-shown', isCurrent));
+        if (!isCurrent) toggleFinding();
+        else if (!step.tag)
+          step.mark.t = setTimeout(
             () => {
-              put();
-              tie.classList.add('is-shown');
+              toggleFinding();
+              findingLine.classList.add('is-shown');
             },
-            calm ? 0 : 520
+            prefersReducedMotion ? 0 : 520
           );
       })
     );
-    tie.classList.remove('is-shown');
-    tag.classList.remove('is-shown');
-    const v = aim(),
-      lens = ['lx', 'ly', 'skin'];
-    if (!v.lr) for (const k of lens) v[k] = cam[k].to;
-    else if (cam.lr.x < 3)
-      for (const k of lens) {
-        cam[k].x = v[k];
-        cam[k].v = 0;
+    findingLine.classList.remove('is-shown');
+    reading.classList.remove('is-shown');
+    const target = targetView();
+    const lensValues = ['lx', 'ly', 'skin'];
+    if (!target.lr) for (const name of lensValues) target[name] = camera[name].to;
+    else if (camera.lr.x < 3)
+      for (const name of lensValues) {
+        camera[name].x = target[name];
+        camera[name].v = 0;
       }
-    for (const k in cam) {
-      cam[k].to = v[k];
-      if (still === true) {
-        cam[k].x = v[k];
-        cam[k].v = 0;
+    for (const name in camera) {
+      camera[name].to = target[name];
+      if (isInstant === true) {
+        camera[name].x = target[name];
+        camera[name].v = 0;
       }
     }
-    wake();
+    startPainting();
   }
-  const at = i => wrap.getBoundingClientRect().top + scrollY - head() + i * unit(),
-    jump = (i, behavior = 'instant') => {
-      scrollTo({ top: at(i), behavior });
-      if (behavior === 'instant') P = i;
-    };
-  rows.forEach(l =>
-    l.forEach(
-      (r, i) =>
-        ($('button', r).onclick = () => {
-          if (!flat()) jump(i + 1, 'smooth');
+  const scrollTopOf = position => stage.getBoundingClientRect().top + scrollY - headerOffset() + position * stepDistance();
+  const scrollToStep = (position, behavior = 'instant') => {
+    scrollTo({ top: scrollTopOf(position), behavior });
+    if (behavior === 'instant') progress = position;
+  };
+  stepRows.forEach(list =>
+    list.forEach(
+      (row, i) =>
+        ($('button', row).onclick = () => {
+          if (!isFlat()) scrollToStep(i + 1, 'smooth');
         })
     )
   );
-  addEventListener('scroll', () => read(), { passive: true });
-  let width = 0,
-    height = 0;
-  addEventListener('resize', () => {
-    const h = bay.clientHeight;
-    if (innerWidth !== width || h !== height || !F) {
-      width = innerWidth;
-      height = h;
+  window.addEventListener('scroll', () => readScroll(), { passive: true });
+  let lastWidth = 0;
+  let lastHeight = 0;
+  window.addEventListener('resize', () => {
+    const height = carView.clientHeight;
+    if (innerWidth !== lastWidth || height !== lastHeight || !framing) {
+      lastWidth = innerWidth;
+      lastHeight = height;
       layout();
     }
   });
 
-  /* ---------- The price in your town: both services, side by side ---------- */
-  const MAP = checkautoMap,
-    K = 'Kaunas',
-    SIDE = { Kaunas: 'is-top', Vilnius: 'is-top', Klaipėda: 'is-bottom', Šiauliai: 'is-top', Panevėžys: 'is-right', Alytus: 'is-right', Marijampolė: 'is-left' },
-    TO = {
-      Vilnius: 'Vilnių',
-      Klaipėda: 'Klaipėdą',
-      Šiauliai: 'Šiaulius',
-      Panevėžys: 'Panevėžį',
-      Alytus: 'Alytų',
-      Marijampolė: 'Marijampolę'
-    };
-  const TOWNS = checkautoPricing.towns(),
-    PINS = TOWNS.filter(n => MAP.towns[n]),
-    FL = 0.84,
-    onMap = ([x, y]) => [20 + x, 14 + y * FL],
-    [kx, ky] = onMap(MAP.towns[K]);
-  const plate = (y, fill, more = '') =>
-    `<path d="${MAP.d}" transform="translate(20 ${14 + y}) scale(1 ${FL})" fill="${fill}" stroke="${fill}" stroke-width="7" stroke-linejoin="round" ${more}/>`;
+  // ---------- Price in the visitor's town ----------
+  const MAP = checkautoMap;
+  const HOME_TOWN = 'Kaunas';
+  const LABEL_SIDES = {
+    Kaunas: 'is-top',
+    Vilnius: 'is-top',
+    Klaipėda: 'is-bottom',
+    Šiauliai: 'is-top',
+    Panevėžys: 'is-right',
+    Alytus: 'is-right',
+    Marijampolė: 'is-left'
+  };
+  // Lithuanian needs the accusative after "į".
+  const TOWNS_ACCUSATIVE = {
+    Vilnius: 'Vilnių',
+    Klaipėda: 'Klaipėdą',
+    Šiauliai: 'Šiaulius',
+    Panevėžys: 'Panevėžį',
+    Alytus: 'Alytų',
+    Marijampolė: 'Marijampolę'
+  };
+  const TOWNS = checkautoPricing.towns();
+  const PINNED_TOWNS = TOWNS.filter(town => MAP.towns[town]);
+  // The map is seen at an angle, so its height is reduced.
+  const FLATTENING = 0.84;
+  const onMap = ([x, y]) => [20 + x, 14 + y * FLATTENING];
+  const [homeX, homeY] = onMap(MAP.towns[HOME_TOWN]);
+  const plate = (y, fill, attributes = '') =>
+    `<path d="${MAP.d}" transform="translate(20 ${14 + y}) scale(1 ${FLATTENING})" fill="${fill}" stroke="${fill}" stroke-width="7" stroke-linejoin="round" ${attributes}/>`;
   const roads = Object.fromEntries(
-    PINS.filter(n => MAP.roads[n]).map(n => [
-      n,
-      'M' +
-        MAP.roads[n]
-          .map(p =>
-            onMap(p)
-              .map(v => v.toFixed(1))
-              .join(' ')
-          )
-          .join('L')
+    PINNED_TOWNS.filter(town => MAP.roads[town]).map(town => [
+      town,
+      `M${MAP.roads[town]
+        .map(point =>
+          onMap(point)
+            .map(value => value.toFixed(1))
+            .join(' ')
+        )
+        .join('L')}`
     ])
   );
   $('#map').innerHTML =
-    `<svg viewBox="0 0 680 500" aria-hidden="true"><defs><linearGradient id="top" x2=".6" y2="1"><stop stop-color="#fafafb"/><stop offset="1" stop-color="#ebebef"/></linearGradient><filter id="soft" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="15"/></filter><clipPath id="land"><path d="${MAP.d}" transform="translate(20 14) scale(1 ${FL})"/></clipPath></defs>
+    `<svg viewBox="0 0 680 500" aria-hidden="true"><defs><linearGradient id="top" x2=".6" y2="1"><stop stop-color="#fafafb"/><stop offset="1" stop-color="#ebebef"/></linearGradient><filter id="soft" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="15"/></filter><clipPath id="land"><path d="${MAP.d}" transform="translate(20 14) scale(1 ${FLATTENING})"/></clipPath></defs>
   ${plate(40, '#1d1d1f', 'opacity=".17" filter="url(#soft)"')}${[21, 18, 15, 12, 9, 6, 3].map((y, i) => plate(y, ['#c9c9d0', '#cfcfd5', '#d4d4da', '#d9d9de', '#dedee3', '#e3e3e7', '#e8e8ec'][i])).join('')}${plate(0, '#fff')}${plate(0, 'url(#top)', 'style="stroke:none"')}
-  <g clip-path="url(#land)"><ellipse cx="${kx}" cy="${ky}" rx="${MAP.r30}" ry="${MAP.r30 * FL}" fill="#d9ecff"/></g>
+  <g clip-path="url(#land)"><ellipse cx="${homeX}" cy="${homeY}" rx="${MAP.r30}" ry="${MAP.r30 * FLATTENING}" fill="#d9ecff"/></g>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">${Object.values(roads)
-    .map(d => `<path d="${d}" stroke="#d3d3d9" stroke-width="3"/>`)
+    .map(path => `<path d="${path}" stroke="#d3d3d9" stroke-width="3"/>`)
     .join('')}<path id="way" stroke="#0071e3" stroke-width="5"/></g>
-  <g id="cab"><rect x="-26" y="-11" width="56" height="28" rx="11" fill="#0b2a4a" opacity=".2"/><path d="M-27-7Q-27-13-20-13H16Q28-12 28 0T16 13H-20Q-27 13-27 7Z" fill="#fff" stroke="#8d96a0"/><path d="M4-10Q14-8 14 0T4 10L-1 8V-8ZM-20-9L-14-8V8L-20 9Q-22 0-20-9Z" fill="#2b3239"/><path d="M-11-11H0L-3-9H-12ZM-11 11H0L-3 9H-12Z" fill="#4d565e"/><path d="M-27-8v5M-27 8v-5" stroke="#d9372c" stroke-width="2.6"/></g></svg>` +
-    PINS.map(n => {
-      const [x, y] = onMap(MAP.towns[n]);
-      return `<button type="button" class="town-pin ${SIDE[n] || 'is-right'}${n === K ? ' is-home' : ''}" data-town="${n}" aria-pressed="false" style="left:${x / 6.8}%;top:${y / 5}%"><span>${n}</span></button>`;
-    }).join('');
-  const way = $('#way'),
-    cab = $('#cab'),
-    sums = $$('.town-service p'),
-    spokenPrices = $('.town-fare [aria-live]');
-  let town = '',
-    trip = null;
-  const show = (extra, word) =>
-    sums.forEach(
-      (p, i) => (p.innerHTML = (word ? `<small>${word}</small> ` : '') + money(Math.round(checkautoPricing.base(SERVICES[i].code) + extra)))
+  <g id="cab"><rect x="-26" y="-11" width="56" height="28" rx="11" fill="#0b2a4a" opacity=".2"/><path d="M-27-7Q-27-13-20-13H16Q28-12 28 0T16 13H-20Q-27 13-27 7Z" fill="#fff" stroke="#8d96a0"/><path d="M4-10Q14-8 14 0T4 10L-1 8V-8ZM-20-9L-14-8V8L-20 9Q-22 0-20-9Z" fill="#2b3239"/><path d="M-11-11H0L-3-9H-12ZM-11 11H0L-3 9H-12Z" fill="#4d565e"/><path d="M-27-8v5M-27 8v-5" stroke="#d9372c" stroke-width="2.6"/></g></svg>${PINNED_TOWNS.map(
+    town => {
+      const [x, y] = onMap(MAP.towns[town]);
+      return `<button type="button" class="town-pin ${LABEL_SIDES[town] || 'is-right'}${town === HOME_TOWN ? ' is-home' : ''}" data-town="${town}" aria-pressed="false" style="left:${x / 6.8}%;top:${y / 5}%"><span>${town}</span></button>`;
+    }
+  ).join('')}`;
+  const route = $('#way');
+  const car = $('#cab');
+  const fares = $$('.town-service p');
+  const spokenPrices = $('.town-fare [aria-live]');
+  let chosenTown = '';
+  let stopDrive = null;
+  const showFares = (travelCost, prefix) =>
+    fares.forEach(
+      (fare, i) =>
+        (fare.innerHTML =
+          (prefix ? `<small>${prefix}</small> ` : '') + formatMoney(Math.round(checkautoPricing.base(SERVICES[i].code) + travelCost)))
     );
-  const park = () => {
-    way.setAttribute('d', '');
-    cab.style.opacity = 1;
-    cab.setAttribute('transform', `translate(${kx + 27} ${ky + 4}) rotate(8) scale(.6)`);
+  const parkCar = () => {
+    route.setAttribute('d', '');
+    car.style.opacity = 1;
+    car.setAttribute('transform', `translate(${homeX + 27} ${homeY + 4}) rotate(8) scale(.6)`);
   };
-  /* The car follows the real road. Nothing is added inside the free ring; from its edge both prices grow with the way. */
-  function ride(n, still) {
-    town = n;
-    drawPrices(n);
-    if (trip) trip();
-    trip = null;
+  // The car follows the real road. Nothing is added inside the free ring; from its edge both prices grow with the way.
+  function driveTo(town, isInstant) {
+    chosenTown = town;
+    drawPrices(town);
+    if (stopDrive) stopDrive();
+    stopDrive = null;
     spokenPrices.removeAttribute('aria-busy');
-    $('#town').value = n;
-    $$('.town-pin').forEach(b => b.setAttribute('aria-pressed', b.dataset.town === n));
-    const v = price(SERVICES[0].code, n),
-      extra = v.amount - checkautoPricing.base(SERVICES[0].code),
-      rate = money(checkautoPricing.perKm(), 2);
-    const word = { from: t('services.town.from', 'nuo'), about: t('services.town.about', 'apie'), exact: '' }[v.kind];
-    $('.town-note').textContent = nb(
-      !n
+    $('#town').value = town;
+    $$('.town-pin').forEach(button => button.setAttribute('aria-pressed', button.dataset.town === town));
+    const price = visitPrice(SERVICES[0].code, town);
+    const travelCost = price.amount - checkautoPricing.base(SERVICES[0].code);
+    const rate = formatMoney(checkautoPricing.perKm(), 2);
+    const prefix = { from: t('services.town.from', 'nuo'), about: t('services.town.about', 'apie'), exact: '' }[price.kind];
+    $('.town-note').textContent = keepTogether(
+      !town
         ? t('services.town.free', 'Kaune ir iki 20 km nuo miesto kelionė nemokama. Toliau – {rate}/km į abi puses.', { rate })
-        : v.kind === 'from'
+        : price.kind === 'from'
           ? t('services.town.agree', 'Tikslią kainą su kelione suderinsime prieš vizitą.')
-          : extra
+          : travelCost
             ? t('services.town.included', 'Su kelione į {town} (apie {sum}). Tikslią kainą suderinsime prieš vizitą.', {
-                town: english() ? n : TO[n] || n,
-                sum: money(Math.round(extra))
+                town: isEnglish() ? town : TOWNS_ACCUSATIVE[town] || town,
+                sum: formatMoney(Math.round(travelCost))
               })
             : t('services.town.home', 'Kelionė Kaune nemokama.')
     );
-    if (!roads[n]) {
-      park();
-      return show(0, word);
+    if (!roads[town]) {
+      parkCar();
+      return showFares(0, prefix);
     }
-    way.setAttribute('d', roads[n]);
-    const L = way.getTotalLength(),
-      end = L - 20;
-    let free = 0;
-    while (free < L) {
-      const p = way.getPointAtLength(free);
-      if (Math.hypot(p.x - kx, (p.y - ky) / FL) > MAP.r30) break;
-      free += 2;
+    route.setAttribute('d', roads[town]);
+    const routeLength = route.getTotalLength();
+    const end = routeLength - 20;
+    let freeLength = 0;
+    while (freeLength < routeLength) {
+      const point = route.getPointAtLength(freeLength);
+      if (Math.hypot(point.x - homeX, (point.y - homeY) / FLATTENING) > MAP.r30) break;
+      freeLength += 2;
     }
-    let a0 = null,
-      old = -1;
-    const put = d => {
-      const p = way.getPointAtLength(d),
-        a = way.getPointAtLength(Math.max(0, d - 7)),
-        b = way.getPointAtLength(Math.min(L, d + 7));
-      let g = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-      if (a0 !== null) {
-        while (g - a0 > 180) g -= 360;
-        while (g - a0 < -180) g += 360;
-        g = mix(a0, g, 0.28);
+    let previousAngle = null;
+    let previousCost = -1;
+    const placeCar = distance => {
+      const point = route.getPointAtLength(distance);
+      const behind = route.getPointAtLength(Math.max(0, distance - 7));
+      const ahead = route.getPointAtLength(Math.min(routeLength, distance + 7));
+      let angle = (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) / Math.PI;
+      if (previousAngle !== null) {
+        while (angle - previousAngle > 180) angle -= 360;
+        while (angle - previousAngle < -180) angle += 360;
+        angle = lerp(previousAngle, angle, 0.28);
       }
-      a0 = g;
-      cab.setAttribute('transform', `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${g.toFixed(2)}) scale(.6)`);
-      way.style.strokeDasharray = `${d} ${L}`;
-      const e = Math.round(extra * clamp((d - free) / (end - free)));
-      if (e !== old) show((old = e), word);
+      previousAngle = angle;
+      car.setAttribute('transform', `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) rotate(${angle.toFixed(2)}) scale(.6)`);
+      route.style.strokeDasharray = `${distance} ${routeLength}`;
+      const cost = Math.round(travelCost * clamp((distance - freeLength) / (end - freeLength)));
+      if (cost !== previousCost) showFares((previousCost = cost), prefix);
     };
-    if (still || calm) {
-      put(end);
-      return show(extra, word);
+    if (isInstant || prefersReducedMotion) {
+      placeCar(end);
+      return showFares(travelCost, prefix);
     }
-    /* a screen reader hears the final price, not every number on the way */
+    // A screen reader hears the final price, not every number on the way.
     spokenPrices.setAttribute('aria-busy', 'true');
-    let d = 0,
-      sp = 0;
-    const top = Math.max(300, L / 0.6);
-    trip = tick(dt => {
-      sp = Math.min(sp + dt * top * 5, top, Math.sqrt(Math.max(0, 2 * top * 3.6 * (end - d))) + 4);
-      d = Math.min(end, d + sp * dt);
-      put(d);
-      if (end - d < 0.05) {
-        put(end);
-        show(extra, word);
+    let travelled = 0;
+    let speed = 0;
+    const topSpeed = Math.max(300, routeLength / 0.6);
+    stopDrive = onEachFrame(seconds => {
+      speed = Math.min(speed + seconds * topSpeed * 5, topSpeed, Math.sqrt(Math.max(0, 2 * topSpeed * 3.6 * (end - travelled))) + 4);
+      travelled = Math.min(end, travelled + speed * seconds);
+      placeCar(travelled);
+      if (end - travelled < 0.05) {
+        placeCar(end);
+        showFares(travelCost, prefix);
         spokenPrices.removeAttribute('aria-busy');
-        trip = null;
+        stopDrive = null;
         return false;
       }
     });
   }
-  /* The town goes along to the booking form and to the homepage. */
-  const visit = window.checkautoVisit,
-    pick = n => {
-      if (visit) visit.set('town', TOWNS.includes(n) ? n : '');
-      ride(n);
-    };
-  if (visit && TOWNS.includes(visit.get('town'))) town = visit.get('town');
-  $$('.town-pin').forEach(b => (b.onclick = () => pick(b.dataset.town)));
-  $('#town').onchange = e => pick(e.target.value);
+  // The town goes along to the booking form and to the homepage.
+  const visit = window.checkautoVisit;
+  const chooseTown = town => {
+    if (visit) visit.set('town', TOWNS.includes(town) ? town : '');
+    driveTo(town);
+  };
+  if (visit && TOWNS.includes(visit.get('town'))) chosenTown = visit.get('town');
+  $$('.town-pin').forEach(button => (button.onclick = () => chooseTown(button.dataset.town)));
+  $('#town').onchange = event => chooseTown(event.target.value);
 
-  /* ---------- Findings and the report, from the published cases ---------- */
-  const comma = () => (english() ? '.' : ','),
-    words = () => ({
-      comma: comma(),
-      paint: t('services.layers.paint', 'Dažai'),
-      filler: t('services.layers.filler', 'Glaistas'),
-      metal: t('services.layers.metal', 'Metalas')
-    });
-  function findings(list) {
-    LISTS.forEach(l =>
-      l.forEach(s => {
-        if (s.mark) {
-          clearTimeout(s.mark.t);
-          for (const e of [s.mark.pin, s.mark.card, s.mark.row]) e.remove();
-          s.mark = null;
+  // ---------- Findings and the example report, from the published cases ----------
+  const decimalMark = () => (isEnglish() ? '.' : ',');
+  const sceneWords = () => ({
+    comma: decimalMark(),
+    paint: t('services.layers.paint', 'Dažai'),
+    filler: t('services.layers.filler', 'Glaistas'),
+    metal: t('services.layers.metal', 'Metalas')
+  });
+  function drawFindings(items) {
+    STEPS.forEach(list =>
+      list.forEach(step => {
+        if (step.mark) {
+          clearTimeout(step.mark.t);
+          for (const element of [step.mark.pin, step.mark.card, step.mark.row]) element.remove();
+          step.mark = null;
         }
-        if (!s.spot) return;
-        const c = list.find(c => c.spot && c.spot.at === s.spot) || list.find(SPEAKS[s.spot]);
-        if (!c) return;
-        const mine = c.spot && c.spot.at === s.spot,
-          part = mine ? c.spot.photo : c.key,
-          text = esc(nb(mine ? c.spot.text : c.headline)),
-          inner = `<span class="photo-frame">${photo(c, part)}</span>`,
-          say = `<small>${esc(t('services.steps.found', 'Radome patikros metu'))}</small>`;
-        const pin = document.createElement('span'),
-          card = document.createElement('button'),
-          row = document.createElement('button');
+        if (!step.spot) return;
+        const item = items.find(candidate => candidate.spot && candidate.spot.at === step.spot) || items.find(MATCHES_SPOT[step.spot]);
+        if (!item) return;
+        const isMarked = item.spot && item.spot.at === step.spot;
+        const part = isMarked ? item.spot.photo : item.key;
+        const text = escapeHtml(keepTogether(isMarked ? item.spot.text : item.headline));
+        const photoFrame = `<span class="photo-frame">${photoHtml(item, part)}</span>`;
+        const label = `<small>${escapeHtml(t('services.steps.found', 'Radome patikros metu'))}</small>`;
+        const pin = document.createElement('span');
+        const card = document.createElement('button');
+        const row = document.createElement('button');
         pin.className = 'finding-pin car-marker';
         pin.setAttribute('aria-hidden', 'true');
         card.type = row.type = 'button';
         card.className = 'finding-card car-marker';
         row.className = 'finding-row';
-        card.innerHTML = `<span>${inner}${say}<b>${text}</b></span>`;
-        row.innerHTML = `${inner}<span>${say}<b>${text}</b></span>`;
-        for (const b of [card, row]) b.onclick = () => sheet.open(c, { part, from: () => $('.photo-frame', b) });
-        bay.append(pin, card);
-        s.mark = { pin, card, row };
+        card.innerHTML = `<span>${photoFrame}${label}<b>${text}</b></span>`;
+        row.innerHTML = `${photoFrame}<span>${label}<b>${text}</b></span>`;
+        for (const button of [card, row]) button.onclick = () => sheet.open(item, { part, from: () => $('.photo-frame', button) });
+        carView.append(pin, card);
+        step.mark = { pin, card, row };
       })
     );
   }
-  /* The example is written in the page; it is drawn anew only in the other language or when its case has changed. */
-  function sample(list) {
-    const box = $('.report-sheet'),
-      made = document.createElement('template');
-    made.innerHTML = reportSample(list);
-    if (made.innerHTML !== box.innerHTML) box.innerHTML = made.innerHTML;
+  // The example is written in the page; it is drawn anew only in the other language or when its case has changed.
+  function drawSample(items) {
+    const box = $('.report-sheet');
+    const template = document.createElement('template');
+    template.innerHTML = reportSample(items);
+    if (template.innerHTML !== box.innerHTML) box.innerHTML = template.innerHTML;
   }
 
-  /* ---------- Everything that is said ---------- */
-  let spoken = false;
-  speak(() => {
+  // ---------- Start ----------
+  let hasLoaded = false;
+  onLanguage(() => {
     drawPrices();
-    if (view) view.say(words());
-    choose(pickd);
-    if (spoken) pocket();
-    ride(town, true);
+    if (scene) scene.say(sceneWords());
+    chooseService(chosenService);
+    if (hasLoaded) drawPocketSteps();
+    driveTo(chosenTown, true);
     layout();
-    cases()
-      .then(list => {
-        findings(list);
-        sample(list);
-        pocket();
+    loadCases()
+      .then(items => {
+        drawFindings(items);
+        drawSample(items);
+        drawPocketSteps();
         cutPhotos(page);
-        if (!spoken) seen($('.report-sheet'), () => $('.report-sheet').classList.add('is-shown'), 0.2);
-        spoken = true;
+        if (!hasLoaded) onceVisible($('.report-sheet'), () => $('.report-sheet').classList.add('is-shown'), 0.2);
+        hasLoaded = true;
         layout();
       })
       .catch(() => {
-        const e = $('.report-sheet');
-        if (e) e.remove();
+        const reportSheet = $('.report-sheet');
+        if (reportSheet) reportSheet.remove();
       });
   });
-  onPrice(() => {
+  onPriceChange(() => {
     drawPrices();
-    ride(town, true);
+    driveTo(chosenTown, true);
   });
-  const stand = () => {
-    wrap.classList.add('is-flat');
-    wrap.style.height = '';
-    $('.car-still', bay).removeAttribute('style');
-    for (const p of [intro, steps]) {
-      p.inert = false;
-      p.classList.remove('is-away');
+  // Without the scene (reduced motion or no graphics) the page stands still, with the illustration in it.
+  const showFlat = () => {
+    stage.classList.add('is-flat');
+    stage.style.height = '';
+    $('.car-still', carView).removeAttribute('style');
+    for (const panel of [intro, stepsPanel]) {
+      panel.inert = false;
+      panel.classList.remove('is-away');
     }
   };
-  if (calm) stand();
+  if (prefersReducedMotion) showFlat();
   else {
-    const cv = $('.car-view canvas'),
-      start = () =>
-        checkautoCarScene(cv, words()).then(v => {
-          view = v;
-          view.say(words());
-          bay.classList.add('is-ready');
-          layout();
-        });
-    cv.addEventListener('webglcontextlost', e => {
-      e.preventDefault();
-      view = null;
-      bay.classList.remove('is-ready');
+    const canvas = $('.car-view canvas');
+    const startScene = () =>
+      checkautoCarScene(canvas, sceneWords()).then(loadedScene => {
+        scene = loadedScene;
+        scene.say(sceneWords());
+        carView.classList.add('is-ready');
+        layout();
+      });
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      scene = null;
+      carView.classList.remove('is-ready');
     });
-    cv.addEventListener('webglcontextrestored', () => start().catch(stand));
-    start().catch(e => {
-      console.info('Car scene without graphics:', e.message);
-      stand();
+    canvas.addEventListener('webglcontextrestored', () => startScene().catch(showFlat));
+    startScene().catch(error => {
+      console.info('Car scene without graphics:', error.message);
+      showFlat();
     });
   }
 })();

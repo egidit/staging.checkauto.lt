@@ -150,6 +150,7 @@
 .odo i b {
   display: block;
   font-weight: inherit;
+  transition: opacity 0.3s;
   will-change: transform;
 }
 .odo i b span {
@@ -157,9 +158,6 @@
   height: 1.25em;
   line-height: 1.25em;
   text-align: center;
-}
-.odo i b {
-  transition: opacity 0.3s;
 }
 .odo.is-unknown i b {
   opacity: 0;

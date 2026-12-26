@@ -57,7 +57,7 @@
       "<ul>",
       "<li><strong>Supabase</strong> – database, booking API, server-side functions, file storage and system infrastructure. Region used: West EU / Ireland.</li>",
       "<li><strong>Resend</strong> – sending emails to clients and the administrator.</li>",
-      "<li><strong>GitHub Pages</strong> – website hosting. Visitors' IP addresses are logged and stored for security purposes. <a href='https://docs.github.com/site-policy/privacy-policies/github-privacy-statement' rel='noopener'>GitHub Privacy Statement</a>.</li>",
+      "<li><strong>GitHub Pages</strong> – website hosting. Visitors' IP addresses are logged and stored for security purposes. <a href='https://docs.github.com/site-policy/privacy-policies/github-privacy-statement' target='_blank' rel='noopener noreferrer'>GitHub Privacy Statement</a>.</li>",
       "<li><strong>iCloud Mail</strong> – email services and communication.</li>",
       "<li>Accounting, legal, IT, photo-editing, security or other service providers where needed for invoices, legal requirements, system operation or dispute resolution.</li>",
       "<li>State authorities, courts, bailiffs, supervisory authorities or other entities where required by law or by a mandatory lawful request.</li>",
@@ -97,7 +97,7 @@
       "<h2>13. Data Security</h2>",
       "<p>Data is stored in access-restricted systems. Administrative access is limited to authorized persons. Technical and organizational measures are applied to prevent unauthorized access, misuse, accidental loss or unlawful alteration.</p>",
       "<h2>14. Complaints and Supervisory Authority</h2>",
-      "<p>You have the right to lodge a complaint with the State Data Protection Inspectorate (VDAI): <a href='https://vdai.lrv.lt/' rel='noopener'>vdai.lrv.lt</a>.</p>",
+      "<p>You have the right to lodge a complaint with the State Data Protection Inspectorate (VDAI): <a href='https://vdai.lrv.lt/' target='_blank' rel='noopener noreferrer'>vdai.lrv.lt</a>.</p>",
       "<h2>15. Changes to This Policy</h2>",
       "<p>This policy may be updated if services, suppliers, systems, laws, data processing practice or retention periods change. The latest version is published on this page. If changes materially affect an already confirmed service, they should not be applied retroactively in a way that unreasonably worsens the client's position, unless required by law or clearly agreed.</p>"
     ]

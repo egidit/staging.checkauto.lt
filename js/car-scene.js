@@ -1,13 +1,14 @@
-/* The inspection bay: one car, drawn by the graphics card so that light, x-ray and scan can follow its real shape.
-   car.webp  the illustration; its lines, painted panels and wiring are drawn on the spot by js/car-drawing.js
-   roll.webp the rims while they turn
-   inside.webp  what is under the skin, rendered from a 3D model: above, how much light it takes away; below, the electrics
-   flow.webp    how far along the wires each place is from the plug the diagnostic tool is connected to
-   map.webp  red: position along the car's length, green: anything standing on the ground, blue: the car alone
-   All positions below are in the illustration's own pixels (1200 x 726). */
+// The car scene on the services page, drawn with WebGL so that light, x-ray and scan follow the real shape of the car.
+// Pictures in /assets/images/car-scene/:
+//   car.webp     the illustration; its lines, the paint readings and the cut through the door come from js/car-drawing.js
+//   roll.webp    the rims while they turn
+//   inside.webp  what is under the skin, rendered from a 3D model: above, how much light it takes away; below, the electrics
+//   flow.webp    how far along the wires each place is from the plug of the diagnostic tool
+//   map.webp     red: position along the car's length, green: anything standing on the ground, blue: the car alone
+// All positions are in the illustration's own pixels (1200 x 726).
 window.checkautoCarScene = (function () {
-  const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-  const FRAG = `
+  const VERTEX_SHADER = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FRAGMENT_SHADER = `
 precision highp float;
 uniform sampler2D tCar,tInk,tMap,tRoll,tPaint,tFlow,tIn,tCut;
 uniform vec2 res,org,ab;uniform vec3 cam;uniform vec4 lens;
@@ -125,111 +126,116 @@ void main(){
   gl_FragColor=col;
 }`;
 
-  const bitmap = u =>
-    fetch(u)
-      .then(r => {
-        if (!r.ok) throw Error(u);
-        return r.blob();
+  const loadBitmap = address =>
+    fetch(address)
+      .then(response => {
+        if (!response.ok) throw new Error(address);
+        return response.blob();
       })
-      .then(b =>
-        createImageBitmap(b, { premultiplyAlpha: u.endsWith('/car.webp') ? 'premultiply' : 'none', colorSpaceConversion: 'none' })
+      .then(blob =>
+        createImageBitmap(blob, { premultiplyAlpha: address.endsWith('/car.webp') ? 'premultiply' : 'none', colorSpaceConversion: 'none' })
       );
 
-  return async function (canvas, words) {
-    const opts = { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' },
-      two = canvas.getContext('webgl2', opts),
-      gl = two || canvas.getContext('webgl', opts);
-    if (!gl) throw Error('no webgl');
-    const pics = await Promise.all(['car', 'map', 'roll', 'flow', 'inside'].map(n => `/assets/images/car-scene/${n}.webp`).map(bitmap));
+  return async (canvas, words) => {
+    const contextOptions = { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' };
+    const webgl2 = canvas.getContext('webgl2', contextOptions);
+    const gl = webgl2 || canvas.getContext('webgl', contextOptions);
+    if (!gl) throw new Error('no webgl');
+    const pictures = await Promise.all(
+      ['car', 'map', 'roll', 'flow', 'inside'].map(name => `/assets/images/car-scene/${name}.webp`).map(loadBitmap)
+    );
     if (document.fonts)
-      await Promise.race([document.fonts.load('600 12px Inter', '0,1mmDžčšū'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
-    const make = (type, src) => {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
-      return s;
+      await Promise.race([document.fonts.load('600 12px Inter', '0,1mmDžčšū'), new Promise(resolve => setTimeout(resolve, 1500))]).catch(
+        () => {}
+      );
+    const compileShader = (type, source) => {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+      return shader;
     };
-    const pr = gl.createProgram();
-    gl.attachShader(pr, make(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(pr, make(gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(pr);
-    gl.useProgram(pr);
+    const program = gl.createProgram();
+    gl.attachShader(program, compileShader(gl.VERTEX_SHADER, VERTEX_SHADER));
+    gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER));
+    gl.linkProgram(program);
+    gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(pr, 'a');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const slots = ['tCar', 'tMap', 'tRoll', 'tFlow', 'tIn', 'tInk', 'tPaint', 'tCut'],
-      tex = slots.map(() => gl.createTexture());
-    const load = (i, pic) => {
+    const positionAttribute = gl.getAttribLocation(program, 'a');
+    gl.enableVertexAttribArray(positionAttribute);
+    gl.vertexAttribPointer(positionAttribute, 2, gl.FLOAT, false, 0, 0);
+    const samplerNames = ['tCar', 'tMap', 'tRoll', 'tFlow', 'tIn', 'tInk', 'tPaint', 'tCut'];
+    const textures = samplerNames.map(() => gl.createTexture());
+    const uploadTexture = (i, picture) => {
       gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+      gl.bindTexture(gl.TEXTURE_2D, textures[i]);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 0);
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic);
-      /* smaller copies keep thin lines whole on small screens; the wheel strip and the flow stay as they are */
-      const small = two && i !== 2 && i !== 3;
-      if (small) gl.generateMipmap(gl.TEXTURE_2D);
-      for (const [k, v] of [
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+      // Smaller copies keep thin lines whole on small screens; the wheel strip and the flow stay as they are.
+      const hasSmallCopies = webgl2 && i !== 2 && i !== 3;
+      if (hasSmallCopies) gl.generateMipmap(gl.TEXTURE_2D);
+      for (const [parameter, value] of [
         [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
         [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-        [gl.TEXTURE_MIN_FILTER, small ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR],
+        [gl.TEXTURE_MIN_FILTER, hasSmallCopies ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR],
         [gl.TEXTURE_MAG_FILTER, gl.LINEAR]
       ])
-        gl.texParameteri(gl.TEXTURE_2D, k, v);
+        gl.texParameteri(gl.TEXTURE_2D, parameter, value);
     };
-    pics.forEach((pic, i) => load(i, pic));
-    /* The lines are drawn for the closest view the page will take, and again only when that changes. */
-    let drawn = 0,
-      close = 1;
-    const most = Math.min(3.4, gl.getParameter(gl.MAX_TEXTURE_SIZE) / 1200);
-    const write = () => {
-      load(6, checkautoCarDrawing.paint(drawn, close, words.comma));
-      load(7, checkautoCarDrawing.layers(drawn, close, words));
+    pictures.forEach((picture, i) => uploadTexture(i, picture));
+    // The lines are drawn for the closest view the page will take, and again only when that changes.
+    let drawnScale = 0;
+    let drawnZoom = 1;
+    const maxScale = Math.min(3.4, gl.getParameter(gl.MAX_TEXTURE_SIZE) / 1200);
+    const uploadWords = () => {
+      uploadTexture(6, checkautoCarDrawing.paint(drawnScale, drawnZoom, words.comma));
+      uploadTexture(7, checkautoCarDrawing.layers(drawnScale, drawnZoom, words));
     };
     const sharp = zoom => {
-      const k = Math.min(most, Math.max(1, zoom * ratio * 1.05));
-      if (drawn && k <= drawn && k > drawn * 0.55 && zoom > 0.85 === close > 0.85) return;
-      drawn = k;
-      close = zoom;
-      load(5, checkautoCarDrawing.ink(k));
-      write();
+      const scale = Math.min(maxScale, Math.max(1, zoom * pixelRatio * 1.05));
+      if (drawnScale && scale <= drawnScale && scale > drawnScale * 0.55 && zoom > 0.85 === drawnZoom > 0.85) return;
+      drawnScale = scale;
+      drawnZoom = zoom;
+      uploadTexture(5, checkautoCarDrawing.ink(scale));
+      uploadWords();
     };
-    /* the same scene with its words in the other language */
-    const say = w => {
-      words = w;
-      if (drawn) write();
+    const say = newWords => {
+      words = newWords;
+      if (drawnScale) uploadWords();
     };
-    const u = n => gl.getUniformLocation(pr, n),
-      U = Object.fromEntries(
-        ['res', 'org', 'ab', 'cam', 'lens', 'time', 'scan', 'beam', 'heat', 'drive', 'dim', 'skin'].map(n => [n, u(n)])
-      );
-    slots.forEach((n, i) => gl.uniform1i(u(n), i));
+    const uniformLocation = name => gl.getUniformLocation(program, name);
+    const uniforms = Object.fromEntries(
+      ['res', 'org', 'ab', 'cam', 'lens', 'time', 'scan', 'beam', 'heat', 'drive', 'dim', 'skin'].map(name => [name, uniformLocation(name)])
+    );
+    samplerNames.forEach((name, i) => gl.uniform1i(uniformLocation(name), i));
     gl.disable(gl.BLEND);
-    let ratio = 1;
+    let pixelRatio = 1;
     const size = () => {
-      const w = canvas.clientWidth,
-        h = canvas.clientHeight;
-      ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / Math.max(1, w * h)));
-      canvas.width = Math.round(w * ratio);
-      canvas.height = Math.round(h * ratio);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      pixelRatio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / Math.max(1, w * h)));
+      canvas.width = Math.round(w * pixelRatio);
+      canvas.height = Math.round(h * pixelRatio);
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     size();
-    /* v: {x, y, z: camera; ox, oy: where that point sits on screen, 0-1; lx, ly, lr, la: lens; skin: 1 shows the layers of paint in it, 0 the x-ray; scan, beam, a, b, heat, drive, dim} */
     return {
       size,
       sharp,
       say,
-      draw(v, time) {
-        gl.uniform2f(U.res, canvas.width, canvas.height);
-        gl.uniform2f(U.org, canvas.width * v.ox, canvas.height * v.oy);
-        gl.uniform3f(U.cam, v.x, v.y, v.z * ratio);
-        gl.uniform2f(U.ab, v.a, v.b);
-        gl.uniform4f(U.lens, v.lx, v.ly, v.lr, v.la);
-        for (const k of ['scan', 'beam', 'heat', 'drive', 'dim', 'skin']) gl.uniform1f(U[k], v[k]);
-        gl.uniform1f(U.time, time % 1000);
+      // view: x, y, z: camera; ox, oy: where that point sits on screen, 0-1; lx, ly, lr, la: centre, radius and opacity of
+      // the lens; skin: 1 shows the layers of paint in it, 0 the x-ray; a, b: how much x-ray where the scan has
+      // passed and where it has not.
+      draw(view, time) {
+        gl.uniform2f(uniforms.res, canvas.width, canvas.height);
+        gl.uniform2f(uniforms.org, canvas.width * view.ox, canvas.height * view.oy);
+        gl.uniform3f(uniforms.cam, view.x, view.y, view.z * pixelRatio);
+        gl.uniform2f(uniforms.ab, view.a, view.b);
+        gl.uniform4f(uniforms.lens, view.lx, view.ly, view.lr, view.la);
+        for (const name of ['scan', 'beam', 'heat', 'drive', 'dim', 'skin']) gl.uniform1f(uniforms[name], view[name]);
+        gl.uniform1f(uniforms.time, time % 1000);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
     };
