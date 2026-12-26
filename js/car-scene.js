@@ -137,7 +137,14 @@ void main(){
       );
 
   return async (canvas, words) => {
-    const contextOptions = { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' };
+    const contextOptions = {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+      // The scene stops drawing at rest. Keep the last frame visible as WebKit fades in the canvas.
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance'
+    };
     const webgl2 = canvas.getContext('webgl2', contextOptions);
     const gl = webgl2 || canvas.getContext('webgl', contextOptions);
     if (!gl) throw new Error('no webgl');

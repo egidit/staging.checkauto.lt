@@ -17,6 +17,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const root = fileURLToPath(new URL('../', import.meta.url));
 export const SITE = 'https://checkauto.lt';
 const read = file => fs.readFile(path.join(root, file), 'utf8');
+// Keep staging out of search results even before a crawler runs JavaScript.
+const staging = (await read('CNAME')).trim() === 'staging.checkauto.lt';
 export const fileOf = address => (address.endsWith('/') ? `${address}index.html` : address).slice(1);
 
 // The pages in both languages; main: listed in sitemap.xml (the legal pages can be found, but nobody has to be led
@@ -355,7 +357,7 @@ function head({ lang, address, pair, title, description, type = 'website', pictu
     `<link rel="alternate" hreflang="lt" href="${SITE}${lt}">`,
     `<link rel="alternate" hreflang="en" href="${SITE}${en}">`,
     `<link rel="alternate" hreflang="x-default" href="${SITE}${en}">`,
-    `<meta name="robots" content="${hidden ? 'noindex' : 'max-snippet:-1, max-image-preview:large'}">`,
+    `<meta name="robots" content="${staging || hidden ? 'noindex' : 'max-snippet:-1, max-image-preview:large'}">`,
     `<meta property="og:type" content="${type}">`,
     '<meta property="og:site_name" content="checkauto.lt">',
     `<meta property="og:locale" content="${say.locale}">`,
@@ -758,6 +760,12 @@ export async function make() {
   }
   for (const file of OTHERS) {
     let html = (await read(file)).replace(/\r\n/g, '\n');
+    // The old prices redirect has no generated search section.
+    if (file === 'kainos/index.html') {
+      const tag = '  <meta name="robots" content="noindex">\n';
+      html = html.replace(tag, '');
+      if (staging) html = html.replace('  <link rel="canonical"', tag + '  <link rel="canonical"');
+    }
     const frame = sites.lt.frame(`/${file}`);
     if (html.includes('<!-- header: ')) html = put(put(html, 'header', frame.header, file), 'footer', frame.footer, file);
     made.set(file, html);
