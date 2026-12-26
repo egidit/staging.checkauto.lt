@@ -1,0 +1,25 @@
+{%- comment -%}
+  Pages runs this check before it can deploy robots.txt. Only the staging
+  repository may publish staging HTML, even if its CNAME is copied too.
+  Jekyll fails the build on a missing include. Use the offending path as
+  the diagnostic so the release log points to the exact page to fix.
+{%- endcomment -%}
+{%- unless site.github.repository_nwo == 'egidit/staging.checkauto.lt' -%}
+  {%- assign private_paths = '404.html|vizitas/index.html|en/visit/index.html|unsubscribe/index.html' | split: '|' -%}
+  {%- assign files = site.static_files | concat: site.pages -%}
+  {%- for file in files -%}
+    {%- assign path = file.path -%}
+    {%- assign first = path | slice: 0 -%}
+    {%- if first == '/' -%}{%- assign path = path | remove_first: '/' -%}{%- endif -%}
+    {%- assign extension = path | split: '.' | last | downcase -%}
+    {%- if extension == 'html' or extension == 'htm' -%}
+      {%- unless private_paths contains path -%}
+        {%- capture page_html -%}{% include_relative {{ path }} %}{%- endcapture -%}
+        {%- assign html = page_html | downcase -%}
+        {%- if html contains 'noindex' -%}
+          {%- include ERROR-public-page-has-noindex/{{ path }} -%}
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}

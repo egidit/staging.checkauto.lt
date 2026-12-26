@@ -40,6 +40,13 @@ Change the files on the right, never the made ones: they are written over. In th
 `assets/email/` holds the pictures that the emails of the booking system load. No page uses them, but keep them where they are: an email
 that was sent long ago loads them again whenever it is opened.
 
+## Prepare a release for checkauto.lt
+
+From a clean staging checkout, run `node tools/production.mjs ../production-copy` with a new directory name.
+Copy the result over the production branch for the pull request, keeping production-only files. The command
+regenerates the HTML for checkauto.lt and creates the final directory only after the production checks pass.
+GitHub Pages checks the HTML again before publishing, even if a copy was made by hand.
+
 ## After a new version is on checkauto.lt
 
 ```bash

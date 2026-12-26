@@ -1,3 +1,7 @@
+---
+layout: null
+---
+{% include production-indexing.liquid -%}
 # checkauto.lt
 User-agent: *
 Allow: /

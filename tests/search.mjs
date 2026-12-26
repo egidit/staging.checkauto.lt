@@ -13,6 +13,21 @@ const exists = file =>
     () => false
   );
 
+// Inspect the actual release files, including redirects and pages missing from the sitemap.
+const privatePages = new Set(['404.html', 'unsubscribe/index.html', 'vizitas/index.html', 'en/visit/index.html']);
+const hostname = (await read('CNAME')).trim();
+if (process.argv.includes('--production') || hostname === new URL(SITE).hostname) {
+  assert.equal(hostname, 'checkauto.lt', 'A production release needs the production CNAME');
+  assert.ok(!(await exists('.nojekyll')), 'The Pages build must run the indexing check');
+  assert.match(await read('robots.txt'), /{% include production-indexing\.liquid -%}/);
+  assert.ok(await exists('_includes/production-indexing.liquid'), 'Missing Pages indexing check');
+  const files = await fs.readdir(root, { recursive: true });
+  for (const file of files) {
+    if (!/\.html?$/i.test(file) || privatePages.has(file)) continue;
+    assert.ok(!/noindex/i.test(await read(file)), `${file} must be indexable in production`);
+  }
+}
+
 // ---------- Everything that is made is up to date ----------
 const made = await make();
 const undated = text => text.replace(/<lastmod>[^<]*/g, '<lastmod>');
@@ -97,7 +112,7 @@ for (const address of addresses) {
   schema[address] = all(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).flatMap(text => JSON.parse(text)['@graph']);
 }
 for (const link of links) assert.ok(await exists(fileOf(link)), `A link leads to ${link}, which is not there`);
-for (const file of ['404.html', 'unsubscribe/index.html', 'vizitas/index.html', 'en/visit/index.html'])
+for (const file of privatePages)
   assert.match(await read(file), /<meta name="robots" content="noindex/, `${file} is not for search engines`);
 // A script or style without its version would stay in browsers in an old copy.
 for (const file of new Set([

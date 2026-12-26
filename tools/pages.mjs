@@ -805,8 +805,12 @@ export async function make() {
   const old = await read('sitemap.xml').catch(() => '');
   const changed = new Set();
   try {
-    for (const line of execFileSync('git', ['status', '--porcelain', '-uall'], { cwd: root, encoding: 'utf8' }).split('\n'))
-      changed.add(line.slice(3).replace(/^"|"$/g, ''));
+    const status = execFileSync('git', ['status', '--porcelain', '-uall'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    });
+    for (const line of status.split('\n')) changed.add(line.slice(3).replace(/^"|"$/g, ''));
   } catch {} // a copy without its history: the dates stay
   for (const [file, text] of made) if ((await read(file).catch(() => '')) !== text) changed.add(file);
   const today = new Date().toISOString().slice(0, 10);
