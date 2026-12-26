@@ -133,7 +133,7 @@
     banner.querySelector('[data-consent-error]').hidden = !saveFailed;
     document.querySelectorAll('[data-cookie-settings]').forEach(button => {
       button.hidden = false;
-      button.textContent = copy.settings;
+      if (button.textContent !== copy.settings) button.textContent = copy.settings;
       button.setAttribute('aria-controls', 'cookie-consent');
       button.setAttribute('aria-expanded', String(!banner.hidden));
     });
