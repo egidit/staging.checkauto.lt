@@ -374,7 +374,7 @@ try {
   const mobile = await openHome({ viewport: { width: 390, height: 844 } });
   const inHeader = async () => { await mobile.page.waitForTimeout(400); return mobile.page.locator('[data-header-book]').isVisible(); };
   assert.equal(await inHeader(), false, 'The hero has its own booking button');
-  await mobile.page.locator('.home-cases').scrollIntoViewIfNeeded();
+  await mobile.page.locator('.home-cases-list').scrollIntoViewIfNeeded();
   assert.equal(await inHeader(), true, 'Further down the header offers it');
   assert.equal(await mobile.page.locator('[data-header-book]').getAttribute('href'), '/kontaktai/');
   await mobile.page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));

@@ -164,7 +164,7 @@ const fares = ({ lang, pricing, money }) => {
 
 /* Texts with a number or a price in them, which the scripts keep up to date: the English page starts with them as the scripts write them. */
 const NUMBERS = {
-  home(html, { words, num, plural }, count) {
+  home(html, { num, plural }, count) {
     for (const [name, figure, key] of [
       ['totalLabel', 'all', 'home.tally.total_label'], ['notRecommendedLabel', 'no', 'home.tally.not_recommended_label'],
       ['recommendedLabel', 'yes', 'home.tally.recommended_label'], ['rollbacksLabel', 'rollbacks', 'home.tally.rollback_label'], ['casesLink', 'all', 'home.cases.more']

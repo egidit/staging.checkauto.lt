@@ -171,7 +171,6 @@
     const ARM = 3.25,
       FLAT = 0.9537,
       HUB = 2.409,
-      LOW = 3.201,
       bal = $('.scale-balance', box),
       beam = $('.scale-beam', box),
       link = $('.scale-link', box);
@@ -273,7 +272,7 @@
     else Promise.all($$('img', bal).map(i => i.decode().catch(() => {}))).then(() => seen(bal, go, 0.55));
     /* A platform gives way under a finger or the mouse, and levels out again when it is let go. */
     for (const p of pls) {
-      p.e.addEventListener('pointerdown', e => {
+      p.e.addEventListener('pointerdown', () => {
         if (time > START[1] + FALL + 0.6) {
           p.push = 0.85;
           go();

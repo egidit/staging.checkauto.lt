@@ -142,15 +142,13 @@
    * Take down every text of a page as it is written, so that it can be put back later.
    */
   function capture(root) {
-    const words = { texts: {}, markup: {}, blocks: {}, placeholders: {}, labels: {}, title: root.title };
+    const words = { texts: {}, blocks: {}, placeholders: {}, labels: {}, title: root.title };
     root.querySelectorAll('[data-i18n-html]').forEach(el => {
       words.blocks[el.getAttribute('data-i18n-html')] = el.innerHTML;
     });
 
     root.querySelectorAll('[data-i18n]').forEach(el => {
-      const key = el.getAttribute('data-i18n');
-      if (el.children.length === 0) words.texts[key] = el.textContent;
-      else words.markup[key] = el.innerHTML;
+      words.texts[el.getAttribute('data-i18n')] = el.textContent;
     });
 
     root.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
@@ -173,12 +171,8 @@
     });
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
-      const key = el.getAttribute('data-i18n');
-      if (el.children.length === 0 && words.texts[key] !== undefined) {
-        el.textContent = words.texts[key];
-      } else if (words.markup[key] !== undefined) {
-        el.innerHTML = words.markup[key];
-      }
+      const text = words.texts[el.getAttribute('data-i18n')];
+      if (text !== undefined) el.textContent = text;
     });
 
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
@@ -194,7 +188,6 @@
 
   /**
    * Apply translations to all elements with [data-i18n] on the page.
-   * Elements with child elements keep their markup (see the wordmark below).
    */
   function applyTranslations(data) {
     if (!data) return;
@@ -210,23 +203,8 @@
 
     // Standard text content
     document.querySelectorAll('[data-i18n]').forEach(el => {
-      const key = el.getAttribute('data-i18n');
-      const rawValue = resolve(data, key);
-      const value = normalizeTranslation(rawValue);
-      if (value !== null) {
-        // Only set textContent if element has no child elements to preserve
-        if (el.children.length === 0) {
-          el.textContent = value;
-        } else {
-          // "checkauto.lt" set as the logo inside a sentence keeps its markup;
-          // the translated text goes on either side of it.
-          const mark = el.querySelector('.wordmark');
-          const index = value.indexOf('checkauto.lt');
-          if (mark && index !== -1) {
-            el.replaceChildren(value.slice(0, index), mark, value.slice(index + 'checkauto.lt'.length));
-          }
-        }
-      }
+      const value = resolve(data, el.getAttribute('data-i18n'));
+      if (value !== null) el.textContent = value;
     });
 
     // Placeholders for inputs/textareas
@@ -269,11 +247,9 @@
     if (translationCache[cacheKey]) {
       return Promise.resolve(translationCache[cacheKey]);
     }
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    const timeout = controller
-      ? window.setTimeout(function () { controller.abort(); }, TRANSLATION_TIMEOUT_MS)
-      : 0;
-    return fetch('/lang/' + lang + '/' + name + '.json?v=676e1b0d', controller ? { signal: controller.signal } : undefined)
+    const controller = new AbortController();
+    const timeout = window.setTimeout(function () { controller.abort(); }, TRANSLATION_TIMEOUT_MS);
+    return fetch('/lang/' + lang + '/' + name + '.json?v=5c3ad671', { signal: controller.signal })
       .then(function (res) {
         if (!res.ok) throw new Error('Translation request failed: ' + res.status);
         return res.json();
@@ -282,7 +258,7 @@
         translationCache[cacheKey] = data;
         return data;
       }).finally(function () {
-        if (timeout) window.clearTimeout(timeout);
+        window.clearTimeout(timeout);
       });
   }
 
@@ -389,9 +365,7 @@
         return false;
       }
       show(DEFAULT_LANG, null, true);
-      if (window.console && typeof window.console.warn === 'function') {
-        console.warn('English translations could not be loaded; Lithuanian content remains visible.', error);
-      }
+      console.warn('English translations could not be loaded; Lithuanian content remains visible.', error);
       return false;
     });
   }

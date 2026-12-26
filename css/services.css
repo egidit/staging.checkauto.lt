@@ -506,9 +506,6 @@
   letter-spacing: -0.012em;
   transition: color 0.2s;
 }
-.step-fold .finding-row {
-  display: none;
-}
 .is-low .finding-card {
   width: 16.5rem;
 }

@@ -11,18 +11,15 @@
     mix,
     smooth,
     nb,
-    num,
     money,
     esc,
     tick,
-    spring,
     seen,
     cases,
     photo,
     cutPhotos,
     price,
     onPrice,
-    icon,
     link,
     reportSample,
     sheet,
@@ -172,7 +169,6 @@
   /* Every value has its own weight: effects leave quickly, the camera glides, the laser takes its time. */
   const STIFF = { x: 40, y: 40, z: 40, ox: 40, oy: 40, lr: 60, dim: 60, heat: 60, drive: 42, scan: 13, lx: 40, ly: 40, skin: 60 },
     cam = Object.fromEntries(Object.keys(STIFF).map(k => [k, { x: 0, v: 0, to: 0 }]));
-  const BOX = { l: 178, r: 857, t: 96, b: 521 }; /* the car alone */
   /* How much room the text leaves for the car, on the first screen and beside the steps. */
   function measure() {
     const w = bay.clientWidth,

@@ -280,7 +280,7 @@ input, textarea, select {
 /* --------------------------------------------------------------------------
    2. TYPOGRAPHY
    -------------------------------------------------------------------------- */
-h1, h2, h3, h4 {
+h1, h2, h3 {
   font-weight: 600;
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-tight);
@@ -292,15 +292,10 @@ h1, h2, h3 { overflow-wrap: break-word; }
 h1 { font-size: var(--font-size-xxl); }
 h2 { font-size: var(--font-size-xl);  }
 h3 { font-size: var(--font-size-lg);  }
-h4 { font-size: var(--font-size-md);  }
 
 p {
   color: var(--color-text-secondary);
   line-height: var(--line-height-relaxed);
-}
-
-.text-accent {
-  color: var(--color-accent);
 }
 
 /* --------------------------------------------------------------------------
@@ -324,10 +319,6 @@ p {
 .section--dark {
   background-color: var(--color-bg-dark);
   color: var(--color-text-inverse);
-}
-
-.section--dark p {
-  color: rgba(245, 245, 247, 0.7);
 }
 
 .section--dark h2 {
@@ -356,9 +347,6 @@ p {
 }
 
 /* Keeps the header's place until js/components.js has drawn it, so the page does not jump. */
-#site-header:empty {
-  height: var(--header-height);
-}
 
 .header-inner {
   display: flex;
@@ -378,18 +366,11 @@ p {
   z-index: 1100;
 }
 
-.logo span,
-.wordmark span {
+.logo span {
   color: var(--color-accent);
 }
 
 /* "checkauto.lt" in running text, set like the logo. */
-.wordmark {
-  color: var(--color-text);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
 
 /* Desktop nav */
 .nav-desktop {
@@ -844,150 +825,12 @@ p {
 /* --------------------------------------------------------------------------
    5. HERO
    -------------------------------------------------------------------------- */
-.hero {
-  position: relative;
-  min-height: calc(100vh - var(--header-height));
-  min-height: calc(100svh - var(--header-height));
-  display: flex;
-  align-items: flex-start;
-  overflow: hidden;
-  padding-block: var(--space-sm) 0;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-  padding-block: var(--space-sm) var(--space-2xl);
-  max-width: 640px;
-}
-
-.hero-label {
-  display: inline-block;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-accent);
-  margin-bottom: var(--space-md);
-}
-
-.hero h1 {
-  margin-bottom: var(--space-md);
-}
-
-.text-accent {
-  color: var(--color-accent);
-}
-
-.hero p {
-  font-size: var(--font-size-md);
-  max-width: 520px;
-  margin-bottom: var(--space-lg);
-}
-
-.hero-image {
-  position: absolute;
-  top: 25%;
-  left: 0;
-  right: 0;
-  bottom: var(--space-md);
-  z-index: 0;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-
-.hero-image::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 70%;
-  background: linear-gradient(to bottom, rgba(255,255,255,1) 30%, rgba(255,255,255,0) 100%);
-  z-index: 1;
-  pointer-events: none;
-}
-
-.hero-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 40%;
-}
-
-@media (min-width: 768px) {
-  .hero {
-    min-height: auto;
-    padding-block: var(--space-xl) var(--space-3xl);
-  }
-
-  .hero-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-xl);
-    align-items: center;
-  }
-
-  .hero-content {
-    padding-block: var(--space-xl);
-  }
-
-  .hero-image {
-    display: block;
-    position: relative;
-    inset: auto;
-    z-index: auto;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    aspect-ratio: 4 / 5;
-    max-height: 560px;
-  }
-
-  .hero-image::before {
-    display: none;
-  }
-}
-
-@media (min-width: 1024px) {
-  .hero-layout {
-    grid-template-columns: 1.1fr 0.9fr;
-  }
-}
 
 /* Scroll indicator */
-.scroll-hint {
-  position: absolute;
-  bottom: var(--space-lg);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-bg);
-  text-shadow: 0 1px 3px rgba(30, 30, 40, 0.3);
-  filter: drop-shadow(0 1px 2px rgba(30, 30, 40, 0.25));
-  opacity: 1;
-  transition: opacity 0.4s var(--ease-out);
-  animation: scroll-bounce 2s var(--ease-in-out) infinite;
-}
-
-.scroll-hint-text {
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-}
 
 @keyframes scroll-bounce {
   0%, 100% { transform: translateX(-50%) translateY(0); }
   50%      { transform: translateX(-50%) translateY(6px); }
-}
-
-@media (min-width: 768px) {
-  .scroll-hint {
-    display: none;
-  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1035,33 +878,9 @@ p {
   transform: scale(1.02);
 }
 
-.btn-ghost {
-  color: var(--color-accent);
-  padding-inline: 0;
-}
-
-.btn-ghost::after {
-  content: '→';
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-.btn-ghost:hover::after {
-  transform: translateX(4px);
-}
-
 /* --------------------------------------------------------------------------
    7. SECTION HEADERS
    -------------------------------------------------------------------------- */
-
-.section-label {
-  display: inline-block;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-accent);
-  margin-bottom: var(--space-xs);
-}
 
 /* --------------------------------------------------------------------------
    8. FEATURES / BENEFIT CARDS
@@ -1069,163 +888,10 @@ p {
    Not generic rounded-cards grid. Intentional vertical rhythm with 
    left-aligned content blocks, generous whitespace.
    -------------------------------------------------------------------------- */
-.benefits-list {
-  display: grid;
-  gap: var(--space-lg);
-}
-
-.benefit-item {
-  padding: var(--space-lg);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-alt);
-  border: 1px solid var(--color-border-light);
-  transition: border-color var(--duration-fast) var(--ease-out);
-  display: grid;
-  grid-template-columns: 48px 1fr;
-  grid-template-rows: auto auto;
-  column-gap: var(--space-md);
-  align-items: start;
-}
-
-.benefit-item:hover {
-  border-color: var(--color-border);
-}
-
-.benefit-icon {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-accent);
-  color: #fff;
-  border-radius: var(--radius-sm);
-  font-size: 1.25rem;
-  grid-row: 1 / -1;
-  align-self: center;
-}
-
-.benefit-item h3 {
-  margin-bottom: var(--space-xs);
-  font-size: var(--font-size-md);
-}
-
-.benefit-item p {
-  font-size: var(--font-size-sm);
-}
-
-@media (min-width: 640px) {
-  .benefits-list {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
 
 /* --------------------------------------------------------------------------
    8b. WITH vs WITHOUT COMPARISON (homepage)
    -------------------------------------------------------------------------- */
-.compare-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-md);
-  margin-top: var(--space-lg);
-}
-
-@media (min-width: 768px) {
-  .compare-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-  }
-}
-
-.compare-col {
-  border-radius: var(--radius-lg);
-  padding: var(--space-xl) var(--space-lg);
-}
-
-.compare-col--without {
-  background: #fafafa;
-  border: 1px solid var(--color-border-light);
-}
-
-@media (min-width: 768px) {
-  .compare-col--without {
-    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
-    border-right: none;
-  }
-  .compare-col--with {
-    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-  }
-}
-
-.compare-col--with {
-  background: var(--color-bg-dark);
-}
-
-.compare-heading {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-  margin-bottom: var(--space-lg);
-  padding-bottom: var(--space-sm);
-  letter-spacing: -0.01em;
-}
-
-.compare-heading--without {
-  color: var(--color-text-muted);
-}
-
-.compare-heading--with {
-  color: #fff;
-}
-
-.compare-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-auto-rows: 1fr;
-}
-
-.compare-item {
-  position: relative;
-  padding: var(--space-sm) 0 var(--space-sm) 2.25rem;
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-normal);
-  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
-  display: flex;
-  align-items: center;
-}
-
-.compare-item:last-child {
-  border-bottom: none;
-}
-
-.compare-item::before {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 1.1rem;
-  font-weight: 700;
-  line-height: var(--line-height-normal);
-}
-
-.compare-item--no {
-  color: var(--color-text-muted);
-}
-
-.compare-item--no::before {
-  content: "\2715";
-  color: #d63031;
-}
-
-.compare-item--yes {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.compare-item--yes::before {
-  content: "\2713";
-  color: #00b894;
-}
 
 /* Topics are grey panels like the case cards; each question is a white card inside,
    the way the seller's bubble sits in a case. */
@@ -1337,57 +1003,6 @@ p {
 /* --------------------------------------------------------------------------
    9. PROBLEM / RISK SECTION
    -------------------------------------------------------------------------- */
-.risk-block {
-  background: var(--color-bg-dark);
-  border-radius: var(--radius-lg);
-  padding: var(--space-xl) var(--space-lg);
-  color: var(--color-text-inverse);
-  overflow: hidden;
-}
-
-.risk-block h2 {
-  color: var(--color-text-inverse);
-  margin-bottom: var(--space-md);
-}
-
-.risk-block p {
-  color: rgba(245, 245, 247, 0.7);
-  font-size: var(--font-size-md);
-  max-width: 560px;
-}
-
-.risk-stats {
-  display: grid;
-  gap: var(--space-md);
-  margin-top: var(--space-xl);
-}
-
-.risk-stat {
-  text-align: center;
-}
-
-.risk-stat-number {
-  display: block;
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  color: var(--color-warning);
-  line-height: 1;
-  margin-bottom: var(--space-xs);
-}
-
-.risk-stat-label {
-  font-size: var(--font-size-sm);
-  color: rgba(245, 245, 247, 0.6);
-}
-
-@media (min-width: 640px) {
-  .risk-stats {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .risk-block {
-    padding: var(--space-2xl);
-  }
-}
 
 /* --------------------------------------------------------------------------
    14c. LEGAL PAGES
@@ -1440,7 +1055,7 @@ p {
   scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
-.legal-document :is(ul, ol) + p {
+.legal-document ul + p {
   margin-top: 1rem;
 }
 
@@ -1448,8 +1063,7 @@ p {
   margin-top: 0.75rem;
 }
 
-.legal-document ul,
-.legal-document ol {
+.legal-document ul {
   display: grid;
   gap: 0.42rem;
   margin-top: 0.65rem;
@@ -1458,10 +1072,6 @@ p {
 
 .legal-document ul {
   list-style: disc;
-}
-
-.legal-document ol {
-  list-style: decimal;
 }
 
 .legal-document a {
@@ -1876,12 +1486,6 @@ p {
   border-color: var(--color-border);
 }
 
-.gallery-filter.active {
-  color: #fff;
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
 /* Grid */
 
 /* Card image */
@@ -2134,10 +1738,6 @@ p {
 }
 
 /* Homepage additions. */
-
-.section--alt .benefit-item {
-  background: var(--color-bg);
-}
 
 /* Preserve the exact staging navigation treatment and keep booking support
    below the form, as in the original public-site composition. */

@@ -25,7 +25,6 @@ window.checkautoCarDrawing = (function () {
     main = L.main.map(a => path(a, 1, !!a[0])),
     minor = L.minor.map(a => path(a, 1, !!a[0])),
     holes = L.holes.map(a => [a[0], path(a, 1, true)]),
-    panels = L.panels.map(p => [p[0], path(p[1], 0, true)]),
     door = path(L.door, 0, true);
 
   function ink(k) {
@@ -266,7 +265,6 @@ window.checkautoCarDrawing = (function () {
         g.ellipse(x, y, a, a * 0.8, rnd() * 3, 0, 7);
         g.fillStyle = '#fff3dc';
         g.fill();
-        stroke(new Path2D(), INK, 0);
         g.strokeStyle = 'rgb(146 78 8/.75)';
         g.lineWidth = 0.4;
         g.stroke();

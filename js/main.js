@@ -2,17 +2,11 @@
 (function () {
   'use strict';
 
-  var COPY_RESET_DELAY = 2200;
-
   function t(key, fallback) {
-    if (window.checkautoI18n && typeof window.checkautoI18n.translate === 'function') {
-      return window.checkautoI18n.translate(key, fallback);
-    }
-    return fallback;
+    return window.checkautoI18n ? window.checkautoI18n.translate(key, fallback) : fallback;
   }
 
   function setAriaTranslation(element, key, fallback) {
-    if (!element) return;
     element.setAttribute('data-i18n-aria', key);
     element.setAttribute('aria-label', t(key, fallback));
   }
@@ -126,110 +120,10 @@
     function closeAtDesktop(event) {
       if (event.matches) closeNav(false);
     }
-    if (typeof desktopMedia.addEventListener === 'function') {
-      desktopMedia.addEventListener('change', closeAtDesktop);
-    } else if (typeof desktopMedia.addListener === 'function') {
-      desktopMedia.addListener(closeAtDesktop);
-    }
+    desktopMedia.addEventListener('change', closeAtDesktop);
 
     window.addEventListener('checkauto:languagechange', syncLabels);
     closeNav(false);
-  }
-
-  function createClipboardStatus() {
-    var status = document.getElementById('clipboard-status');
-    if (status) return status;
-    status = document.createElement('p');
-    status.id = 'clipboard-status';
-    status.className = 'visually-hidden';
-    status.setAttribute('role', 'status');
-    status.setAttribute('aria-live', 'polite');
-    status.setAttribute('aria-atomic', 'true');
-    document.body.appendChild(status);
-    return status;
-  }
-
-  function copyWithFallback(text) {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      return navigator.clipboard.writeText(text);
-    }
-
-    return new Promise(function (resolve, reject) {
-      var field = document.createElement('textarea');
-      field.value = text;
-      field.setAttribute('readonly', '');
-      field.style.position = 'fixed';
-      field.style.opacity = '0';
-      document.body.appendChild(field);
-      field.select();
-      try {
-        if (!document.execCommand('copy')) throw new Error('Copy command was rejected');
-        resolve();
-      } catch (error) {
-        reject(error);
-      } finally {
-        field.remove();
-      }
-    });
-  }
-
-  function initCopyButtons() {
-    var buttons = document.querySelectorAll('.copy-btn[data-copy]');
-    if (!buttons.length) return;
-    var status = createClipboardStatus();
-
-    function restoreButton(button) {
-      button.classList.remove('copied', 'copy-failed');
-      button.dataset.copyState = 'idle';
-      setAriaTranslation(button, 'a11y.copy_email', 'Kopijuoti el. pašto adresą');
-    }
-
-    buttons.forEach(function (button) {
-      restoreButton(button);
-      var resetTimer = 0;
-
-      button.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        window.clearTimeout(resetTimer);
-
-        copyWithFallback(button.getAttribute('data-copy') || '').then(function () {
-          button.classList.remove('copy-failed');
-          button.classList.add('copied');
-          button.dataset.copyState = 'success';
-          var message = t('a11y.email_copied', 'El. pašto adresas nukopijuotas');
-          button.setAttribute('aria-label', message);
-          status.textContent = message;
-        }).catch(function () {
-          button.classList.remove('copied');
-          button.classList.add('copy-failed');
-          button.dataset.copyState = 'error';
-          var message = t('a11y.copy_failed', 'Nepavyko nukopijuoti. Pažymėkite el. pašto adresą rankiniu būdu.');
-          button.setAttribute('aria-label', message);
-          status.textContent = message;
-        }).finally(function () {
-          resetTimer = window.setTimeout(function () { restoreButton(button); }, COPY_RESET_DELAY);
-        });
-      });
-
-      button.addEventListener('blur', function () {
-        if (button.dataset.copyState !== 'idle') {
-          resetTimer = window.setTimeout(function () { restoreButton(button); }, 250);
-        }
-      });
-    });
-
-    window.addEventListener('checkauto:languagechange', function () {
-      buttons.forEach(function (button) {
-        if (button.dataset.copyState === 'success') {
-          button.setAttribute('aria-label', t('a11y.email_copied', 'El. pašto adresas nukopijuotas'));
-        } else if (button.dataset.copyState === 'error') {
-          button.setAttribute('aria-label', t('a11y.copy_failed', 'Nepavyko nukopijuoti. Pažymėkite el. pašto adresą rankiniu būdu.'));
-        } else {
-          restoreButton(button);
-        }
-      });
-    });
   }
 
   function initLegalLinkTargets() {
@@ -316,11 +210,8 @@
     initMobileNav();
     initHeaderBooking();
     initLanguageSwitch();
-    initCopyButtons();
     initLegalLinkTargets();
-    window.addEventListener('checkauto:languagechange', function () {
-      initLegalLinkTargets();
-    });
+    window.addEventListener('checkauto:languagechange', initLegalLinkTargets);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

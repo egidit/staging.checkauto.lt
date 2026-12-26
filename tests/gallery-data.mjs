@@ -112,7 +112,7 @@ assert.deepEqual(aboutFallback, {
   recommended: expected.recommended,
 }, 'The verdict counts in apie/index.html differ from gallery.json; update the numbers in apie/index.html');
 
-const galleryFallback = ['total', 'not-recommended'].map(name => Number(galleryHtml.match(new RegExp(`data-gallery-${name}>(\\d+)<`))[1]));
+const galleryFallback = galleryHtml.match(/<h1 id="gh">Iš (\d+) patikrintų automobilių <b>(\d+) patarėme/).slice(1).map(Number);
 assert.deepEqual(galleryFallback, [expected.total, expected.notRecommended], 'The numbers in the title of galerija/index.html differ from gallery.json; update them there');
 
 console.log(`Passed: ${data.items.length} gallery entries valid; homepage fallback figures ${JSON.stringify(expected)}, hero cases, gallery title and about page counts match gallery.json.`);

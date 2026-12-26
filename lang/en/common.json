@@ -18,10 +18,7 @@
     "footer_navigation": "Footer navigation",
     "call": "Call +370 609 45 238",
     "open_menu": "Open menu",
-    "close_menu": "Close menu",
-    "copy_email": "Copy email address",
-    "email_copied": "Email address copied",
-    "copy_failed": "Could not copy. Select the email address manually."
+    "close_menu": "Close menu"
   },
   "footer": {
     "copy": "© 2026 checkauto.lt. All rights reserved."
