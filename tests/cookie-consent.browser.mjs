@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 // The site keeps this window ready but switched off (tests/visit.browser.mjs tests the site as it is). Here the switch
 // is on, so that the window still works on the day it is needed.
 const switchOn = script => {
-  assert.equal(script.split('var WINDOW_ON = false;').length, 2, 'js/cookie-consent.js has its one switch');
-  return script.replace('var WINDOW_ON = false;', 'var WINDOW_ON = true;');
+  assert.equal(script.split('const WINDOW_ON = false;').length, 2, 'js/cookie-consent.js has its one switch');
+  return script.replace('const WINDOW_ON = false;', 'const WINDOW_ON = true;');
 };
 
 const { chromium } = await import(process.env.CHECKAUTO_PLAYWRIGHT_MODULE || 'playwright');
