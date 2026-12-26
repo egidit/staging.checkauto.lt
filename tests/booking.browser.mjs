@@ -218,7 +218,7 @@ const summary = async (page, view = 'booking-summary') => text((await page.locat
 const tests = {
   async 'sends the whole booking and shows the receipt'() {
     const { page, requests, chooseService, chooseTime, step, introduce, send, close } = await open({
-      replies: [accepted('REF-1', { pendingExpiresAt: '2026-12-28T10:30:00Z', emailDelivery: { warning: 'x' } })]
+      replies: [accepted('REF-1', { pendingExpiresAt: '2026-12-28T10:30:00Z' })]
     });
     await chooseService('full_inspection', 'Vilnius');
     await chooseTime(0);
@@ -266,7 +266,6 @@ const tests = {
       await summary(page, 'booking-done-summary'),
       'Patikros tipas | Išsami patikra prieš pirkimą | Laikas | Sausio 5 d., antradienis, 10:00 | Automobilis | Volkswagen Passat, 2016 | Vieta | Vilnius, Ukmergės g. 1 | Kaina | apie 195 € | Su kelione. Tikslią kainą suderinsime prieš vizitą. | Užklausos numeris | REF-1'
     );
-    assert.equal(await page.locator('[data-booking-done-warning]').isVisible(), true, 'A failed confirmation email is mentioned');
     assert.equal(await page.locator('[data-booking-form-view]').isVisible(), false);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'booking-done-title');
     await page.evaluate(() => window.checkautoI18n.setLanguage('en'));
@@ -933,7 +932,7 @@ const tests = {
 
   async 'the receipt says by when we answer, in any language and on any later day'() {
     const { page, fill, send, close } = await open({
-      replies: [accepted('REF-9', { pendingExpiresAt: '2026-12-29T10:00:00Z', emailDelivery: { status: 'queued' } })]
+      replies: [accepted('REF-9', { pendingExpiresAt: '2026-12-29T10:00:00Z' })]
     });
     await fill();
     await send();

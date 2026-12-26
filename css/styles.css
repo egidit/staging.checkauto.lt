@@ -4535,15 +4535,6 @@ html:has(.booking-page) body {
     inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
 
-.booking-done-warning {
-  padding: 1rem 1.35rem;
-  color: var(--color-text);
-  background: #fff4e0;
-  border-radius: 20px;
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-}
-
 .booking-next {
   position: relative;
   z-index: 2;

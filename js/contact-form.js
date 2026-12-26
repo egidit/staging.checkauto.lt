@@ -59,8 +59,6 @@
       doneAnswered: 'Atsakymą rasite savo el. pašte.',
       nextReview: 'Peržiūrėsime užklausą ir patvirtinsime ją el. paštu. Tada rezervacija galios.',
       nextHeld: 'Kol peržiūrime užklausą, laikas rezervuotas jums. Kai patvirtinsime, rezervacija galios.',
-      emailWarning:
-        'Užklausa išsaugota, tačiau patvirtinimo el. laiško pristatyti nepavyko. Jei jo negaunate, susisiekite ir nurodykite užklausos numerį.',
       rateLimited: 'Išsiųsta per daug užklausų. Bandykite dar kartą vėliau.',
       bookingError: 'Rezervacijos užklausos nepavyko išsiųsti dėl techninės klaidos. Bandykite dar kartą arba rašykite info@checkauto.lt.'
     },
@@ -111,8 +109,6 @@
       doneAnswered: 'You’ll find our answer in your email.',
       nextReview: 'We’ll review your request and confirm it by email. Your booking is valid from then.',
       nextHeld: 'While we review your request, the time is held for you. Once we confirm it, the booking is valid.',
-      emailWarning:
-        'Your request was saved, but the confirmation email could not be delivered. If it does not arrive, contact us and quote the request reference.',
       rateLimited: 'Too many requests were sent. Please try again later.',
       bookingError: 'The booking request could not be sent because of a technical error. Please try again or email info@checkauto.lt.'
     }
@@ -907,8 +903,6 @@
     // ---------- The final page ----------
 
     function renderDone() {
-      const warning = find('[data-booking-done-warning]');
-      const hasWarning = Boolean(submitted.emailDelivery && submitted.emailDelivery.warning);
       submitted.booking.service = serviceTitle(submitted.booking.serviceCode);
       renderSummary(find('[data-booking-done-summary]'), submitted.booking);
 
@@ -926,14 +920,11 @@
         intro.textContent = message(submitted.answerBy ? 'doneAnswered' : 'doneHeld');
       }
       find('[data-done-review]').textContent = message(isWaiting ? 'nextHeld' : 'nextReview');
-      warning.hidden = !hasWarning;
-      warning.textContent = hasWarning ? message('emailWarning') : '';
     }
 
     // booking is empty when a request sent before a reload is recovered: then only the server's reply is known.
     function showDone(data, booking) {
       submitted = {
-        emailDelivery: data.emailDelivery,
         answerBy: data.pendingExpiresAt || '',
         booking: { ...booking, startAt: data.requestedStartAt || (booking && booking.startAt) || '', reference: String(data.reference) }
       };
@@ -942,8 +933,7 @@
         data: {
           reference: data.reference,
           requestedStartAt: data.requestedStartAt,
-          pendingExpiresAt: data.pendingExpiresAt,
-          emailDelivery: { warning: Boolean(data.emailDelivery && data.emailDelivery.warning) }
+          pendingExpiresAt: data.pendingExpiresAt
         },
         booking: booking || null
       });

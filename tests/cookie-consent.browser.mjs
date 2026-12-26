@@ -270,7 +270,6 @@ try {
         body: JSON.stringify({
           ok: true,
           reference: 'COOKIE-TEST',
-          emailDelivery: 'queued',
           startAt: start,
           serviceCode: 'full_inspection'
         })
